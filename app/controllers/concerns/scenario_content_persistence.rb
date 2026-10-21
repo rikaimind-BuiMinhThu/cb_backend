@@ -62,7 +62,7 @@ module ScenarioContentPersistence
 
   def apply_customization_fields!(record)
     record.is_use_only_regular_order = params[:is_use_only_regular_order]
-    record.is_used_fukushashiki = params[:is_used_fukushashiki]
+    apply_execution_policy!(record)
     record.is_used_custom_css = params[:is_used_custom_css]
     record.custom_css_content = params[:custom_css_content]
     record.is_used_err_msg_by_js = params[:is_used_err_msg_by_js]
@@ -84,14 +84,25 @@ module ScenarioContentPersistence
   def apply_extra_config!(record)
     return unless record.respond_to?(:extra_config=)
 
-    extra = {
+    incoming = {
       auto_logout: params[:auto_logout],
       is_use_amazon_pay: params[:is_use_amazon_pay],
       allowed_lp_domains: params[:allowed_lp_domains],
       lp_integration_mode: params[:lp_integration_mode],
       amazon_pay_config: params[:amazon_pay_config],
+      tag_firing: params[:tag_firing],
     }.compact
 
+    extra = record.extra_config_hash.merge(incoming)
     record.extra_config = extra.present? ? JSON.generate(extra.as_json) : nil
+  end
+
+  def apply_execution_policy!(record)
+    if params.key?(:execution_policy) && params[:execution_policy].present?
+      record.execution_policy = params[:execution_policy]
+    else
+      record.execution_policy = ActiveModel::Type::Boolean.new.cast(params[:is_used_fukushashiki]) ? :fukushashiki : :rpa
+    end
+    record.sync_fukushashiki_from_execution_policy!
   end
 end
