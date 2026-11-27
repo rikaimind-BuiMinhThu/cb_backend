@@ -169,10 +169,12 @@ class Api::V1::ScenarioUsers::ScenarioUserResponsesController < ApplicationContr
     end
     changer = SubscStore::OrderChange.new(credentials)
     after_item = params[:after_item].presence
+    offer_kind = params[:offer_kind].presence || SubscStore::OrderChange::OFFER_KIND_UPSELL
     payload = changer.build_payload(
       @scenario,
       quantity: (quantity.presence || 1).to_i,
-      after_item: after_item
+      after_item: after_item,
+      offer_kind: offer_kind
     )
     result = changer.confirm_and_execute(order.external_order_id, payload)
     render json: { code: 1, data: result }

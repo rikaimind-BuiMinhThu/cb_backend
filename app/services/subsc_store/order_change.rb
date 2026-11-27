@@ -9,6 +9,10 @@ module SubscStore
       frequency_id
     ].freeze
 
+    OFFER_KIND_UPSELL = "upsell"
+    OFFER_KIND_CROSS_SELL = "cross_sell"
+    OFFER_KINDS = [OFFER_KIND_UPSELL, OFFER_KIND_CROSS_SELL].freeze
+
     def initialize(credentials_source)
       @http = HttpClient.new(Credentials.from(credentials_source))
       @payment_config = PaymentConfig.new(@http)
@@ -21,14 +25,38 @@ module SubscStore
       { confirm: confirm, result: result }
     end
 
-    def build_payload(scenario, quantity: 1, after_item: nil)
+    def build_payload(scenario, quantity: 1, after_item: nil, offer_kind: OFFER_KIND_UPSELL)
       config = scenario.subsc_store_config.with_indifferent_access
       after = normalize_after_item(after_item)
+      kind = normalize_offer_kind(offer_kind)
 
       before_kind = (config[:item_kind].presence || "products").to_s
       after_source = resolve_after_source(config, after)
       after_kind = after_source[:kind]
       frequency_id = after_source[:frequency_id]
+
+      before_item = item_hash(
+        before_kind,
+        merchandise_id: config[:merchandise_id] || scenario.merchandise_id,
+        variant_id: config[:variant_id],
+        course_id: config[:course_id],
+        quantity: quantity
+      )
+      selected_item = item_hash(
+        after_kind,
+        merchandise_id: after_source[:merchandise_id],
+        variant_id: after_source[:variant_id],
+        course_id: after_source[:course_id],
+        quantity: quantity
+      )
+
+      after_item_payload = if kind == OFFER_KIND_CROSS_SELL
+        raise Error, "Cross-sell item_kind must match the original item" if after_kind != before_kind
+
+        merge_item_hashes(before_kind, before_item, selected_item)
+      else
+        selected_item
+      end
 
       {
         order: {
@@ -36,25 +64,20 @@ module SubscStore
             @payment_config.credit_payment_method_shop_id || @payment_config.np_payment_method_shop_id
           ),
           frequency_id: int_or_nil(frequency_id),
-          before_item: item_hash(
-            before_kind,
-            merchandise_id: config[:merchandise_id] || scenario.merchandise_id,
-            variant_id: config[:variant_id],
-            course_id: config[:course_id],
-            quantity: quantity
-          ),
-          after_item: item_hash(
-            after_kind,
-            merchandise_id: after_source[:merchandise_id],
-            variant_id: after_source[:variant_id],
-            course_id: after_source[:course_id],
-            quantity: quantity
-          )
+          before_item: before_item,
+          after_item: after_item_payload
         }.compact
       }
     end
 
     private
+
+    def normalize_offer_kind(offer_kind)
+      kind = offer_kind.to_s.presence || OFFER_KIND_UPSELL
+      return kind if OFFER_KINDS.include?(kind)
+
+      OFFER_KIND_UPSELL
+    end
 
     def normalize_after_item(after_item)
       return nil if after_item.blank?
@@ -87,6 +110,26 @@ module SubscStore
         course_id: upsell[:after_course_id],
         frequency_id: upsell[:after_frequency_id] || config[:frequency_id]
       }
+    end
+
+    def merge_item_hashes(kind, original_hash, added_hash)
+      original = original_hash.with_indifferent_access
+      added = added_hash.with_indifferent_access
+
+      case kind.to_s
+      when "regular_courses"
+        {
+          regular_courses: Array(original[:regular_courses]) + Array(added[:regular_courses])
+        }
+      when "distribution_courses"
+        {
+          distribution_courses: Array(original[:distribution_courses]) + Array(added[:distribution_courses])
+        }
+      else
+        {
+          products: Array(original[:products]) + Array(added[:products])
+        }
+      end
     end
 
     def item_hash(kind, merchandise_id:, variant_id:, course_id:, quantity:)
