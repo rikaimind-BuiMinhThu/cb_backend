@@ -4,7 +4,6 @@ json.data do
   extra = @scenario.extra_config_hash
 
   json.cart_system @client&.cart_system
-  json.client_order_execution_mode @client&.order_execution_mode
   json.order_execution_mode(
     @scenario.order_execution_mode.presence || @scenario.resolved_order_execution_mode
   )

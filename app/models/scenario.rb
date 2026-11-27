@@ -33,7 +33,7 @@ class Scenario < ApplicationRecord
     # Create modal only sets a name — require config later in settings / runtime.
     return false if new_record? && order_execution_mode.blank?
 
-    order_execution_api_only? || OrderExecutionMode.resolve(client, self) == :api_only
+    order_execution_api_only?
   end
 
   def subsc_store_api_ready?
@@ -75,7 +75,7 @@ class Scenario < ApplicationRecord
   end
 
   def resolved_order_execution_mode
-    OrderExecutionMode.resolve(owning_client, self)
+    OrderExecutionMode.resolve(self)
   end
 
   def upsell_available?
@@ -108,7 +108,7 @@ class Scenario < ApplicationRecord
 
     client = owning_client
     return unless client&.subsc_store?
-    return unless OrderExecutionMode.resolve(client, self) == :api_only
+    return unless order_execution_api_only?
 
     default_config = client.subsc_store_api_configurations.order(:id).first
     self.subsc_store_api_configuration_id = default_config.id if default_config.present?

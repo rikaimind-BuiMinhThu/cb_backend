@@ -32,13 +32,6 @@ class Client < ApplicationRecord
     lexica: 6
   }
 
-  enum order_execution_mode: {
-    undecided: 0,
-    fukushashiki_only: 1,
-    api_only: 2,
-    rpa: 3
-  }, _prefix: :order_execution
-
   validate :subsc_store_api_credentials_present, if: :requires_subsc_store_api_credentials?
 
   def subsc_store_api_credentials?
@@ -50,7 +43,7 @@ class Client < ApplicationRecord
   end
 
   def requires_subsc_store_api_credentials?
-    subsc_store? && order_execution_api_only?
+    subsc_store?
   end
 
   def extra_config=(value)

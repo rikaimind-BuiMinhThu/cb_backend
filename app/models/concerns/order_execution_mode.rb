@@ -8,9 +8,9 @@ module OrderExecutionMode
 
   module_function
 
-  def resolve(client, _scenario = nil)
-    client_mode = normalize(client&.order_execution_mode)
-    return client_mode if client_mode.present? && client_mode != :undecided
+  def resolve(scenario = nil)
+    scenario_mode = normalize(scenario&.order_execution_mode)
+    return scenario_mode if scenario_mode.present?
 
     :rpa
   end

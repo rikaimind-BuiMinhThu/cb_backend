@@ -26,7 +26,7 @@ class Api::V1::ScenarioUsers::ScenarioUserResponsesController < ApplicationContr
       return render json: { code: 0, message: "user_id is required" }
     end
 
-    execution_mode = OrderExecutionMode.resolve(@client, @scenario)
+    execution_mode = OrderExecutionMode.resolve(@scenario)
     if @client&.subsc_store? && execution_mode == :fukushashiki_only
       return render json: { code: 1, execution_mode: execution_mode, message: "skip automation" }
     end
@@ -106,7 +106,7 @@ class Api::V1::ScenarioUsers::ScenarioUserResponsesController < ApplicationContr
     unless @client&.subsc_store?
       return render json: { code: 2, message: "confirm_order is only for subsc_store" }, status: :unprocessable_entity
     end
-    if OrderExecutionMode.resolve(@client, @scenario) != :api_only
+    if OrderExecutionMode.resolve(@scenario) != :api_only
       return render json: { code: 2, message: "confirm_order is only for API mode" }, status: :unprocessable_entity
     end
     unless @scenario.subsc_store_api_ready?

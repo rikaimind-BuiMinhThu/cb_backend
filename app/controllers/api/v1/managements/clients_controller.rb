@@ -63,7 +63,7 @@ class Api::V1::Managements::ClientsController < ApplicationController
     client = Client.find_by(id: params[:id])
     return render json: {code: 2, message: "Not have permission"} unless current_user.admin_deel? || (current_user.admin_client? && client.id == current_user.client_id)
     if client.present?
-      data = client.as_json.except("reply_smtp_gmail_app_password", "extra_config").merge(
+      data = client.as_json.except("reply_smtp_gmail_app_password", "extra_config", "order_execution_mode").merge(
         reply_smtp_gmail: client.reply_smtp_gmail,
         has_reply_smtp_password: client.reply_smtp_gmail_app_password.present?,
         extra_config: client.extra_config_hash,
@@ -115,7 +115,7 @@ class Api::V1::Managements::ClientsController < ApplicationController
       :title, :responsible_person, :logo_url, :url, :zip_code, :prefecture,
       :municipality, :building_name, :email, :name_katakana, :responsible_person_katakana,
       :unit_price_instagram, :unit_price_web, :unit_price_line, :unit_price_tiktok, :cart_system,
-      :shop_url, :client_id, :client_secret, :order_execution_mode,
+      :shop_url, :client_id, :client_secret,
       :reply_smtp_gmail, :reply_smtp_gmail_app_password, :lexica_max_chrome,
       subsc_store_api_configurations_attributes: [
         :id, :name, :shop_url, :api_client_id, :api_client_secret, :_destroy

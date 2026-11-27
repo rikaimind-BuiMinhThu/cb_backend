@@ -6,19 +6,19 @@ class ScenarioSubscStoreApiConfigurationTest < ActiveSupport::TestCase
 
     client = Client.new(
       name: "subsc-test-#{SecureRandom.hex(4)}",
-      cart_system: :subsc_store,
-      order_execution_mode: :api_only
+      cart_system: :subsc_store
     )
-    unless client.save
-      skip "Client could not be saved without full required fields: #{client.errors.full_messages.join(', ')}"
-    end
-
-    config = client.subsc_store_api_configurations.create!(
+    client.subsc_store_api_configurations.build(
       name: "デフォルト",
       shop_url: "shop.example.com",
       api_client_id: "cid",
       api_client_secret: "secret"
     )
+    unless client.save
+      skip "Client could not be saved without full required fields: #{client.errors.full_messages.join(', ')}"
+    end
+
+    config = client.subsc_store_api_configurations.first
 
     user = User.new(email: "subsc-#{SecureRandom.hex(4)}@example.com", password: "password", password_confirmation: "password", role: "admin_client", client_id: client.id)
     unless user.save
