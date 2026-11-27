@@ -63,7 +63,7 @@ class Api::V1::Managements::ClientsController < ApplicationController
     client = Client.find_by(id: params[:id])
     return render json: {code: 2, message: "Not have permission"} unless current_user.admin_deel? || (current_user.admin_client? && client.id == current_user.client_id)
     if client.present?
-      data = client.as_json.except("reply_smtp_gmail_app_password", "extra_config", "order_execution_mode").merge(
+      data = client.as_json.except("reply_smtp_gmail_app_password", "extra_config").merge(
         reply_smtp_gmail: client.reply_smtp_gmail,
         has_reply_smtp_password: client.reply_smtp_gmail_app_password.present?,
         extra_config: client.extra_config_hash,

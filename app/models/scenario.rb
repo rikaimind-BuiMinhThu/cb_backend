@@ -17,12 +17,6 @@ class Scenario < ApplicationRecord
 
   before_validation :assign_default_subsc_store_api_configuration, on: :create
 
-  enum order_execution_mode: {
-    fukushashiki_only: 1,
-    api_only: 2,
-    rpa: 3
-  }, _prefix: :order_execution
-
   def owning_client
     chatbot&.user&.client
   end
@@ -30,10 +24,8 @@ class Scenario < ApplicationRecord
   def requires_subsc_store_api_configuration?
     client = owning_client
     return false unless client&.subsc_store?
-    # Create modal only sets a name — require config later in settings / runtime.
-    return false if new_record? && order_execution_mode.blank?
 
-    order_execution_api_only?
+    execution_policy_api?
   end
 
   def subsc_store_api_ready?
@@ -74,10 +66,6 @@ class Scenario < ApplicationRecord
     merged
   end
 
-  def resolved_order_execution_mode
-    OrderExecutionMode.resolve(self)
-  end
-
   def upsell_available?
     ActiveModel::Type::Boolean.new.cast(subsc_store_config.dig("upsell", "enabled"))
   end
@@ -108,7 +96,7 @@ class Scenario < ApplicationRecord
 
     client = owning_client
     return unless client&.subsc_store?
-    return unless order_execution_api_only?
+    return unless execution_policy_api?
 
     default_config = client.subsc_store_api_configurations.order(:id).first
     self.subsc_store_api_configuration_id = default_config.id if default_config.present?

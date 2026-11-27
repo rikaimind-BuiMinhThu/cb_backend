@@ -26,11 +26,10 @@ class Api::V1::ScenarioUsers::ScenarioUserResponsesController < ApplicationContr
       return render json: { code: 0, message: "user_id is required" }
     end
 
-    execution_mode = OrderExecutionMode.resolve(@scenario)
-    if @client&.subsc_store? && execution_mode == :fukushashiki_only
-      return render json: { code: 1, execution_mode: execution_mode, message: "skip automation" }
+    if @client&.subsc_store? && @scenario.execution_policy_fukushashiki?
+      return render json: { code: 1, execution_policy: @scenario.execution_policy, message: "skip automation" }
     end
-    if @client&.subsc_store? && execution_mode == :api_only && !@scenario.subsc_store_api_ready?
+    if @client&.subsc_store? && @scenario.execution_policy_api? && !@scenario.subsc_store_api_ready?
       return render json: {
         code: 2,
         message: "サブスクストア API設定をシナリオで選択してください"
@@ -39,7 +38,7 @@ class Api::V1::ScenarioUsers::ScenarioUserResponsesController < ApplicationContr
 
     selenium_result = ScenarioUserResponseSeleniumResult.for_visitor(@scenario.id, params[:user_id]).first
     if selenium_result.present?
-      if @client&.subsc_store? && execution_mode == :api_only && selenium_result.error?
+      if @client&.subsc_store? && @scenario.execution_policy_api? && selenium_result.error?
         selenium_result.destroy
         Order.where(scenario_id: @scenario.id, user_input_id: params[:user_id]).delete_all
       else
@@ -75,7 +74,7 @@ class Api::V1::ScenarioUsers::ScenarioUserResponsesController < ApplicationContr
       if @client.tamago_repeat?
         TamagoScenarioJob.perform_async(params[:scenario_id], params[:user_id])
       elsif @client.subsc_store?
-        dispatch_subsc_store_order(execution_mode)
+        dispatch_subsc_store_order
       elsif @client.shopify?
         ShopifyJob.perform_async(params[:scenario_id], params[:user_id])
       elsif @client.ec_force?
@@ -86,8 +85,8 @@ class Api::V1::ScenarioUsers::ScenarioUserResponsesController < ApplicationContr
       order = Order.find_by(scenario_id: @scenario.id, user_input_id: params[:user_id])
       render json: {
         code: 1,
-        execution_mode: execution_mode,
-        upsell_available: @client.subsc_store? && execution_mode == :api_only && @scenario.upsell_available?,
+        execution_policy: @scenario.execution_policy,
+        upsell_available: @client.subsc_store? && @scenario.execution_policy_api? && @scenario.upsell_available?,
         external_order_id: order&.external_order_id
       }
     else
@@ -106,7 +105,7 @@ class Api::V1::ScenarioUsers::ScenarioUserResponsesController < ApplicationContr
     unless @client&.subsc_store?
       return render json: { code: 2, message: "confirm_order is only for subsc_store" }, status: :unprocessable_entity
     end
-    if OrderExecutionMode.resolve(@scenario) != :api_only
+    unless @scenario.execution_policy_api?
       return render json: { code: 2, message: "confirm_order is only for API mode" }, status: :unprocessable_entity
     end
     unless @scenario.subsc_store_api_ready?
@@ -202,12 +201,13 @@ class Api::V1::ScenarioUsers::ScenarioUserResponsesController < ApplicationContr
 
   private
 
-  def dispatch_subsc_store_order(execution_mode)
-    if execution_mode == :api_only
+  def dispatch_subsc_store_order
+    if @scenario.execution_policy_api?
       SubscStoreApiJob.new.perform(params[:scenario_id], params[:user_id], credit_card_params)
-    else
-      SubscStoreJob.perform_async(params[:scenario_id], params[:user_id])
+      return
     end
+
+    SubscStoreJob.perform_async(params[:scenario_id], params[:user_id])
   end
 
   def build_subsc_store_purchase

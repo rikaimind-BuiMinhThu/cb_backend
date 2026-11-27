@@ -34,7 +34,7 @@ class ScenarioSubscStoreApiConfigurationTest < ActiveSupport::TestCase
       name: "scenario-#{SecureRandom.hex(4)}",
       chatbot_id: chatbot.id,
       scenario_type: "payment",
-      order_execution_mode: :api_only
+      execution_policy: :api
     )
     assert_not scenario.valid?
     assert scenario.errors[:subsc_store_api_configuration_id].present?

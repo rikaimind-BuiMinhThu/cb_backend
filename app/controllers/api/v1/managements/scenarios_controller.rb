@@ -54,7 +54,6 @@ class Api::V1::Managements::ScenariosController < ApplicationController
         product_id_cross_sell: scenario.product_id_cross_sell_for_api,
         is_clear_landing_page_session: scenario.is_clear_landing_page_session,
         extra_config: scenario.merged_extra_config_with(client),
-        order_execution_mode: scenario.resolved_order_execution_mode,
         conversation: scenario_conversation ? JSON.parse(scenario_conversation) : "",
         created_at: scenario.created_at,
         updated_at: scenario.updated_at
@@ -95,7 +94,6 @@ class Api::V1::Managements::ScenariosController < ApplicationController
         client_cart_system: client_cart_system,
         order_result_mode: scenario.order_result_mode.presence || "wait",
         execution_policy: scenario.execution_policy,
-        order_execution_mode: scenario.resolved_order_execution_mode,
         is_used_message_loaded_past: scenario.is_used_message_loaded_past,
         opening_bot_icon: chatbot.opening_bot_icon,
         closing_bot_icon: chatbot.closing_bot_icon,
@@ -253,10 +251,6 @@ class Api::V1::Managements::ScenariosController < ApplicationController
       @scenario.use_fullwidth_chatbot_mobile = params[:use_fullwidth_chatbot_mobile]
       @scenario.is_clear_landing_page_session = params[:is_clear_landing_page_session]
       apply_extra_config!(@scenario)
-      if params.key?(:order_execution_mode) || params.key?("order_execution_mode")
-        mode = params[:order_execution_mode]
-        @scenario.order_execution_mode = mode.present? ? mode : nil
-      end
       if params.key?(:subsc_store_api_configuration_id) || params.key?("subsc_store_api_configuration_id")
         config_id = params[:subsc_store_api_configuration_id]
         @scenario.subsc_store_api_configuration_id = config_id.present? ? config_id : nil
@@ -343,8 +337,7 @@ class Api::V1::Managements::ScenariosController < ApplicationController
         amazon_pay_config: extra["amazon_pay_config"] || {},
         tag_firing: extra["tag_firing"] || {},
       },
-      cart_system: client&.cart_system,
-      order_execution_mode: scenario.resolved_order_execution_mode
+      cart_system: client&.cart_system
     }
   end
 
