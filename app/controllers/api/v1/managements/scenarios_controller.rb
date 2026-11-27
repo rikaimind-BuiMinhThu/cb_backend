@@ -39,7 +39,8 @@ class Api::V1::Managements::ScenariosController < ApplicationController
                      .find_by(id: scenario.chatbot_id)
 
 
-    client_cart_system = Client.get_cart_system_by_user_id(chatbot.user_id) if chatbot.user_id
+    client = client_for_chatbot(chatbot)
+    client_cart_system = client&.cart_system
 
     render json: {
       code: 1,
@@ -52,6 +53,8 @@ class Api::V1::Managements::ScenariosController < ApplicationController
         is_used_crosssell: scenario.is_used_crosssell,
         product_id_cross_sell: scenario.product_id_cross_sell_for_api,
         is_clear_landing_page_session: scenario.is_clear_landing_page_session,
+        extra_config: scenario.merged_extra_config_with(client),
+        order_execution_mode: scenario.resolved_order_execution_mode,
         conversation: scenario_conversation ? JSON.parse(scenario_conversation) : "",
         created_at: scenario.created_at,
         updated_at: scenario.updated_at
@@ -92,6 +95,8 @@ class Api::V1::Managements::ScenariosController < ApplicationController
         client_cart_system: client_cart_system,
         order_result_mode: scenario.order_result_mode.presence || "wait",
         execution_policy: scenario.execution_policy,
+        order_execution_mode: scenario.resolved_order_execution_mode,
+        is_use_mock_response: client&.use_subsc_store_mock? || false,
         is_used_message_loaded_past: scenario.is_used_message_loaded_past,
         opening_bot_icon: chatbot.opening_bot_icon,
         closing_bot_icon: chatbot.closing_bot_icon,
@@ -101,6 +106,24 @@ class Api::V1::Managements::ScenariosController < ApplicationController
       all_variables: all_variables,
       design_settings: chatbot.design_settings ? JSON.parse(chatbot.design_settings) : ""
     }
+  end
+
+  def subsc_store_catalog
+    scenario = Scenario.find_by(id: params[:id], chatbot_id: @chatbot.id)
+    return render json: { code: 2, message: "Scenario not found" } if scenario.blank?
+
+    client = client_for_chatbot(@chatbot)
+    unless client&.subsc_store? && client.subsc_store_api_ready?
+      return render json: {
+        code: 2,
+        message: "サブスクストア API の ショップURL / クライアントID / クライアントシークレット を設定してください"
+      }, status: :unprocessable_entity
+    end
+
+    catalog = SubscStore::Catalog.new(SubscStore::HttpClient.new(client)).as_json
+    render json: { code: 1, data: catalog }
+  rescue SubscStore::Error => error
+    render json: { code: 2, message: error.message }, status: :unprocessable_entity
   end
 
   def create
@@ -230,6 +253,11 @@ class Api::V1::Managements::ScenariosController < ApplicationController
       @scenario.use_fullwidth_chatbot_mobile = params[:use_fullwidth_chatbot_mobile]
       @scenario.is_clear_landing_page_session = params[:is_clear_landing_page_session]
       apply_extra_config!(@scenario)
+      if params.key?(:order_execution_mode) || params.key?("order_execution_mode")
+        mode = params[:order_execution_mode]
+        @scenario.order_execution_mode = mode.present? ? mode : nil
+      end
+      assign_subsc_store_extra_config
       @scenario.save!
     rescue StandardError => error
       Rails.logger.debug(error)
@@ -281,6 +309,7 @@ class Api::V1::Managements::ScenariosController < ApplicationController
     extra = scenario.extra_config_hash
     conversation = parse_scenario_conversation(scenario.conversation)
     messages = conversation.is_a?(Hash) ? (conversation["messages"] || []) : []
+    client = bot.user&.client
 
     render json: {
       code: 1,
@@ -294,7 +323,8 @@ class Api::V1::Managements::ScenariosController < ApplicationController
         amazon_pay_config: extra["amazon_pay_config"] || {},
         tag_firing: extra["tag_firing"] || {},
       },
-      cart_system: bot.user&.client&.cart_system
+      cart_system: client&.cart_system,
+      order_execution_mode: scenario.resolved_order_execution_mode
     }
   end
 
@@ -312,6 +342,33 @@ class Api::V1::Managements::ScenariosController < ApplicationController
 
   def scenario_params
     params.require(:scenario).permit(:name, :scenario_type)
+  end
+
+  def client_for_chatbot(chatbot)
+    return nil if chatbot&.user_id.blank?
+
+    User.find_by(id: chatbot.user_id)&.client
+  end
+
+  def merged_extra_config(client, scenario)
+    scenario.merged_extra_config_with(client)
+  end
+
+  def assign_subsc_store_extra_config
+    return unless params.key?(:extra_config) || params.key?("extra_config")
+
+    incoming = params[:extra_config]
+    incoming = incoming.to_unsafe_h if incoming.respond_to?(:to_unsafe_h)
+    return unless incoming.respond_to?(:[])
+
+    subsc = incoming["subsc_store"] || incoming[:subsc_store]
+    return if subsc.nil?
+
+    hash = @scenario.extra_config_hash
+    hash = hash.respond_to?(:stringify_keys) ? hash.stringify_keys : {}
+    subsc_hash = subsc.respond_to?(:to_unsafe_h) ? subsc.to_unsafe_h : subsc
+    hash["subsc_store"] = subsc_hash.as_json
+    @scenario.extra_config_hash = hash
   end
 
   def build_tamago_repeat_config

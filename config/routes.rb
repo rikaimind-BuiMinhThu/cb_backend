@@ -22,6 +22,7 @@ Rails.application.routes.draw do
           resources :variables, except: [:new, :edit]
           resources :scenarios, except: [:new, :edit]
           get "scenarios/:id/conversation", :to => 'scenarios#detail_conversation'
+          get "scenarios/:id/subsc_store_catalog", :to => 'scenarios#subsc_store_catalog'
           post "scenarios/:id/conversation", :to => 'scenarios#conversation'
           post "scenarios/:id/duplicate", :to => 'scenarios#duplicate'
           get "scenarios/:id/preview", :to => 'scenarios#preview'
@@ -136,6 +137,9 @@ Rails.application.routes.draw do
             get :selenium_results
             post :token_failures
             get :zeus_config
+            post :confirm_order
+            post :change_order_items
+            get :payment_config
           end
         end
         resources :conversions, only: [:create]
