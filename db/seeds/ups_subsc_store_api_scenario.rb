@@ -140,7 +140,8 @@ def upsell_offer_message(id, save_name, conditions: [])
           "title" => "ご提案",
           "require" => true,
           "type" => "upsell_button",
-          "initial_selection" => 2,
+          # Empty until the user picks — preview selection key is option `value`.
+          "initial_selection" => "",
           "is_save_input_content" => true,
           "save_input_content" => save_name,
           "img_layout" => { "type" => "vertical", "custom_widths" => ["100"] },
@@ -335,7 +336,10 @@ scenario.assign_attributes(
   landing_page_product_url: LP_URL,
   is_use_only_regular_order: false,
   is_used_crosssell: true,
-  merchandise_id: nil
+  merchandise_id: nil,
+  # Also show thanks HTML on post-offer 次へ (in addition to trailing bot copy).
+  is_used_thanks_message: true,
+  thanks_message_html: "お申し込みが完了しました。ありがとうございました。"
 )
 scenario.sync_fukushashiki_from_execution_policy!
 scenario.save!

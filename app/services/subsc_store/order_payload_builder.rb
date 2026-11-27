@@ -66,17 +66,29 @@ module SubscStore
     end
 
     def settlement
-      if find_response("credit_card_payment").present?
+      if find_response("credit_card_payment").present? || credit_payment_method_selected?
         {
           payment_method_shop_id: credit_method_id,
           is_skip_tds: false,
           credit_card: credit_card_payload
         }.compact
-      elsif find_response("np_delivery_payment").present?
+      elsif find_response("np_delivery_payment").present? || np_payment_method_selected?
         { payment_method_shop_id: np_method_id }
       else
         raise Error, "Unsupported payment method (v1 supports ZEUS credit or NP only)"
       end
+    end
+
+    def payment_method_value
+      find_response("payment_method").to_s
+    end
+
+    def credit_payment_method_selected?
+      payment_method_value.match?(/credit|クレジット|zeus/i)
+    end
+
+    def np_payment_method_selected?
+      payment_method_value.match?(/np|後払|deferred|atobarai/i)
     end
 
     def credit_card_payload
