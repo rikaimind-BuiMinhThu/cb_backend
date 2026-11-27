@@ -117,12 +117,15 @@ class Api::V1::Managements::SubscStoreApiConfigurationsController < ApplicationC
   end
 
   def resolve_credentials_for_client
+    from_params = resolve_credentials_from_params
+    return from_params if from_params.complete?
+
     if params[:id].present? && params[:id].to_s != "test_connection"
       config = @client.subsc_store_api_configurations.find_by(id: params[:id])
       return config&.as_credentials if config.present?
     end
 
-    resolve_credentials_from_params
+    from_params
   end
 
   def resolve_credentials_from_params

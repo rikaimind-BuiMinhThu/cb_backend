@@ -39,10 +39,7 @@ module SubscStore
     end
 
     def token_url
-      host = HttpClient.normalize_host(@credentials.shop_url)
-      raise Error, "shop_url is blank" if host.blank?
-
-      "https://#{host}/api/v1/external_cooperation/access_tokens"
+      "#{HttpClient.api_base_url(@credentials.shop_url)}/external_cooperation/access_tokens"
     end
   end
 end
