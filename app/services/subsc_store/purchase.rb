@@ -1,8 +1,8 @@
 module SubscStore
   class Purchase
-    def initialize(client)
-      @client = client
-      @http = HttpClient.new(client)
+    def initialize(credentials_source)
+      @credentials = Credentials.from(credentials_source)
+      @http = HttpClient.new(@credentials)
     end
 
     def payment_config

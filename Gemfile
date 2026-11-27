@@ -41,6 +41,7 @@ gem 'rubocop', require: false
 gem 'shopify_api'
 gem "faraday"
 gem "faraday-retry"
+gem "attr_encrypted", "~> 4.0"
 gem 'natto'
 
 group :development, :test do

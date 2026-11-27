@@ -112,14 +112,15 @@ class Api::V1::Managements::ScenariosController < ApplicationController
     return render json: { code: 2, message: "Scenario not found" } if scenario.blank?
 
     client = client_for_chatbot(@chatbot)
-    unless client&.subsc_store? && client.subsc_store_api_ready?
+    credentials = scenario.subsc_store_api_credentials
+    unless client&.subsc_store? && credentials.present?
       return render json: {
         code: 2,
-        message: "サブスクストア API の ショップURL / クライアントID / クライアントシークレット を設定してください"
+        message: "サブスクストア API設定をシナリオで選択してください"
       }, status: :unprocessable_entity
     end
 
-    catalog = SubscStore::Catalog.new(SubscStore::HttpClient.new(client)).as_json
+    catalog = SubscStore::Catalog.new(SubscStore::HttpClient.new(credentials)).as_json
     render json: { code: 1, data: catalog }
   rescue SubscStore::Error => error
     render json: { code: 2, message: error.message }, status: :unprocessable_entity
@@ -255,6 +256,10 @@ class Api::V1::Managements::ScenariosController < ApplicationController
       if params.key?(:order_execution_mode) || params.key?("order_execution_mode")
         mode = params[:order_execution_mode]
         @scenario.order_execution_mode = mode.present? ? mode : nil
+      end
+      if params.key?(:subsc_store_api_configuration_id) || params.key?("subsc_store_api_configuration_id")
+        config_id = params[:subsc_store_api_configuration_id]
+        @scenario.subsc_store_api_configuration_id = config_id.present? ? config_id : nil
       end
       assign_subsc_store_extra_config
       @scenario.save!

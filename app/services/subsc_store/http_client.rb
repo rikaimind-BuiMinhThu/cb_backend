@@ -11,9 +11,9 @@ module SubscStore
       host
     end
 
-    def initialize(client)
-      @client = client
-      host = self.class.normalize_host(client.shop_url)
+    def initialize(credentials_source)
+      @credentials = Credentials.from(credentials_source)
+      host = self.class.normalize_host(@credentials.shop_url)
       raise Error, "shop_url is blank" if host.blank?
 
       @base_url = "https://#{host}/api/v1"
@@ -66,7 +66,7 @@ module SubscStore
     end
 
     def access_token
-      @access_token ||= Auth.new(@client).access_token
+      @access_token ||= Auth.new(@credentials).access_token
     end
 
     def parse_body(body)

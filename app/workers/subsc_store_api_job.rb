@@ -9,9 +9,10 @@ class SubscStoreApiJob
     selenium_result = ScenarioUserResponseSeleniumResult.find_by(user_input_id: user_id)
 
     raise SubscStore::Error, "Client is missing" if client.blank?
-    raise SubscStore::Error, "SubscStore API credentials are missing" unless client.subsc_store_api_ready?
+    credentials = scenario.subsc_store_api_credentials
+    raise SubscStore::Error, "SubscStore API credentials are missing" if credentials.blank?
 
-    purchase = SubscStore::Purchase.new(client)
+    purchase = SubscStore::Purchase.new(credentials)
     payload = SubscStore::OrderPayloadBuilder.new(
       scenario,
       conversations,

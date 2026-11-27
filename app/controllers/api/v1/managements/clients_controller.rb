@@ -10,7 +10,10 @@ class Api::V1::Managements::ClientsController < ApplicationController
     begin
       Client.transaction do
         User.transaction do
-          @client = Client.new(client_create_params)
+          create_attrs = client_create_params.to_h.with_indifferent_access
+          nested_configs = create_attrs.delete(:subsc_store_api_configurations_attributes)
+          @client = Client.new(create_attrs.except(:subsc_store_api_configurations_attributes))
+          build_subsc_store_api_configurations(@client, nested_configs)
           if @client.save!
             @user = User.new(email: client_params[:email],
                             password: user_params[:password],
@@ -20,6 +23,7 @@ class Api::V1::Managements::ClientsController < ApplicationController
           end
         end
       end
+      return render json: { code: 1, message: "Success", data: { id: @client.id } }
     rescue ActiveRecord::RecordInvalid => e
       return render json: {code: 2, message: e.record.errors.full_messages}
     rescue Exception => e
@@ -62,7 +66,8 @@ class Api::V1::Managements::ClientsController < ApplicationController
       data = client.as_json.except("reply_smtp_gmail_app_password", "extra_config").merge(
         reply_smtp_gmail: client.reply_smtp_gmail,
         has_reply_smtp_password: client.reply_smtp_gmail_app_password.present?,
-        extra_config: client.extra_config_hash
+        extra_config: client.extra_config_hash,
+        subsc_store_api_configurations: client.subsc_store_api_configurations.order(:id).map(&:as_admin_json)
       )
       return render json: { code: 1, data: data }
     end
@@ -75,8 +80,17 @@ class Api::V1::Managements::ClientsController < ApplicationController
     return render json: {code: 2, message: "Data not found"} if client.blank?
     params[:client][:subscription_start_at] = params[:client][:subscription_start_at].to_time if params[:client][:subscription_start_at].present?
     params[:client][:subscription_end_at] = params[:client][:subscription_end_at].to_time if params[:client][:subscription_end_at].present?
-    return render json: {code: 1, message: "Success"} if client.update(client_update_params)
-    render json: {code: 2, message: client.errors.full_messages.presence || "Fail"}
+    begin
+      Client.transaction do
+        sync_subsc_store_api_configurations!(client) if sync_subsc_store_api_configurations?
+        unless client.update(client_update_params)
+          raise ActiveRecord::RecordInvalid, client
+        end
+      end
+      render json: {code: 1, message: "Success"}
+    rescue ActiveRecord::RecordInvalid => e
+      render json: {code: 2, message: e.record.errors.full_messages.presence || "Fail"}
+    end
   end
 
   def destroy
@@ -102,7 +116,10 @@ class Api::V1::Managements::ClientsController < ApplicationController
       :municipality, :building_name, :email, :name_katakana, :responsible_person_katakana,
       :unit_price_instagram, :unit_price_web, :unit_price_line, :unit_price_tiktok, :cart_system,
       :shop_url, :client_id, :client_secret, :order_execution_mode,
-      :reply_smtp_gmail, :reply_smtp_gmail_app_password, :lexica_max_chrome)
+      :reply_smtp_gmail, :reply_smtp_gmail_app_password, :lexica_max_chrome,
+      subsc_store_api_configurations_attributes: [
+        :id, :name, :shop_url, :api_client_id, :api_client_secret, :_destroy
+      ])
     if params[:client].key?(:extra_config)
       extra = params[:client][:extra_config]
       permitted[:extra_config] = extra.respond_to?(:to_unsafe_h) ? extra.to_unsafe_h : extra
@@ -119,7 +136,67 @@ class Api::V1::Managements::ClientsController < ApplicationController
     unless current_user.admin_deel?
       permitted = permitted.except(:lexica_max_chrome)
     end
-    clamp_lexica_max_chrome(permitted)
+    # Nested sync handled separately so destroy/update order is explicit.
+    clamp_lexica_max_chrome(permitted.except(:subsc_store_api_configurations_attributes))
+  end
+
+  def sync_subsc_store_api_configurations?
+    params[:client].present? && (
+      params[:client].key?(:subsc_store_api_configurations_attributes) ||
+      params[:client].key?(:subsc_store_api_configurations) ||
+      params[:client].key?("subsc_store_api_configurations_attributes") ||
+      params[:client].key?("subsc_store_api_configurations")
+    )
+  end
+
+  def normalize_subsc_store_config_rows(rows)
+    rows = rows.to_unsafe_h if rows.respond_to?(:to_unsafe_h)
+    rows = rows.values if rows.is_a?(Hash)
+    Array(rows)
+  end
+
+  def build_subsc_store_api_configurations(client, rows)
+    normalize_subsc_store_config_rows(rows).each do |row|
+      attrs = row.respond_to?(:to_unsafe_h) ? row.to_unsafe_h : row
+      attrs = attrs.with_indifferent_access
+      next if ActiveModel::Type::Boolean.new.cast(attrs[:_destroy])
+
+      client.subsc_store_api_configurations.build(
+        name: attrs[:name],
+        shop_url: attrs[:shop_url],
+        api_client_id: attrs[:api_client_id],
+        api_client_secret: attrs[:api_client_secret]
+      )
+    end
+  end
+
+  def sync_subsc_store_api_configurations!(client)
+    rows = params[:client][:subsc_store_api_configurations_attributes]
+    rows = params[:client][:subsc_store_api_configurations] if rows.blank?
+    rows = normalize_subsc_store_config_rows(rows)
+
+    keep_ids = []
+    rows.each do |row|
+      attrs = row.respond_to?(:to_unsafe_h) ? row.to_unsafe_h : row
+      attrs = attrs.with_indifferent_access
+      next if ActiveModel::Type::Boolean.new.cast(attrs[:_destroy])
+
+      record = if attrs[:id].present?
+        client.subsc_store_api_configurations.find(attrs[:id])
+      else
+        client.subsc_store_api_configurations.build
+      end
+      record.assign_attributes(
+        name: attrs[:name],
+        shop_url: attrs[:shop_url],
+        api_client_id: attrs[:api_client_id],
+        api_client_secret: attrs[:api_client_secret]
+      )
+      record.save!
+      keep_ids << record.id
+    end
+
+    client.subsc_store_api_configurations.where.not(id: keep_ids).find_each(&:destroy!)
   end
 
   def clamp_lexica_max_chrome(permitted)

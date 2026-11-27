@@ -7,5 +7,6 @@
 Rails.application.config.filter_parameters += [
   :passw, :secret, :token, :_key, :crypt, :salt, :certificate, :otp, :ssn,
   :card, :cvc, :cvv, :security_code, :pan, :credit_card, :shop_pass, :ipcode,
-  :authorization, :api_key, :cookie
+  :authorization, :api_key, :cookie,
+  :api_client_id, :api_client_secret, :encrypted_api_client_id, :encrypted_api_client_secret
 ]

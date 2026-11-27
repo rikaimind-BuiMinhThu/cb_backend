@@ -1,7 +1,7 @@
 module SubscStore
   class OrderChange
-    def initialize(client)
-      @http = HttpClient.new(client)
+    def initialize(credentials_source)
+      @http = HttpClient.new(Credentials.from(credentials_source))
       @payment_config = PaymentConfig.new(@http)
     end
 

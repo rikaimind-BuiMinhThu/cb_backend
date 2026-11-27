@@ -3,6 +3,7 @@ class Scenario < ApplicationRecord
   include ScenarioExecutionPolicy
 
   belongs_to :chatbot
+  belongs_to :subsc_store_api_configuration, optional: true
   has_many :analytic_scenarios, dependent: :destroy
   has_many :scenario_pages, dependent: :destroy
   has_many :scenario_user_responses
@@ -11,6 +12,10 @@ class Scenario < ApplicationRecord
 
   validates :name, presence: true, uniqueness: { scope: :chatbot }
   validates :scenario_type, inclusion: { in: %w[payment faq] }, allow_nil: false
+  validate :subsc_store_api_configuration_must_belong_to_client
+  validate :subsc_store_api_configuration_required_for_api_only
+
+  before_validation :assign_default_subsc_store_api_configuration, on: :create
 
   enum order_execution_mode: {
     fukushashiki_only: 1,
@@ -20,6 +25,26 @@ class Scenario < ApplicationRecord
 
   def owning_client
     chatbot&.user&.client
+  end
+
+  def requires_subsc_store_api_configuration?
+    client = owning_client
+    return false unless client&.subsc_store?
+    # Create modal only sets a name — require config later in settings / runtime.
+    return false if new_record? && order_execution_mode.blank?
+
+    order_execution_api_only? || OrderExecutionMode.resolve(client, self) == :api_only
+  end
+
+  def subsc_store_api_ready?
+    config = subsc_store_api_configuration
+    config.present? && config.credentials_complete?
+  end
+
+  def subsc_store_api_credentials
+    return nil unless subsc_store_api_ready?
+
+    subsc_store_api_configuration.as_credentials
   end
 
   def scenario_subsc_store_config
@@ -77,6 +102,34 @@ class Scenario < ApplicationRecord
   end
 
   private
+
+  def assign_default_subsc_store_api_configuration
+    return if subsc_store_api_configuration_id.present?
+
+    client = owning_client
+    return unless client&.subsc_store?
+    return unless OrderExecutionMode.resolve(client, self) == :api_only
+
+    default_config = client.subsc_store_api_configurations.order(:id).first
+    self.subsc_store_api_configuration_id = default_config.id if default_config.present?
+  end
+
+  def subsc_store_api_configuration_must_belong_to_client
+    return if subsc_store_api_configuration_id.blank?
+
+    client = owning_client
+    return if client.blank?
+    return if subsc_store_api_configuration&.client_id == client.id
+
+    errors.add(:subsc_store_api_configuration_id, "は所属クライアントの設定を選択してください")
+  end
+
+  def subsc_store_api_configuration_required_for_api_only
+    return unless requires_subsc_store_api_configuration?
+    return if subsc_store_api_ready?
+
+    errors.add(:subsc_store_api_configuration_id, "を選択してください（サブスクストア APIのみ）")
+  end
 
   def stringify_config_hash(value)
     return {} if value.blank? || !value.respond_to?(:stringify_keys)

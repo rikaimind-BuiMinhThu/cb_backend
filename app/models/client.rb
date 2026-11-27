@@ -5,6 +5,7 @@ class Client < ApplicationRecord
 
   acts_as_paranoid
   has_many :users, dependent: :destroy
+  has_many :subsc_store_api_configurations, dependent: :destroy
   has_one :client_email, dependent: :destroy
 
   before_create :assign_v2_admin_version
@@ -14,6 +15,8 @@ class Client < ApplicationRecord
   enum status: {active: 0, pause: 1, ended: 2, trial: 3}
 
   mount_base64_uploader :logo_url, PictureUploader
+
+  accepts_nested_attributes_for :subsc_store_api_configurations, allow_destroy: true
 
   # validates :subscription_end_at, comparison: { greater_than: :subscription_start_at }
 
@@ -39,7 +42,7 @@ class Client < ApplicationRecord
   validate :subsc_store_api_credentials_present, if: :requires_subsc_store_api_credentials?
 
   def subsc_store_api_credentials?
-    shop_url.present? && client_id.present? && client_secret.present?
+    subsc_store_api_configurations.any?(&:credentials_complete?)
   end
 
   def subsc_store_api_ready?
@@ -70,7 +73,7 @@ class Client < ApplicationRecord
   def subsc_store_api_credentials_present
     return if subsc_store_api_credentials?
 
-    errors.add(:base, "サブスクストア API の ショップURL / クライアントID / クライアントシークレット を設定してください")
+    errors.add(:base, "サブスクストア API設定を1件以上登録してください（設定名 / ショップURL / クライアントID / クライアントシークレット）")
   end
 
   def reply_smtp_credentials

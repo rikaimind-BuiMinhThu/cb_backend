@@ -15,7 +15,18 @@ Rails.application.routes.draw do
       end
       namespace :managements do
         resources :users, except: [:new, :edit]
-        resources :clients, except: [:new, :edit]
+        resources :clients, except: [:new, :edit] do
+          resources :subsc_store_api_configurations, only: [] do
+            member do
+              post :test_connection
+            end
+            collection do
+              post :test_connection
+            end
+          end
+        end
+        post "subsc_store_api_configurations/test_connection",
+             to: "subsc_store_api_configurations#test_connection_payload"
         get "/get_client_with_name" => "clients#get_client_with_name"
         resources :instagram_users, only: [:index, :show, :update]
         resources :chatbots, except: [:new, :edit] do

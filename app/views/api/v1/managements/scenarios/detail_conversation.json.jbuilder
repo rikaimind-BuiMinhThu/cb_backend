@@ -6,6 +6,16 @@ json.data do
   json.cart_system @client&.cart_system
   json.client_order_execution_mode @client&.order_execution_mode
   json.order_execution_mode @client&.order_execution_mode
+  json.subsc_store_api_configuration_id @scenario.subsc_store_api_configuration_id
+  json.subsc_store_api_configurations(
+    (@client&.subsc_store_api_configurations&.order(:id) || []).map do |config|
+      {
+        id: config.id,
+        name: config.name,
+        shop_url: config.shop_url
+      }
+    end
+  )
   json.extra_config @scenario.merged_extra_config_with(@client)
   json.scenario_name @scenario.name
   json.scenario_type @scenario.scenario_type || 'payment'

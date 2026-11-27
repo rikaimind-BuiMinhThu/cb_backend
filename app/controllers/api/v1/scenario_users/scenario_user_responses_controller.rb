@@ -30,10 +30,10 @@ class Api::V1::ScenarioUsers::ScenarioUserResponsesController < ApplicationContr
     if @client&.subsc_store? && execution_mode == :fukushashiki_only
       return render json: { code: 1, execution_mode: execution_mode, message: "skip automation" }
     end
-    if @client&.subsc_store? && execution_mode == :api_only && !@client.subsc_store_api_ready?
+    if @client&.subsc_store? && execution_mode == :api_only && !@scenario.subsc_store_api_ready?
       return render json: {
         code: 2,
-        message: "サブスクストア API の ショップURL / クライアントID / クライアントシークレット を設定してください"
+        message: "サブスクストア API設定をシナリオで選択してください"
       }, status: :unprocessable_entity
     end
 
@@ -109,8 +109,8 @@ class Api::V1::ScenarioUsers::ScenarioUserResponsesController < ApplicationContr
     if OrderExecutionMode.resolve(@client, @scenario) != :api_only
       return render json: { code: 2, message: "confirm_order is only for API mode" }, status: :unprocessable_entity
     end
-    unless @client.subsc_store_api_ready?
-      return render json: { code: 2, message: "サブスクストア API の ショップURL / クライアントID / クライアントシークレット を設定してください" }, status: :unprocessable_entity
+    unless @scenario.subsc_store_api_ready?
+      return render json: { code: 2, message: "サブスクストア API設定をシナリオで選択してください" }, status: :unprocessable_entity
     end
 
     purchase, payload = build_subsc_store_purchase
@@ -164,7 +164,11 @@ class Api::V1::ScenarioUsers::ScenarioUserResponsesController < ApplicationContr
     end
 
     quantity = @scenario.scenario_user_responses.find_by(user_input_id: params[:user_id], data_input_name: "quantity")&.value
-    changer = SubscStore::OrderChange.new(@client)
+    credentials = @scenario.subsc_store_api_credentials
+    if credentials.blank?
+      return render json: { code: 2, message: "サブスクストア API設定をシナリオで選択してください" }, status: :unprocessable_entity
+    end
+    changer = SubscStore::OrderChange.new(credentials)
     payload = changer.build_payload(@scenario, quantity: (quantity.presence || 1).to_i)
     result = changer.confirm_and_execute(order.external_order_id, payload)
     render json: { code: 1, data: result }
@@ -173,11 +177,12 @@ class Api::V1::ScenarioUsers::ScenarioUserResponsesController < ApplicationContr
   end
 
   def payment_config
-    unless @client&.subsc_store_api_ready?
-      return render json: { code: 2, message: "SubscStore API credentials are missing" }, status: :unprocessable_entity
+    credentials = @scenario.subsc_store_api_credentials
+    if credentials.blank?
+      return render json: { code: 2, message: "サブスクストア API設定をシナリオで選択してください" }, status: :unprocessable_entity
     end
 
-    config = SubscStore::PaymentConfig.new(SubscStore::HttpClient.new(@client)).public_tokenize_config
+    config = SubscStore::PaymentConfig.new(SubscStore::HttpClient.new(credentials)).public_tokenize_config
     render json: { code: 1, data: config }
   rescue SubscStore::Error => e
     render json: { code: 2, message: e.message }, status: :unprocessable_entity
@@ -207,7 +212,10 @@ class Api::V1::ScenarioUsers::ScenarioUserResponsesController < ApplicationContr
 
   def build_subsc_store_purchase
     conversations = @scenario.scenario_user_responses.where(user_input_id: params[:user_id])
-    purchase = SubscStore::Purchase.new(@client)
+    credentials = @scenario.subsc_store_api_credentials
+    raise SubscStore::Error, "サブスクストア API設定をシナリオで選択してください" if credentials.blank?
+
+    purchase = SubscStore::Purchase.new(credentials)
     payload = SubscStore::OrderPayloadBuilder.new(
       @scenario,
       conversations,
