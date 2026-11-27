@@ -42,4 +42,51 @@ class SubscStoreApiConfigurationTest < ActiveSupport::TestCase
     assert_not_equal "plain-client-id", record.encrypted_api_client_id
     assert_not_equal "plain-client-secret", record.encrypted_api_client_secret
   end
+
+  test "usage_summary is deletable when unused" do
+    record = SubscStoreApiConfiguration.new(
+      name: "店舗A",
+      shop_url: "shop.example.com",
+      api_client_id: "cid",
+      api_client_secret: "secret"
+    )
+    record.define_singleton_method(:scenario_usage_count) { 0 }
+    record.define_singleton_method(:order_usage_count) { 0 }
+
+    summary = record.usage_summary
+    assert_equal true, summary[:deletable]
+    assert_nil summary[:message]
+    assert_equal 0, summary[:scenario_count]
+    assert_equal 0, summary[:order_count]
+  end
+
+  test "usage_summary blocks delete when linked to scenarios" do
+    record = SubscStoreApiConfiguration.new(
+      name: "店舗A",
+      shop_url: "shop.example.com",
+      api_client_id: "cid",
+      api_client_secret: "secret"
+    )
+    record.define_singleton_method(:scenario_usage_count) { 2 }
+    record.define_singleton_method(:order_usage_count) { 0 }
+
+    summary = record.usage_summary
+    assert_equal false, summary[:deletable]
+    assert_includes summary[:message], "シナリオ2件"
+    assert_equal 2, summary[:scenario_count]
+  end
+
+  test "ensure_not_in_use! aborts destroy when in use" do
+    record = SubscStoreApiConfiguration.new(
+      name: "店舗A",
+      shop_url: "shop.example.com",
+      api_client_id: "cid",
+      api_client_secret: "secret"
+    )
+    record.define_singleton_method(:scenario_usage_count) { 1 }
+    record.define_singleton_method(:order_usage_count) { 0 }
+
+    assert_throws(:abort) { record.ensure_not_in_use! }
+    assert record.errors[:base].present?
+  end
 end

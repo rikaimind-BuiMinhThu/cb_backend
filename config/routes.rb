@@ -21,6 +21,7 @@ Rails.application.routes.draw do
               post :test_connection
               get :catalog
               post "catalog/refresh", action: :refresh_catalog
+              get :usage
             end
             collection do
               post :test_connection

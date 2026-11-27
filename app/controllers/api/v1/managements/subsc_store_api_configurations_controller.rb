@@ -1,7 +1,7 @@
 class Api::V1::Managements::SubscStoreApiConfigurationsController < ApplicationController
   skip_before_action :verify_authenticity_token
-  before_action :set_client, only: [:test_connection, :catalog, :refresh_catalog]
-  before_action :set_configuration, only: [:catalog, :refresh_catalog]
+  before_action :set_client, only: [:test_connection, :catalog, :refresh_catalog, :usage]
+  before_action :set_configuration, only: [:catalog, :refresh_catalog, :usage]
 
   def test_connection
     return render json: { code: 2, message: "Not have permission" } unless permitted_for_client?
@@ -40,6 +40,13 @@ class Api::V1::Managements::SubscStoreApiConfigurationsController < ApplicationC
       "error=#{e.class}: #{e.message}"
     )
     render json: { code: 2, message: "カタログの取得に失敗しました" }, status: :unprocessable_entity
+  end
+
+  def usage
+    return render json: { code: 2, message: "Not have permission" } unless permitted_for_client?
+    return if performed?
+
+    render json: { code: 1, data: @configuration.usage_summary }
   end
 
   private

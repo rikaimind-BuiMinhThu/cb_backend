@@ -17,8 +17,48 @@ class SubscStoreApiConfiguration < ApplicationRecord
   validates :api_client_id, presence: true
   validates :api_client_secret, presence: true
 
+  before_destroy :ensure_not_in_use!
+
   def credentials_complete?
     shop_url.present? && api_client_id.present? && api_client_secret.present?
+  end
+
+  def scenario_usage_count
+    scenarios.count
+  end
+
+  def order_usage_count
+    Order.where(scenario_id: scenarios.select(:id)).count
+  end
+
+  def in_use?
+    scenario_usage_count.positive? || order_usage_count.positive?
+  end
+
+  def deletion_blocked_reason
+    return nil unless in_use?
+
+    parts = []
+    parts << "シナリオ#{scenario_usage_count}件" if scenario_usage_count.positive?
+    parts << "注文#{order_usage_count}件" if order_usage_count.positive?
+    "このAPI設定は#{parts.join('・')}に紐づいているため削除できません"
+  end
+
+  def usage_summary
+    {
+      deletable: !in_use?,
+      message: deletion_blocked_reason,
+      scenario_count: scenario_usage_count,
+      order_count: order_usage_count
+    }
+  end
+
+  def ensure_not_in_use!
+    reason = deletion_blocked_reason
+    return if reason.blank?
+
+    errors.add(:base, reason)
+    throw :abort
   end
 
   def as_credentials

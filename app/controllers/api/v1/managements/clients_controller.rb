@@ -196,7 +196,15 @@ class Api::V1::Managements::ClientsController < ApplicationController
       keep_ids << record.id
     end
 
-    client.subsc_store_api_configurations.where.not(id: keep_ids).find_each(&:destroy!)
+    client.subsc_store_api_configurations.where.not(id: keep_ids).find_each do |config|
+      reason = config.deletion_blocked_reason
+      if reason.present?
+        client.errors.add(:base, reason)
+        raise ActiveRecord::RecordInvalid, client
+      end
+
+      config.destroy!
+    end
   end
 
   def clamp_lexica_max_chrome(permitted)
