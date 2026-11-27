@@ -43,33 +43,19 @@ class Client < ApplicationRecord
   end
 
   def subsc_store_api_ready?
-    use_subsc_store_mock? || subsc_store_api_credentials?
+    subsc_store_api_credentials?
   end
 
   def requires_subsc_store_api_credentials?
-    subsc_store? && order_execution_api_only? && !use_subsc_store_mock?
-  end
-
-  def use_subsc_store_mock?
-    return false unless has_attribute?(:is_use_mock_response)
-
-    subsc_store? && order_execution_api_only? && ActiveModel::Type::Boolean.new.cast(is_use_mock_response)
+    subsc_store? && order_execution_api_only?
   end
 
   def extra_config=(value)
     super(encode_json_column(value))
   end
 
-  def mock_response=(value)
-    super(encode_json_column(value))
-  end
-
   def extra_config_hash
     parse_json_column(has_attribute?(:extra_config) ? extra_config : nil)
-  end
-
-  def mock_response_hash
-    parse_json_column(has_attribute?(:mock_response) ? mock_response : nil)
   end
 
   def subsc_store_config

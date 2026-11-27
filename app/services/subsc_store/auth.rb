@@ -8,11 +8,6 @@ module SubscStore
     end
 
     def access_token
-      if @client.use_subsc_store_mock?
-        body = MockResponse.body_for(@client, :post, "/external_cooperation/access_tokens")
-        return body["access_token"] || body.dig("data", "access_token") || "mock_access_token"
-      end
-
       raise Error, "client_id is blank" if @client.client_id.blank?
       raise Error, "client_secret is blank" if @client.client_secret.blank?
 

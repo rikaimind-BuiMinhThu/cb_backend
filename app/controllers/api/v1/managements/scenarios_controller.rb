@@ -96,7 +96,6 @@ class Api::V1::Managements::ScenariosController < ApplicationController
         order_result_mode: scenario.order_result_mode.presence || "wait",
         execution_policy: scenario.execution_policy,
         order_execution_mode: scenario.resolved_order_execution_mode,
-        is_use_mock_response: client&.use_subsc_store_mock? || false,
         is_used_message_loaded_past: scenario.is_used_message_loaded_past,
         opening_bot_icon: chatbot.opening_bot_icon,
         closing_bot_icon: chatbot.closing_bot_icon,

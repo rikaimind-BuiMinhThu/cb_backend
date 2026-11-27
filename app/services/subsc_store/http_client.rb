@@ -13,8 +13,6 @@ module SubscStore
 
     def initialize(client)
       @client = client
-      return if client.use_subsc_store_mock?
-
       host = self.class.normalize_host(client.shop_url)
       raise Error, "shop_url is blank" if host.blank?
 
@@ -40,8 +38,6 @@ module SubscStore
     private
 
     def request(method, path, body = nil, params = {})
-      return MockResponse.body_for(@client, method, path) if @client.use_subsc_store_mock?
-
       response = connection.public_send(method) do |req|
         req.url path
         req.params.update(params) if params.present?

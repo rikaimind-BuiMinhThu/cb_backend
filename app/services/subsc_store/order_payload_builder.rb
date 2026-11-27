@@ -82,9 +82,7 @@ module SubscStore
     def credit_card_payload
       card = decoded_card_data
       token_key = @credit_card[:token_key].presence || card[:token_key]
-      if token_key.blank? && @client&.use_subsc_store_mock?
-        token_key = "mock_token_key"
-      elsif token_key.blank? && card[:card_number].present? && @payment_config
+      if token_key.blank? && card[:card_number].present? && @payment_config
         tokenized = ZeusTokenizer.new(@payment_config.public_tokenize_config[:zeus_ip_code]).tokenize(card)
         token_key = tokenized[:token_key]
         card = card.merge(tokenized)

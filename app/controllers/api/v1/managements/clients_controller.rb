@@ -59,12 +59,10 @@ class Api::V1::Managements::ClientsController < ApplicationController
     client = Client.find_by(id: params[:id])
     return render json: {code: 2, message: "Not have permission"} unless current_user.admin_deel? || (current_user.admin_client? && client.id == current_user.client_id)
     if client.present?
-      data = client.as_json.except("reply_smtp_gmail_app_password", "extra_config", "mock_response").merge(
+      data = client.as_json.except("reply_smtp_gmail_app_password", "extra_config").merge(
         reply_smtp_gmail: client.reply_smtp_gmail,
         has_reply_smtp_password: client.reply_smtp_gmail_app_password.present?,
-        extra_config: client.extra_config_hash,
-        mock_response: client.mock_response_hash,
-        is_use_mock_response: client.is_use_mock_response
+        extra_config: client.extra_config_hash
       )
       return render json: { code: 1, data: data }
     end
@@ -103,15 +101,11 @@ class Api::V1::Managements::ClientsController < ApplicationController
       :title, :responsible_person, :logo_url, :url, :zip_code, :prefecture,
       :municipality, :building_name, :email, :name_katakana, :responsible_person_katakana,
       :unit_price_instagram, :unit_price_web, :unit_price_line, :unit_price_tiktok, :cart_system,
-      :shop_url, :client_id, :client_secret, :order_execution_mode, :is_use_mock_response,
+      :shop_url, :client_id, :client_secret, :order_execution_mode,
       :reply_smtp_gmail, :reply_smtp_gmail_app_password, :lexica_max_chrome)
     if params[:client].key?(:extra_config)
       extra = params[:client][:extra_config]
       permitted[:extra_config] = extra.respond_to?(:to_unsafe_h) ? extra.to_unsafe_h : extra
-    end
-    if params[:client].key?(:mock_response)
-      mock = params[:client][:mock_response]
-      permitted[:mock_response] = mock.respond_to?(:to_unsafe_h) ? mock.to_unsafe_h : mock
     end
     permitted
   end
