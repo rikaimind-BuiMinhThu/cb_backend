@@ -168,7 +168,12 @@ class Api::V1::ScenarioUsers::ScenarioUserResponsesController < ApplicationContr
       return render json: { code: 2, message: "サブスクストア API設定をシナリオで選択してください" }, status: :unprocessable_entity
     end
     changer = SubscStore::OrderChange.new(credentials)
-    payload = changer.build_payload(@scenario, quantity: (quantity.presence || 1).to_i)
+    after_item = params[:after_item].presence
+    payload = changer.build_payload(
+      @scenario,
+      quantity: (quantity.presence || 1).to_i,
+      after_item: after_item
+    )
     result = changer.confirm_and_execute(order.external_order_id, payload)
     render json: { code: 1, data: result }
   rescue SubscStore::Error => e
