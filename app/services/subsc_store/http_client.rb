@@ -38,21 +38,38 @@ module SubscStore
     private
 
     def request(method, path, body = nil, params = {})
+      # Faraday treats "/foo" as site-root absolute and drops base path "/api/v1".
+      normalized_path = path.to_s.sub(%r{\A/+}, "")
       response = connection.public_send(method) do |req|
-        req.url path
+        req.url normalized_path
         req.params.update(params) if params.present?
         req.body = JSON.generate(body) unless body.nil? || method == :get
       end
 
       parsed = parse_body(response.body)
+      if html_response?(response, parsed)
+        raise Error.new(
+          "SubscStore API #{method.upcase} /#{normalized_path} returned HTML instead of JSON",
+          status: response.status,
+          body: parsed
+        )
+      end
       unless response.success?
         raise Error.new(
-          "SubscStore API #{method.upcase} #{path} failed (#{response.status})",
+          "SubscStore API #{method.upcase} /#{normalized_path} failed (#{response.status})",
           status: response.status,
           body: parsed
         )
       end
       parsed
+    end
+
+    def html_response?(response, parsed)
+      content_type = response.headers["content-type"].to_s
+      return true if content_type.include?("text/html")
+      return true if parsed.is_a?(Hash) && parsed["raw"].to_s.match?(%r{\A\s*<(!DOCTYPE|html|div)}i)
+
+      false
     end
 
     def connection

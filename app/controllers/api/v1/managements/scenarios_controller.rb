@@ -262,10 +262,26 @@ class Api::V1::Managements::ScenariosController < ApplicationController
         @scenario.subsc_store_api_configuration_id = config_id.present? ? config_id : nil
       end
       assign_subsc_store_extra_config
+      unless @scenario.subsc_store_product_config_complete?
+        return render json: {
+          code: 2,
+          message: "商品IDまたはコースIDを設定してください（サブスクストア APIのみ）"
+        }, status: :unprocessable_entity
+      end
       @scenario.save!
+    rescue ActiveRecord::RecordInvalid => error
+      Rails.logger.error(
+        "[Scenarios#conversation] scenario_id=#{@scenario&.id} validation=#{error.record.errors.full_messages.join(', ')}"
+      )
+      return render json: {
+        code: 2,
+        message: error.record.errors.full_messages.join(", ")
+      }, status: :unprocessable_entity
     rescue StandardError => error
-      Rails.logger.debug(error)
-      return render json: {code: 2, message: error}, status: 500
+      Rails.logger.error(
+        "[Scenarios#conversation] scenario_id=#{@scenario&.id} error=#{error.class}: #{error.message}"
+      )
+      return render json: {code: 2, message: error.message.presence || error.to_s}, status: 500
     end
   end
 

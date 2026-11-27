@@ -5,7 +5,9 @@ json.data do
 
   json.cart_system @client&.cart_system
   json.client_order_execution_mode @client&.order_execution_mode
-  json.order_execution_mode @client&.order_execution_mode
+  json.order_execution_mode(
+    @scenario.order_execution_mode.presence || @scenario.resolved_order_execution_mode
+  )
   json.subsc_store_api_configuration_id @scenario.subsc_store_api_configuration_id
   json.subsc_store_api_configurations(
     (@client&.subsc_store_api_configurations&.order(:id) || []).map do |config|

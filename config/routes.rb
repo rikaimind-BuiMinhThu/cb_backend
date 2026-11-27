@@ -19,6 +19,8 @@ Rails.application.routes.draw do
           resources :subsc_store_api_configurations, only: [] do
             member do
               post :test_connection
+              get :catalog
+              post "catalog/refresh", action: :refresh_catalog
             end
             collection do
               post :test_connection

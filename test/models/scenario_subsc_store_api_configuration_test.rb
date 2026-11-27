@@ -41,5 +41,14 @@ class ScenarioSubscStoreApiConfigurationTest < ActiveSupport::TestCase
 
     scenario.subsc_store_api_configuration_id = config.id
     assert scenario.valid?, scenario.errors.full_messages.join(", ")
+    assert_not scenario.subsc_store_product_config_complete?
+
+    scenario.extra_config_hash = {
+      "subsc_store" => {
+        "item_kind" => "products",
+        "merchandise_id" => "1001"
+      }
+    }
+    assert scenario.subsc_store_product_config_complete?
   end
 end

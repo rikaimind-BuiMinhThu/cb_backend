@@ -1,6 +1,7 @@
 class Api::V1::Managements::SubscStoreApiConfigurationsController < ApplicationController
   skip_before_action :verify_authenticity_token
-  before_action :set_client, only: [:test_connection]
+  before_action :set_client, only: [:test_connection, :catalog, :refresh_catalog]
+  before_action :set_configuration, only: [:catalog, :refresh_catalog]
 
   def test_connection
     return render json: { code: 2, message: "Not have permission" } unless permitted_for_client?
@@ -14,7 +15,48 @@ class Api::V1::Managements::SubscStoreApiConfigurationsController < ApplicationC
     run_connection_test(resolve_credentials_from_params)
   end
 
+  def catalog
+    return render json: { code: 2, message: "Not have permission" } unless permitted_for_client?
+    return if performed?
+
+    render_catalog_payload
+  end
+
+  def refresh_catalog
+    return render json: { code: 2, message: "Not have permission" } unless permitted_for_client?
+    return if performed?
+
+    @configuration.refresh_catalog!
+    render_catalog_payload
+  rescue SubscStore::Error => e
+    Rails.logger.error(
+      "[SubscStoreApiConfigurations#refresh_catalog] client_id=#{@client&.id} config_id=#{@configuration&.id} " \
+      "error=#{e.class}: #{e.message}"
+    )
+    render json: { code: 2, message: e.message.presence || "カタログの取得に失敗しました" }, status: :unprocessable_entity
+  rescue StandardError => e
+    Rails.logger.error(
+      "[SubscStoreApiConfigurations#refresh_catalog] client_id=#{@client&.id} config_id=#{@configuration&.id} " \
+      "error=#{e.class}: #{e.message}"
+    )
+    render json: { code: 2, message: "カタログの取得に失敗しました" }, status: :unprocessable_entity
+  end
+
   private
+
+  def render_catalog_payload
+    render json: {
+      code: 1,
+      data: @configuration.cached_catalog.merge(
+        "configuration" => {
+          "id" => @configuration.id,
+          "name" => @configuration.name,
+          "shop_url" => @configuration.shop_url
+        },
+        "catalog_fetched_at" => @configuration.catalog_fetched_at
+      )
+    }
+  end
 
   def run_connection_test(credentials)
     if credentials.blank? || !credentials.complete?
@@ -45,6 +87,15 @@ class Api::V1::Managements::SubscStoreApiConfigurationsController < ApplicationC
   def set_client
     @client = Client.find_by(id: params[:client_id])
     render json: { code: 2, message: "Not found" }, status: :not_found if @client.blank?
+  end
+
+  def set_configuration
+    return if performed?
+
+    @configuration = @client.subsc_store_api_configurations.find_by(id: params[:id])
+    return if @configuration.present?
+
+    render json: { code: 2, message: "Not found" }, status: :not_found
   end
 
   def permitted_for_client?
