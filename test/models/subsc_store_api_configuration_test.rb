@@ -27,6 +27,25 @@ class SubscStoreApiConfigurationTest < ActiveSupport::TestCase
     assert_equal "secret", credentials.client_secret
   end
 
+  test "as_admin_json masks api_client_secret" do
+    record = SubscStoreApiConfiguration.new(
+      name: "店舗A",
+      shop_url: "shop.example.com",
+      api_client_id: "cid",
+      api_client_secret: "plain-secret"
+    )
+    json = record.as_admin_json
+    assert_equal SubscStoreApiConfiguration::MASKED_SECRET, json[:api_client_secret]
+    assert_equal true, json[:api_client_secret_set]
+    assert_not_equal "plain-secret", json[:api_client_secret]
+  end
+
+  test "blank_or_masked_secret? detects placeholder" do
+    assert SubscStoreApiConfiguration.blank_or_masked_secret?("")
+    assert SubscStoreApiConfiguration.blank_or_masked_secret?(SubscStoreApiConfiguration::MASKED_SECRET)
+    assert_not SubscStoreApiConfiguration.blank_or_masked_secret?("real-secret")
+  end
+
   test "attr_encrypted stores ciphertext not plaintext" do
     record = SubscStoreApiConfiguration.new(
       name: "店舗A",

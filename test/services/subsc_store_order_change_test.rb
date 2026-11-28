@@ -14,11 +14,12 @@ class SubscStoreOrderChangeTest < ActiveSupport::TestCase
   end
 
   class FakeScenario
-    attr_reader :merchandise_id, :config
+    attr_reader :merchandise_id, :config, :conversation
 
-    def initialize(config:, merchandise_id: nil)
+    def initialize(config:, merchandise_id: nil, conversation: nil)
       @config = config.with_indifferent_access
       @merchandise_id = merchandise_id
+      @conversation = conversation
     end
 
     def subsc_store_config
@@ -114,5 +115,68 @@ class SubscStoreOrderChangeTest < ActiveSupport::TestCase
       )
     end
     assert_match(/item_kind/, error.message)
+  end
+
+  test "rejects unknown offer_kind" do
+    scenario = FakeScenario.new(
+      config: {
+        item_kind: "products",
+        merchandise_id: "100"
+      }
+    )
+
+    error = assert_raises(SubscStore::Error) do
+      @changer.build_payload(
+        scenario,
+        after_item: { item_kind: "products", merchandise_id: "200" },
+        offer_kind: "keep"
+      )
+    end
+    assert_match(/offer_kind/, error.message)
+  end
+
+  test "rejects after_item not listed in scenario offer options" do
+    scenario = FakeScenario.new(
+      config: {
+        item_kind: "products",
+        merchandise_id: "100"
+      },
+      conversation: {
+        "messages" => [
+          {
+            "message_content" => [
+              {
+                "type" => "radio_button",
+                "radio_button" => {
+                  "upsell_button" => [
+                    {
+                      "offer_kind" => "upsell",
+                      "subsc_store" => {
+                        "item_kind" => "products",
+                        "merchandise_id" => "200",
+                        "variant_id" => "20"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
+    )
+
+    error = assert_raises(SubscStore::Error) do
+      @changer.build_payload(
+        scenario,
+        after_item: {
+          item_kind: "products",
+          merchandise_id: "999",
+          variant_id: "1"
+        },
+        offer_kind: "upsell"
+      )
+    end
+    assert_match(/after_item/, error.message)
   end
 end

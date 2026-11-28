@@ -45,7 +45,7 @@ module SubscStore
         http_method: http_method.to_s.presence,
         path: path.to_s.presence,
         request_body: dump_json(redact(request_body)),
-        response_body: dump_json(response_body),
+        response_body: dump_json(redact(response_body)),
         http_status: http_status,
         success: !!success,
         error_message: error_message.to_s.presence,

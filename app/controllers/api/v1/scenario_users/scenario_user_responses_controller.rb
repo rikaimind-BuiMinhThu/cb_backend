@@ -200,8 +200,11 @@ class Api::V1::ScenarioUsers::ScenarioUserResponsesController < ApplicationContr
     end
 
     order = Order.find_by(scenario_id: @scenario.id, user_input_id: params[:user_id])
-    if order&.external_order_id.blank?
+    if order.blank? || order.external_order_id.blank?
       return render json: { code: 2, message: "external order id is missing" }, status: :unprocessable_entity
+    end
+    if order.client_id.present? && @client && order.client_id != @client.id
+      return render json: { code: 2, message: "order does not belong to this client" }, status: :forbidden
     end
 
     quantity = @scenario.scenario_user_responses.find_by(user_input_id: params[:user_id], data_input_name: "quantity")&.value
@@ -210,7 +213,7 @@ class Api::V1::ScenarioUsers::ScenarioUserResponsesController < ApplicationContr
       return render json: { code: 2, message: "サブスクストア API設定をシナリオで選択してください" }, status: :unprocessable_entity
     end
     changer = SubscStore::OrderChange.new(credentials)
-    after_item = params[:after_item].presence
+    after_item = permitted_change_order_after_item
     offer_kind = params[:offer_kind].presence || SubscStore::OrderChange::OFFER_KIND_UPSELL
     payload = changer.build_payload(
       @scenario,
@@ -300,6 +303,20 @@ class Api::V1::ScenarioUsers::ScenarioUserResponsesController < ApplicationContr
     raw = raw.to_unsafe_h if raw.respond_to?(:to_unsafe_h)
     raw = {} unless raw.is_a?(Hash)
     raw.stringify_keys.slice("token_key", "masked_card_number", "brand", "expire_month", "expire_year", "holder_name")
+  end
+
+  def permitted_change_order_after_item
+    raw = params[:after_item]
+    return nil if raw.blank?
+
+    if raw.respond_to?(:permit)
+      return raw.permit(*SubscStore::OrderChange::AFTER_ITEM_KEYS).to_h
+    end
+
+    raw = raw.to_unsafe_h if raw.respond_to?(:to_unsafe_h)
+    return nil unless raw.is_a?(Hash)
+
+    raw.with_indifferent_access.slice(*SubscStore::OrderChange::AFTER_ITEM_KEYS.map(&:to_s), *SubscStore::OrderChange::AFTER_ITEM_KEYS)
   end
 
   def set_scenario

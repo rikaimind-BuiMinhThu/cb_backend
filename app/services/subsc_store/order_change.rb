@@ -12,6 +12,7 @@ module SubscStore
     OFFER_KIND_UPSELL = "upsell"
     OFFER_KIND_CROSS_SELL = "cross_sell"
     OFFER_KINDS = [OFFER_KIND_UPSELL, OFFER_KIND_CROSS_SELL].freeze
+    OFFER_MATCH_KEYS = %i[item_kind merchandise_id variant_id course_id frequency_id].freeze
 
     def initialize(credentials_source)
       @http = HttpClient.new(Credentials.from(credentials_source))
@@ -28,7 +29,8 @@ module SubscStore
     def build_payload(scenario, quantity: 1, after_item: nil, offer_kind: OFFER_KIND_UPSELL)
       config = scenario.subsc_store_config.with_indifferent_access
       after = normalize_after_item(after_item)
-      kind = normalize_offer_kind(offer_kind)
+      kind = require_offer_kind!(offer_kind)
+      ensure_after_item_allowed!(scenario, after) if after.present?
 
       before_kind = (config[:item_kind].presence || "products").to_s
       after_source = resolve_after_source(config, after)
@@ -70,13 +72,50 @@ module SubscStore
       }
     end
 
+    def self.allowed_after_items_from_scenario(scenario)
+      conversation = parse_conversation(scenario)
+      messages = conversation["messages"] || conversation[:messages] || []
+      options = []
+
+      Array(messages).each do |message|
+        Array(message["message_content"] || message[:message_content]).each do |content|
+          radio = content["radio_button"] || content[:radio_button]
+          next unless radio.is_a?(Hash)
+
+          Array(radio["upsell_button"] || radio[:upsell_button]).each do |option|
+            next unless option.is_a?(Hash)
+
+            offer_kind = (option["offer_kind"] || option[:offer_kind]).to_s
+            next unless OFFER_KINDS.include?(offer_kind)
+
+            subsc = option["subsc_store"] || option[:subsc_store]
+            next unless subsc.is_a?(Hash)
+
+            options << subsc.with_indifferent_access.slice(*AFTER_ITEM_KEYS.map(&:to_s), *AFTER_ITEM_KEYS)
+          end
+        end
+      end
+
+      options
+    end
+
+    def self.parse_conversation(scenario)
+      raw = scenario.respond_to?(:conversation) ? scenario.conversation : nil
+      return {} if raw.blank?
+      return raw.with_indifferent_access if raw.is_a?(Hash)
+
+      JSON.parse(raw.to_s)
+    rescue JSON::ParserError
+      {}
+    end
+
     private
 
-    def normalize_offer_kind(offer_kind)
+    def require_offer_kind!(offer_kind)
       kind = offer_kind.to_s.presence || OFFER_KIND_UPSELL
       return kind if OFFER_KINDS.include?(kind)
 
-      OFFER_KIND_UPSELL
+      raise Error, "offer_kind must be upsell or cross_sell"
     end
 
     def normalize_after_item(after_item)
@@ -87,6 +126,22 @@ module SubscStore
       end
 
       after_item.to_h.with_indifferent_access.slice(*AFTER_ITEM_KEYS.map(&:to_s), *AFTER_ITEM_KEYS)
+    end
+
+    def ensure_after_item_allowed!(scenario, after)
+      allowed = self.class.allowed_after_items_from_scenario(scenario)
+      return if allowed.empty?
+      return if allowed.any? { |candidate| after_item_matches?(candidate, after) }
+
+      raise Error, "after_item is not an allowed offer option for this scenario"
+    end
+
+    def after_item_matches?(allowed, after)
+      OFFER_MATCH_KEYS.all? do |key|
+        left = allowed[key].to_s
+        right = after[key].to_s
+        left.blank? || left == right
+      end
     end
 
     def resolve_after_source(config, after)

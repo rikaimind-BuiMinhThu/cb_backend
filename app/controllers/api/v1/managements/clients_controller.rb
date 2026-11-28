@@ -162,10 +162,7 @@ class Api::V1::Managements::ClientsController < ApplicationController
       next if ActiveModel::Type::Boolean.new.cast(attrs[:_destroy])
 
       client.subsc_store_api_configurations.build(
-        name: attrs[:name],
-        shop_url: attrs[:shop_url],
-        api_client_id: attrs[:api_client_id],
-        api_client_secret: attrs[:api_client_secret]
+        assignable_subsc_store_api_attributes(attrs, record: nil)
       )
     end
   end
@@ -186,12 +183,7 @@ class Api::V1::Managements::ClientsController < ApplicationController
       else
         client.subsc_store_api_configurations.build
       end
-      record.assign_attributes(
-        name: attrs[:name],
-        shop_url: attrs[:shop_url],
-        api_client_id: attrs[:api_client_id],
-        api_client_secret: attrs[:api_client_secret]
-      )
+      record.assign_attributes(assignable_subsc_store_api_attributes(attrs, record: record))
       record.save!
       keep_ids << record.id
     end
@@ -205,6 +197,18 @@ class Api::V1::Managements::ClientsController < ApplicationController
 
       config.destroy!
     end
+  end
+
+  def assignable_subsc_store_api_attributes(attrs, record:)
+    assigned = {
+      name: attrs[:name],
+      shop_url: attrs[:shop_url],
+      api_client_id: attrs[:api_client_id]
+    }
+    secret = attrs[:api_client_secret]
+    keep_existing_secret = record&.persisted? && SubscStoreApiConfiguration.blank_or_masked_secret?(secret)
+    assigned[:api_client_secret] = secret unless keep_existing_secret
+    assigned
   end
 
   def clamp_lexica_max_chrome(permitted)

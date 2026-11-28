@@ -5,6 +5,7 @@ class SubscStoreApiConfiguration < ApplicationRecord
     "distribution_courses" => [],
     "frequencies" => []
   }.freeze
+  MASKED_SECRET = "********".freeze
 
   belongs_to :client
   has_many :scenarios, dependent: :nullify
@@ -16,6 +17,11 @@ class SubscStoreApiConfiguration < ApplicationRecord
   validates :shop_url, presence: true
   validates :api_client_id, presence: true
   validates :api_client_secret, presence: true
+
+  def self.blank_or_masked_secret?(value)
+    secret = value.to_s
+    secret.blank? || secret == MASKED_SECRET
+  end
 
   before_destroy :ensure_not_in_use!
 
@@ -71,7 +77,8 @@ class SubscStoreApiConfiguration < ApplicationRecord
       name: name,
       shop_url: shop_url,
       api_client_id: api_client_id,
-      api_client_secret: api_client_secret,
+      api_client_secret: api_client_secret.present? ? MASKED_SECRET : "",
+      api_client_secret_set: api_client_secret.present?,
       catalog_fetched_at: catalog_fetched_at,
       created_at: created_at,
       updated_at: updated_at
