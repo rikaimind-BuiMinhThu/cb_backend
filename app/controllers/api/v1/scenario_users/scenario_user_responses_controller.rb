@@ -121,15 +121,35 @@ class Api::V1::ScenarioUsers::ScenarioUserResponsesController < ApplicationContr
       payment_config: purchase.payment_config
     )
     unless mapper.success?
+      message = mapper.error_message.presence || "注文内容を確認できませんでした"
+      log_subsc_store_api_call(
+        api_action: "confirm_order",
+        offer_kind: "base",
+        http_method: "PUT",
+        path: "/purchase/confirm_order",
+        request_body: payload,
+        response_body: result,
+        success: false,
+        error_message: message
+      )
       return render json: {
         code: 2,
         success: false,
-        message: mapper.error_message.presence || "注文内容を確認できませんでした",
+        message: message,
         errors: result["errors"],
         display: mapper.build
       }, status: :unprocessable_entity
     end
 
+    log_subsc_store_api_call(
+      api_action: "confirm_order",
+      offer_kind: "base",
+      http_method: "PUT",
+      path: "/purchase/confirm_order",
+      request_body: payload,
+      response_body: result,
+      success: true
+    )
     render json: { code: 1, success: true, display: mapper.build }
   rescue SubscStore::Error => e
     body = e.body.is_a?(Hash) ? e.body : {}
@@ -139,13 +159,35 @@ class Api::V1::ScenarioUsers::ScenarioUserResponsesController < ApplicationContr
       scenario: @scenario,
       payment_config: nil
     )
+    message = mapper.error_message.presence || e.message
+    log_subsc_store_api_call(
+      api_action: "confirm_order",
+      offer_kind: "base",
+      http_method: "PUT",
+      path: "/purchase/confirm_order",
+      request_body: defined?(payload) ? payload : {},
+      response_body: body.presence || { "message" => e.message },
+      success: false,
+      http_status: e.status,
+      error_message: message
+    )
     render json: {
       code: 2,
       success: false,
-      message: mapper.error_message.presence || e.message,
+      message: message,
       display: mapper.build
     }, status: :unprocessable_entity
   rescue StandardError => e
+    log_subsc_store_api_call(
+      api_action: "confirm_order",
+      offer_kind: "base",
+      http_method: "PUT",
+      path: "/purchase/confirm_order",
+      request_body: defined?(payload) ? payload : {},
+      response_body: { "message" => e.message },
+      success: false,
+      error_message: e.message
+    )
     render json: { code: 2, success: false, message: e.message }, status: :unprocessable_entity
   end
 
@@ -176,9 +218,30 @@ class Api::V1::ScenarioUsers::ScenarioUserResponsesController < ApplicationContr
       after_item: after_item,
       offer_kind: offer_kind
     )
+    change_path = "/orders/#{order.external_order_id}/change_order_items"
     result = changer.confirm_and_execute(order.external_order_id, payload)
+    log_subsc_store_api_call(
+      api_action: "change_order_items",
+      offer_kind: offer_kind.to_s,
+      http_method: "PUT/POST",
+      path: change_path,
+      request_body: payload,
+      response_body: result,
+      success: true
+    )
     render json: { code: 1, data: result }
   rescue SubscStore::Error => e
+    log_subsc_store_api_call(
+      api_action: "change_order_items",
+      offer_kind: defined?(offer_kind) ? offer_kind.to_s : "upsell",
+      http_method: "PUT/POST",
+      path: defined?(change_path) ? change_path : "/orders/change_order_items",
+      request_body: defined?(payload) ? payload : {},
+      response_body: e.body.presence || { "message" => e.message },
+      success: false,
+      http_status: e.status,
+      error_message: e.message
+    )
     render json: { code: 2, message: e.message, body: e.body }, status: :unprocessable_entity
   end
 
@@ -247,5 +310,32 @@ class Api::V1::ScenarioUsers::ScenarioUserResponsesController < ApplicationContr
     end
 
     @client = @scenario.chatbot&.user&.client
+  end
+
+  def log_subsc_store_api_call(
+    api_action:,
+    offer_kind:,
+    http_method:,
+    path:,
+    request_body:,
+    response_body:,
+    success:,
+    http_status: nil,
+    error_message: nil
+  )
+    SubscStore::ApiCallLogger.record!(
+      client: @client,
+      scenario: @scenario,
+      user_input_id: params[:user_id],
+      api_action: api_action,
+      offer_kind: offer_kind,
+      http_method: http_method,
+      path: path,
+      request_body: request_body,
+      response_body: response_body,
+      success: success,
+      http_status: http_status,
+      error_message: error_message
+    )
   end
 end

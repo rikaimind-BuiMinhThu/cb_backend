@@ -80,6 +80,8 @@ Rails.application.routes.draw do
             get :step_screenshot
           end
         end
+        resources :subsc_store_api_logs, only: [:index, :show]
+        resources :subsc_store_orders, only: [:index, :show]
         resource :system_settings, only: [:show, :update]
       end
       namespace :message_managements do
