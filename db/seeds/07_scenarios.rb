@@ -320,6 +320,68 @@ ScenarioPage.find_or_create_by!(scenario: faq_scenario, url: "https://example.co
   page.num_type = :num_of_start
 end
 
+# --- Local Timer CSS Scenario (manual check: realtime timer + custom CSS holder) ---
+timer_css_conversation = {
+  name: "Local Timer CSS Scenario",
+  messages: [
+    bot_text.call(1, "タイマーとカスタムCSSの確認用シナリオです。"),
+    user_text_input.call(
+      2,
+      title: "お名前",
+      save_input_content: "timer_css_user_name",
+      placeholder: "お名前"
+    )
+  ]
+}.to_json
+
+timer_css_timer_config = {
+  enable: true,
+  type: "counting_down",
+  duration: {
+    counting_down: {
+      hour: 0,
+      minute: 2,
+      second: 0
+    }
+  },
+  isRealtimeRemainingTime: true,
+  messages: {
+    counting: {
+      content: "残り {{timer}}",
+      useHtml: true,
+      isShow: true
+    },
+    finish: {
+      content: "",
+      useHtml: true,
+      isShow: false
+    }
+  },
+  variables: {
+    timeCounting: "timer",
+    duration: "duration"
+  }
+}.to_json
+
+timer_css_custom_css = <<~CSS.strip
+  .chatbot_timer_holder { background: #fff3cd !important; outline: 3px solid #f59e0b !important; }
+CSS
+
+timer_css_scenario = Scenario.find_or_initialize_by(chatbot: chatbot, name: "Local Timer CSS Scenario")
+timer_css_scenario.assign_attributes(
+  scenario_type: "payment",
+  conversation: timer_css_conversation,
+  execution_policy: :fukushashiki,
+  is_used_custom_css: true,
+  custom_css_content: timer_css_custom_css,
+  timer_config: timer_css_timer_config
+)
+timer_css_scenario.save!
+
+ScenarioPage.find_or_create_by!(scenario: timer_css_scenario, url: "https://example.com/lp/timer-css") do |page|
+  page.num_type = :num_of_start
+end
+
 # --- Local UGC E2E Scenario (UGC×Chatbot Playwright) ---
 ugc_host = "http://localhost:8080"
 ugc_ig_qid = "eec6926f7a55f4fd26a317de939dd668"
