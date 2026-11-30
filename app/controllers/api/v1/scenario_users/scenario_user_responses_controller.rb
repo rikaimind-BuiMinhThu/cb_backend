@@ -19,6 +19,7 @@ class Api::V1::ScenarioUsers::ScenarioUserResponsesController < ApplicationContr
       payload = Lexica::ScenarioOrder.start!(@scenario, @client, params)
       return if payload.nil?
 
+      record_report_conversion if payload.dig(:json, :message) == "queued"
       return render payload
     end
 
@@ -27,6 +28,7 @@ class Api::V1::ScenarioUsers::ScenarioUserResponsesController < ApplicationContr
     end
 
     if @client&.subsc_store? && @scenario.execution_policy_fukushashiki?
+      record_report_conversion
       return render json: { code: 1, execution_policy: @scenario.execution_policy, message: "skip automation" }
     end
     if @client&.subsc_store? && @scenario.execution_policy_api? && !@scenario.subsc_store_api_ready?
@@ -82,6 +84,8 @@ class Api::V1::ScenarioUsers::ScenarioUserResponsesController < ApplicationContr
       elsif @client.repeat_plus?
         RepeatPlusJob.perform_async(params[:scenario_id], params[:user_id])
       end
+      # Shopify CVR is written by the payment webhook, not create_order.
+      record_report_conversion unless @client.shopify?
       order = Order.find_by(scenario_id: @scenario.id, user_input_id: params[:user_id])
       render json: {
         code: 1,
@@ -273,6 +277,21 @@ class Api::V1::ScenarioUsers::ScenarioUserResponsesController < ApplicationContr
   end
 
   private
+
+  REPORT_CONVERSION_DEVICES = %w[pc tablet smartphone].freeze
+
+  def record_report_conversion
+    device = params[:device].to_s
+    device = "pc" unless REPORT_CONVERSION_DEVICES.include?(device)
+    AnalyticScenario.create!(
+      type_of_analytic: "#{device}_conversion",
+      scenario: @scenario
+    )
+  rescue StandardError => e
+    Rails.logger.warn(
+      "Report conversion count failed scenario_id=#{@scenario&.id} user_id=#{params[:user_id]} error=#{e.message}"
+    )
+  end
 
   def dispatch_subsc_store_order
     if @scenario.execution_policy_api?
