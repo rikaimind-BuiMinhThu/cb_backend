@@ -33,7 +33,10 @@ class Api::V2::SessionsController < ApplicationController
 
     render_result(
       Api::V2::Result.unauthorized(
-        message: I18n.t("devise.failure.not_found_in_database")
+        message: I18n.t(
+          "devise.failure.not_found_in_database",
+          authentication_keys: User.authentication_keys.join("/")
+        )
       )
     )
   end
