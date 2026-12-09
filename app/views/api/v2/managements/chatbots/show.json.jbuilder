@@ -1,4 +1,3 @@
-json.code 1
 json.data do
   json.merge! @chatbot.as_json
   json.owner_name @chatbot.try(:owner_name)

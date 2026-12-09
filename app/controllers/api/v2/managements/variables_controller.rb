@@ -1,54 +1,39 @@
 class Api::V2::Managements::VariablesController < ApplicationController
+  include Api::V2::RendersResult
+
   before_action :check_chatbot_present
 
   def index
     variables = Variable.where(chatbot_id: params[:chatbot_id])
     variables = variables.ransack(variable_name_cont: params[:name]).result if params[:name].present?
     total = variables.length
-    variables = variables.page(params[:page]) if params[:page] != 'all'
-    render json: {code: 1, data: variables, total: total}
+    variables = variables.page(params[:page]) if params[:page] != "all"
+    render_result(Api::V2::Result.ok(data: variables, total: total))
   end
 
   def show
     variable = Variable.find_by(id: params[:id])
-    return render json: {code: 2, message: "Variable not found"} if variable.blank?
-    render json: {code: 1, data: variable}
+    return render_result(Api::V2::Result.not_found(message: "Variable not found")) if variable.blank?
+
+    render_result(Api::V2::Result.ok(data: variable))
   end
 
   def create
-    variable = Variable.new(variable_params)
-    variable.chatbot_id = params[:chatbot_id]
-    ActiveRecord::Base.transaction do
-      variable.save!
-    rescue StandardError => error
-      Rails.logger.debug(error)
-      return render json: {code: 2, message: error}
-    end
-    render json: {code: 1, data: variable}
+    render_result(Api::V2::Variables::Save.create(chatbot_id: params[:chatbot_id], variable_attributes: variable_params))
   end
 
   def update
     variable = Variable.find_by(id: params[:id])
-    return render json: {code: 2, message: "Variable not found"} if variable.blank?
-    ActiveRecord::Base.transaction do
-      variable.update!(variable_params)
-    rescue StandardError => error
-      Rails.logger.debug(error)
-      return render json: {code: 2, message: error}
-    end
-    render json: {code: 1, data: variable}
+    return render_result(Api::V2::Result.not_found(message: "Variable not found")) if variable.blank?
+
+    render_result(Api::V2::Variables::Save.update(variable: variable, variable_attributes: variable_params))
   end
 
   def destroy
     variable = Variable.find_by(id: params[:id])
-    return render json: {code: 2, message: "Variable not found"} if variable.blank?
-    ActiveRecord::Base.transaction do
-      variable.destroy!
-    rescue StandardError => error
-      Rails.logger.debug(error)
-      return render json: {code: 2, message: error}
-    end
-    render json: {code: 1, message: "Success"}
+    return render_result(Api::V2::Result.not_found(message: "Variable not found")) if variable.blank?
+
+    render_result(Api::V2::Variables::Save.destroy(variable: variable))
   end
 
   private
@@ -58,8 +43,9 @@ class Api::V2::Managements::VariablesController < ApplicationController
   end
 
   def check_chatbot_present
-    return render json: {code: 2, message: "Chatbot not found"} if Chatbot.find_by(id: params[:chatbot_id]).blank?
+    return render_result(Api::V2::Result.not_found(message: "Chatbot not found")) if Chatbot.find_by(id: params[:chatbot_id]).blank?
+
     user_chatbot = UserChatbot.find_by(user_id: current_user.id, chatbot_id: params[:chatbot_id])
-    return render json: {code: 2, message: "No permission"} if user_chatbot.blank? || user_chatbot.reader?
+    return render_result(Api::V2::Result.forbidden) if user_chatbot.blank? || user_chatbot.reader?
   end
 end

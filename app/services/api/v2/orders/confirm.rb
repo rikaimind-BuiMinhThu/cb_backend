@@ -14,21 +14,21 @@ module Api
 
         def call
           unless @params[:user_id].present?
-            return Api::V2::Result.ok({ code: 0, message: "user_id is required" })
+            return Api::V2::Result.bad_request(message: "user_id is required")
           end
           unless @client&.subsc_store?
-            return Api::V2::Result.unprocessable({ code: 2, message: "confirm_order is only for subsc_store" })
+            return Api::V2::Result.unprocessable(message: "confirm_order is only for subsc_store")
           end
           unless @scenario.execution_policy_api?
-            return Api::V2::Result.unprocessable({ code: 2, message: "confirm_order is only for API mode" })
+            return Api::V2::Result.unprocessable(message: "confirm_order is only for API mode")
           end
           unless @scenario.subsc_store_api_ready?
-            return Api::V2::Result.unprocessable({ code: 2, message: "サブスクストア API設定をシナリオで選択してください" })
+            return Api::V2::Result.unprocessable(message: "サブスクストア API設定をシナリオで選択してください")
           end
 
           purchase, payload = build_subsc_store_purchase
           result = purchase.confirm(payload)
-          mapper = SubscStore::ConfirmDisplayMapper.new(
+          mapper = ::SubscStore::ConfirmDisplayMapper.new(
             confirm_result: result,
             payload: payload,
             scenario: @scenario,
@@ -46,13 +46,14 @@ module Api
               success: false,
               error_message: message
             )
-            return Api::V2::Result.unprocessable({
-              code: 2,
-              success: false,
-              message: message,
-              errors: result["errors"],
-              display: mapper.build
-            })
+            return Api::V2::Result.new(
+              body: {
+                message: message,
+                errors: result["errors"],
+                display: mapper.build
+              }.compact,
+              status: :unprocessable_entity
+            )
           end
 
           log_subsc_store_api_call(
@@ -64,10 +65,10 @@ module Api
             response_body: result,
             success: true
           )
-          Api::V2::Result.ok({ code: 1, success: true, display: mapper.build })
-        rescue SubscStore::Error => e
+          Api::V2::Result.ok(display: mapper.build)
+        rescue ::SubscStore::Error => e
           body = e.body.is_a?(Hash) ? e.body : {}
-          mapper = SubscStore::ConfirmDisplayMapper.new(
+          mapper = ::SubscStore::ConfirmDisplayMapper.new(
             confirm_result: body,
             payload: defined?(payload) ? payload : {},
             scenario: @scenario,
@@ -85,12 +86,13 @@ module Api
             http_status: e.status,
             error_message: message
           )
-          Api::V2::Result.unprocessable({
-            code: 2,
-            success: false,
-            message: message,
-            display: mapper.build
-          })
+          Api::V2::Result.new(
+            body: {
+              message: message,
+              display: mapper.build
+            },
+            status: :unprocessable_entity
+          )
         rescue StandardError => e
           log_subsc_store_api_call(
             api_action: "confirm_order",
@@ -102,7 +104,7 @@ module Api
             success: false,
             error_message: e.message
           )
-          Api::V2::Result.unprocessable({ code: 2, success: false, message: e.message })
+          Api::V2::Result.unprocessable(message: e.message)
         end
 
         private
@@ -110,10 +112,10 @@ module Api
         def build_subsc_store_purchase
           conversations = @scenario.scenario_user_responses.where(user_input_id: @params[:user_id])
           credentials = @scenario.subsc_store_api_credentials
-          raise SubscStore::Error, "サブスクストア API設定をシナリオで選択してください" if credentials.blank?
+          raise ::SubscStore::Error, "サブスクストア API設定をシナリオで選択してください" if credentials.blank?
 
-          purchase = SubscStore::Purchase.new(credentials)
-          payload = SubscStore::OrderPayloadBuilder.new(
+          purchase = ::SubscStore::Purchase.new(credentials)
+          payload = ::SubscStore::OrderPayloadBuilder.new(
             @scenario,
             conversations,
             credit_card: credit_card_params,
@@ -140,7 +142,7 @@ module Api
           http_status: nil,
           error_message: nil
         )
-          SubscStore::ApiCallLogger.record!(
+          ::SubscStore::ApiCallLogger.record!(
             client: @client,
             scenario: @scenario,
             user_input_id: @params[:user_id],

@@ -1,4 +1,6 @@
 class Api::V2::Users::OmniauthCallbacksController < ApplicationController
+  include Api::V2::RendersResult
+
   skip_before_action :permision
   skip_before_action :verify_authenticity_token
 
@@ -10,12 +12,13 @@ class Api::V2::Users::OmniauthCallbacksController < ApplicationController
 
   def failure
     redirect_to after_omniauth_failure_path_for(resource_name)
-    render json: {code: 2, message: "error"}
+    render_result(Api::V2::Result.unprocessable(message: "error"))
   end
 
   private
+
   def handle_with_omniauth
     result = Api::V2::Users::OmniauthFacebook.new(access_token: params[:access_token]).call
-    render json: result.body, status: 200
+    render_result(result)
   end
 end

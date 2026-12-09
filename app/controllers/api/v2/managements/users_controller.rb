@@ -1,70 +1,91 @@
 class Api::V2::Managements::UsersController < ApplicationController
+  include Api::V2::RendersResult
+
   def index
-    return render json: {code: 2, message: "Not have permission"} if current_user.client?
-    q = {full_name_or_email_or_client_name_cont: params[:name], client_id_eq: params[:client_id]} if current_user.admin_deel?
-    q = {full_name_or_email_or_client_name_cont: params[:name], client_id_eq: current_user.client_id} if current_user.admin_client?
-    @users = User.ransack(q).result(distinct: true).includes(:client)
+    return render_result(Api::V2::Result.forbidden(message: "Not have permission")) if current_user.client?
+
+    query = if current_user.admin_deel?
+      { full_name_or_email_or_client_name_cont: params[:name], client_id_eq: params[:client_id] }
+    else
+      { full_name_or_email_or_client_name_cont: params[:name], client_id_eq: current_user.client_id }
+    end
+    @users = User.ransack(query).result(distinct: true).includes(:client)
     @total = @users.size
     @users = @users.order(created_at: :desc).page(params[:page])
-    # render json: {code: 1, data: {users: users, total: total}}
   end
 
   def show
     user = User.find_by(id: params[:id])
-    return render json: {code: 2, message: "Not found"} if user.blank?
-    return render json: {code: 2, message: "Not have permission"} unless current_user.admin_deel? || user.client_id == current_user.client_id || user.id == current_user.id
-    render json: {code: 1, data: user}
+    return render_result(Api::V2::Result.not_found(message: "Not found")) if user.blank?
+    unless current_user.admin_deel? || user.client_id == current_user.client_id || user.id == current_user.id
+      return render_result(Api::V2::Result.forbidden(message: "Not have permission"))
+    end
+
+    render_result(Api::V2::Result.ok(data: user))
   end
 
   def update
     user = User.find_by(id: params[:id])
-    return render json: {code: 2, message: "Email duplicate"} if params[:user][:email].present? && User.where("id <> ?", params[:id]).find_by(email: params[:user][:email]).present?
-    return render json: {code: 2, message: "Not found"} if user.blank?
-    return render json: {code: 2, message: "Not have permission"} unless current_user.admin_deel? || user.client_id == current_user.client_id || user.id == current_user.id
+    if params[:user][:email].present? && User.where("id <> ?", params[:id]).find_by(email: params[:user][:email]).present?
+      return render_result(Api::V2::Result.unprocessable(message: "Email duplicate"))
+    end
+    return render_result(Api::V2::Result.not_found(message: "Not found")) if user.blank?
+    unless current_user.admin_deel? || user.client_id == current_user.client_id || user.id == current_user.id
+      return render_result(Api::V2::Result.forbidden(message: "Not have permission"))
+    end
+
     if current_user.admin_deel?
       if params[:user][:password].blank? && params[:user][:password_confirmation].blank?
         user.attributes = admin_user_params
-        return render json: {code: 1, data: user} if user.save!(:validate => false)
+        user.save!(validate: false)
+        return render_result(Api::V2::Result.ok(data: user))
+      elsif params[:user][:password] == params[:user][:password_confirmation]
+        user.attributes = admin_with_password_user_params
+        user.save!(validate: false)
+        return render_result(Api::V2::Result.ok(data: user))
       else
-        if params[:user][:password] == params[:user][:password_confirmation]
-          user.attributes = admin_with_password_user_params
-          return render json: {code: 1, data: user} if user.save!(:validate => false)
-        else
-          return render json: {code: 2, message: "Password Confirm not Comparing with Password"}
-        end
+        return render_result(Api::V2::Result.unprocessable(message: "Password Confirm not Comparing with Password"))
       end
     end
+
     user.attributes = user_params
-    return render json: {code: 1, data: user} if user.save!(:validate => false)
-    render json: {code: 2, message: "Fail"}
+    user.save!(validate: false)
+    render_result(Api::V2::Result.ok(data: user))
   end
 
   def destroy
-    return render json: {code: 2, message: "Cannot delete yourself"} if current_user.id == params[:id]
+    return render_result(Api::V2::Result.unprocessable(message: "Cannot delete yourself")) if current_user.id.to_s == params[:id].to_s
+
     user = User.find_by(id: params[:id])
-    return render json: {code: 2, message: "Not have permission"} unless current_user.admin_deel? || user.client_id == current_user.client_id || user.id == current_user.id
-    return render json: {code: 1, message: "Success"} if user.destroy
-    render json: {code: 2, message: "Fail"}
+    return render_result(Api::V2::Result.not_found(message: "Not found")) if user.blank?
+    unless current_user.admin_deel? || user.client_id == current_user.client_id || user.id == current_user.id
+      return render_result(Api::V2::Result.forbidden(message: "Not have permission"))
+    end
+    return render_result(Api::V2::Result.ok(message: "Success")) if user.destroy
+
+    render_result(Api::V2::Result.unprocessable(message: "Fail"))
   end
 
   private
 
   def user_params
-    params.require(:user).permit(:full_name, :english_name, :email, :business_division,
-      :company_name, :department, :job_title, :post_code, :address, :language,
-      :phone_number, :url)
+    params.require(:user).permit(
+      :full_name, :english_name, :email, :business_division, :company_name, :department,
+      :job_title, :post_code, :address, :language, :phone_number, :url
+    )
   end
 
   def admin_user_params
-    params.require(:user).permit(:full_name, :client_id, :english_name,
-      :can_read, :can_write, :email, :business_division, :company_name, :department,
-      :job_title, :post_code, :address, :language, :phone_number, :url)
+    params.require(:user).permit(
+      :full_name, :client_id, :english_name, :can_read, :can_write, :email, :business_division,
+      :company_name, :department, :job_title, :post_code, :address, :language, :phone_number, :url
+    )
   end
 
   def admin_with_password_user_params
-    params.require(:user).permit(:full_name, :client_id, :english_name,
-      :can_read, :can_write, :email, :password, :password_confirmation,
-      :business_division, :company_name, :department, :job_title, :post_code,
-      :address, :language, :phone_number, :url)
+    params.require(:user).permit(
+      :full_name, :client_id, :english_name, :can_read, :can_write, :email, :password, :password_confirmation,
+      :business_division, :company_name, :department, :job_title, :post_code, :address, :language, :phone_number, :url
+    )
   end
 end

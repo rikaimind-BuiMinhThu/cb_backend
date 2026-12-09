@@ -4,9 +4,13 @@ module Api
       class Preview
         SCAN_REGEX = /\{\{(.*?)\}\}/
 
+        def self.call(scenario_id:)
+          new.call(scenario_id: scenario_id)
+        end
+
         def call(scenario_id:)
           scenario = Scenario.find_by(id: scenario_id)
-          return Api::V2::Result.new(body: { code: 2, message: "Scenario not found" }, status: :ok) if scenario.blank?
+          return Api::V2::Result.not_found(message: "Scenario not found") if scenario.blank?
 
           scenario_conversation = scenario.conversation
           variables = Variable.select(:variable_name, :default_value)
@@ -27,7 +31,6 @@ module Api
 
           Api::V2::Result.ok(
             {
-              code: 1,
               data: {
                 id: scenario.id,
                 name: scenario.name,

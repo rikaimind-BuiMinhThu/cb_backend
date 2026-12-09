@@ -1,4 +1,3 @@
-json.code 1
 json.data do
   json.instagram_users @instagram_user
   json.labels @instagram_user.instagram_user_labels.select(:id, :name, :is_admin_add).limit(10).order(created_at: :desc)

@@ -1,4 +1,3 @@
-json.code 1
 json.data do
   json.id @chatbot.id
   json.include_tax @chatbot.include_tax

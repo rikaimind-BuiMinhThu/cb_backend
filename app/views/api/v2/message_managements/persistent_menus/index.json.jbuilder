@@ -1,4 +1,3 @@
-json.code 1
 json.data @persistent_menus do |persistent_menu|
   json.extract! persistent_menu, :id, :title, :message_bag_id, :url, :is_support, :instagram_account_id, :created_at, :updated_at
   if persistent_menu.message_bag_id.present?

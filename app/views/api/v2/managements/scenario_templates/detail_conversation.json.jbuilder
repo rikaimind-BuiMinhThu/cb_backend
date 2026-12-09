@@ -1,4 +1,3 @@
-json.code 1
 json.message "Success"
 json.data do
   extra = @scenario_template.extra_config_hash

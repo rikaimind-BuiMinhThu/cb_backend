@@ -1,4 +1,3 @@
-json.code 1
 json.message "Success"
 json.data do
   json.scenario_name @scenario.name

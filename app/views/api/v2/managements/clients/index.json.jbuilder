@@ -1,4 +1,3 @@
-json.code 1
 json.data do
   json.clients @clients.each do |client|
     json.merge! client.as_json

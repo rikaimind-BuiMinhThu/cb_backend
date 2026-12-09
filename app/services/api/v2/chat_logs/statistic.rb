@@ -2,6 +2,10 @@ module Api
   module V2
     module ChatLogs
       class Statistic
+        def self.call(params:)
+          new(params: params).call
+        end
+
         def initialize(params:)
           @params = params
         end
@@ -15,20 +19,24 @@ module Api
             return bot_scenarios_statistic
           end
 
-          Api::V2::Result.ok({
-            code: 2,
-            message: "Missing scenario_id or bot_id",
-            statistic: [],
-            overall: {}
-          })
-        rescue => e
+          Api::V2::Result.new(
+            body: {
+              message: "Missing scenario_id or bot_id",
+              statistic: [],
+              overall: {}
+            },
+            status: :unprocessable_entity
+          )
+        rescue StandardError => e
           Rails.logger.error("[Api::V2::ChatLogs::Statistic#call] #{e.class}: #{e.message}")
-          Api::V2::Result.ok({
-            code: 2,
-            message: e.message,
-            statistic: [],
-            overall: {}
-          })
+          Api::V2::Result.new(
+            body: {
+              message: e.message,
+              statistic: [],
+              overall: {}
+            },
+            status: :unprocessable_entity
+          )
         end
 
         private
@@ -43,7 +51,7 @@ module Api
           statistics = statistic_instance.stats
           overall = statistic_instance.overall
 
-          Api::V2::Result.ok({ code: 1, statistic: statistics, overall: overall })
+          Api::V2::Result.ok(statistic: statistics, overall: overall)
         end
 
         def bot_scenarios_statistic
@@ -51,7 +59,6 @@ module Api
 
           if scenarios.blank?
             return Api::V2::Result.ok({
-              code: 1,
               statistic: [],
               overall: {
                 entry_count: 0,
@@ -133,7 +140,7 @@ module Api
             impression_count: total_impression_count
           }
 
-          Api::V2::Result.ok({ code: 1, statistic: statistics, overall: overall })
+          Api::V2::Result.ok(statistic: statistics, overall: overall)
         end
       end
     end

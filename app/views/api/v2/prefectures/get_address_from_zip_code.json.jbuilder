@@ -1,5 +1,4 @@
 if @town.present?
-  json.code 1
   json.data do
     json.extract! @town, :town_name, :town_name_kana, :zip_code
     city = City.find_by(city_jis_code: @town.city_jis_code)
@@ -10,6 +9,5 @@ if @town.present?
     json.prefecture_name_kane prefecture&.prefecture_name_kana
   end
 else
-  json.code 0
   json.data nil
 end

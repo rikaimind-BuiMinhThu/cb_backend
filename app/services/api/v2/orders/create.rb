@@ -24,22 +24,20 @@ module Api
           end
 
           unless @params[:user_id].present?
-            return Api::V2::Result.ok({ code: 0, message: "user_id is required" })
+            return Api::V2::Result.bad_request(message: "user_id is required")
           end
 
           if @client&.subsc_store? && @scenario.execution_policy_fukushashiki?
             record_report_conversion
-            return Api::V2::Result.ok({
-              code: 1,
+            return Api::V2::Result.ok(
               execution_policy: @scenario.execution_policy,
               message: "skip automation"
-            })
+            )
           end
           if @client&.subsc_store? && @scenario.execution_policy_api? && !@scenario.subsc_store_api_ready?
-            return Api::V2::Result.unprocessable({
-              code: 2,
+            return Api::V2::Result.unprocessable(
               message: "サブスクストア API設定をシナリオで選択してください"
-            })
+            )
           end
 
           selenium_result = ScenarioUserResponseSeleniumResult.for_visitor(@scenario.id, @params[:user_id]).first
@@ -48,7 +46,7 @@ module Api
               selenium_result.destroy
               Order.where(scenario_id: @scenario.id, user_input_id: @params[:user_id]).delete_all
             else
-              return Api::V2::Result.ok({ code: 1, message: "already started" })
+              return Api::V2::Result.ok(message: "already started")
             end
           end
 
@@ -88,19 +86,20 @@ module Api
             end
             record_report_conversion unless @client.shopify?
             order = Order.find_by(scenario_id: @scenario.id, user_input_id: @params[:user_id])
-            Api::V2::Result.ok({
-              code: 1,
+            Api::V2::Result.ok(
               execution_policy: @scenario.execution_policy,
               upsell_available: @client.subsc_store? && @scenario.execution_policy_api? && @scenario.upsell_available?,
               external_order_id: order&.external_order_id
-            })
+            )
           else
-            Api::V2::Result.ok({ code: 1, message: "not create order" })
+            Api::V2::Result.ok(message: "not create order")
           end
-        rescue SubscStore::Error => e
-          Api::V2::Result.unprocessable({ code: 2, message: e.message })
+        rescue ::SubscStore::Error => e
+          Rails.logger.error("[Api::V2::Orders::Create] #{e.class}: #{e.message}")
+          Api::V2::Result.unprocessable(message: e.message)
         rescue StandardError => e
-          Api::V2::Result.unprocessable({ code: 2, message: e.message })
+          Rails.logger.error("[Api::V2::Orders::Create] #{e.class}: #{e.message}")
+          Api::V2::Result.unprocessable(message: e.message)
         end
 
         private
@@ -108,7 +107,8 @@ module Api
         def lexica_result(payload)
           json = payload[:json]
           status = payload[:status] || :ok
-          Api::V2::Result.ok(json, status: status)
+          body = json.is_a?(Hash) ? json.except(:code, "code") : json
+          Api::V2::Result.new(body: body, status: status)
         end
 
         def record_report_conversion

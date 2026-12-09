@@ -2,6 +2,10 @@ module Api
   module V2
     module Emails
       class Duplicate
+        def self.call(email:, user:)
+          new(email: email, user: user).call
+        end
+
         def initialize(email:, user:)
           @email = email
           @user = user
@@ -19,10 +23,10 @@ module Api
               EmailBcc.create!(email: new_email, to: email_bcc.to)
             end
           end
-          Api::V2::Result.ok({ code: 1, message: "Success" })
+          Api::V2::Result.ok(message: "Success")
         rescue StandardError => error
           log_error(error)
-          Api::V2::Result.ok({ code: 2, message: error })
+          Api::V2::Result.unprocessable(message: error.to_s)
         end
 
         private

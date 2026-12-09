@@ -4,6 +4,10 @@ module Api
       class SendInquiry
         EMAIL_REGEX = URI::MailTo::EMAIL_REGEXP
 
+        def self.call(inquiry_params:)
+          new(inquiry_params: inquiry_params).call
+        end
+
         def initialize(inquiry_params:)
           @inquiry_params = inquiry_params
         end
@@ -16,26 +20,26 @@ module Api
           send_to_user = ActiveModel::Type::Boolean.new.cast(email_settings[:send_to_user])
           send_to_staff = ActiveModel::Type::Boolean.new.cast(email_settings[:send_to_staff])
 
-          return Api::V2::Result.ok({ code: 2, message: "Email settings are disabled" }) if !send_to_user && !send_to_staff
+          return Api::V2::Result.unprocessable(message: "Email settings are disabled") if !send_to_user && !send_to_staff
 
           email = fields[:email].to_s.strip
           if send_to_user && email.blank?
-            return Api::V2::Result.ok({ code: 2, message: "Required fields are missing" })
+            return Api::V2::Result.unprocessable(message: "Required fields are missing")
           end
 
           if email.present? && !EMAIL_REGEX.match?(email)
-            return Api::V2::Result.ok({ code: 2, message: "Invalid user email" })
+            return Api::V2::Result.unprocessable(message: "Invalid user email")
           end
 
           if send_to_user
             unless template_belongs_to_chatbot?(email_settings[:user_email_id], chatbot_id)
-              return Api::V2::Result.ok({ code: 2, message: "User email template is required" })
+              return Api::V2::Result.unprocessable(message: "User email template is required")
             end
           end
 
           if send_to_staff
             unless template_belongs_to_chatbot?(email_settings[:staff_email_id], chatbot_id)
-              return Api::V2::Result.ok({ code: 2, message: "Staff email template is required" })
+              return Api::V2::Result.unprocessable(message: "Staff email template is required")
             end
           end
 
@@ -48,11 +52,11 @@ module Api
           }
 
           ContactFormMailJob.perform_async(payload.as_json)
-          Api::V2::Result.ok({ code: 1, message: "Success" }, status: :accepted)
+          Api::V2::Result.new(body: { message: "Success" }, status: :accepted)
         rescue StandardError => e
           Rails.logger.error(e)
           e.backtrace&.each { |line| Rails.logger.error(line) }
-          Api::V2::Result.ok({ code: 2, message: e.message })
+          Api::V2::Result.unprocessable(message: e.message)
         end
 
         private

@@ -1,4 +1,3 @@
-json.code 1
 json.data @instagram_accounts do |instagram_account|
   json.merge! instagram_account.as_json
   if instagram_account.post_comment_bag.present?

@@ -1,4 +1,3 @@
-json.code 1
 json.data do
   json.message_bag @message_bag
   json.messages @messages.each do |message|

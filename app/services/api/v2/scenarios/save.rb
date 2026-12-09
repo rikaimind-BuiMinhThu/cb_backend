@@ -2,7 +2,23 @@ module Api
   module V2
     module Scenarios
       class Save
-        include ScenarioContentPersistence
+        include Api::V2::Concerns::ScenarioContentPersistence
+
+        def self.call(action:, params:, chatbot: nil, scenario_attributes: nil, scenario_id: nil)
+          svc = new(params: params, chatbot: chatbot)
+          case action.to_sym
+          when :create
+            svc.create(scenario_attributes: scenario_attributes)
+          when :update
+            svc.update(scenario_id: scenario_id, scenario_attributes: scenario_attributes)
+          when :conversation
+            svc.conversation(scenario_id: scenario_id)
+          when :destroy
+            svc.destroy(scenario_id: scenario_id)
+          else
+            Api::V2::Result.bad_request(message: "Unknown action")
+          end
+        end
 
         def initialize(params:, chatbot: nil)
           @params = params
@@ -31,7 +47,7 @@ module Api
           template = nil
           if @params[:template_id].present?
             template = ScenarioTemplate.find_by(id: @params[:template_id])
-            return Api::V2::Result.new(body: { code: 2, message: "Template not found" }, status: :ok) if template.blank?
+            return Api::V2::Result.not_found(message: "Template not found") if template.blank?
 
             template.apply_to!(scenario)
           end
@@ -40,28 +56,43 @@ module Api
             scenario.save!
             template.provision_variables_for!(scenario) if template.present?
           end
-          Api::V2::Result.ok({ code: 1, data: scenario })
+          Api::V2::Result.ok(data: scenario)
         rescue StandardError => error
           Rails.logger.debug(error)
-          Api::V2::Result.new(body: { code: 2, message: error }, status: 500)
+          Api::V2::Result.new(body: { message: error.to_s }, status: :internal_server_error)
         end
 
         def update(scenario_id:, scenario_attributes:)
           scenario = Scenario.find_by(id: scenario_id)
-          return Api::V2::Result.new(body: { code: 2, message: "Scenario not found" }, status: :not_found) if scenario.blank?
+          return Api::V2::Result.not_found(message: "Scenario not found") if scenario.blank?
 
           ActiveRecord::Base.transaction do
             scenario.update!(scenario_attributes)
           end
-          Api::V2::Result.ok({ code: 1, data: scenario })
+          Api::V2::Result.ok(data: scenario)
         rescue StandardError => error
           Rails.logger.debug(error)
-          Api::V2::Result.new(body: { code: 2, message: error }, status: 500)
+          Api::V2::Result.new(body: { message: error.to_s }, status: :internal_server_error)
+        end
+
+        def destroy(scenario_id:)
+          scenario = Scenario.find_by(id: scenario_id)
+          return Api::V2::Result.not_found(message: "Scenario not found") if scenario.blank?
+
+          ActiveRecord::Base.transaction do
+            scenario.destroy!
+          end
+          Api::V2::Result.ok(message: "Success")
+        rescue StandardError => error
+          Rails.logger.error(
+            "[Api::V2::Scenarios::Save#destroy] scenario_id=#{scenario_id} error=#{error.class}: #{error.message}"
+          )
+          Api::V2::Result.new(body: { message: error.to_s }, status: :internal_server_error)
         end
 
         def conversation(scenario_id:)
           @scenario = Scenario.find_by(id: scenario_id)
-          return Api::V2::Result.new(body: { code: 2, message: "Scenario not found" }, status: :not_found) if @scenario.blank?
+          return Api::V2::Result.not_found(message: "Scenario not found") if @scenario.blank?
 
           client = @chatbot.user.client
           ActiveRecord::Base.transaction do
@@ -140,32 +171,27 @@ module Api
             assign_subsc_store_extra_config
             unless @scenario.subsc_store_product_config_complete?
               return Api::V2::Result.unprocessable(
-                {
-                  code: 2,
-                  message: "商品IDまたはコースIDを設定してください（サブスクストア APIのみ）"
-                }
+                message: "商品IDまたはコースIDを設定してください（サブスクストア APIのみ）"
               )
             end
             @scenario.save!
           end
-          Api::V2::Result.ok(nil)
+          Api::V2::Result.ok(message: "Success", data: conversation_payload)
         rescue ActiveRecord::RecordInvalid => error
           Rails.logger.error(
             "[Scenarios#conversation] scenario_id=#{@scenario&.id} validation=#{error.record.errors.full_messages.join(', ')}"
           )
           Api::V2::Result.unprocessable(
-            {
-              code: 2,
-              message: error.record.errors.full_messages.join(", ")
-            }
+            message: error.record.errors.full_messages.join(", "),
+            errors: error.record.errors.full_messages
           )
         rescue StandardError => error
           Rails.logger.error(
             "[Scenarios#conversation] scenario_id=#{@scenario&.id} error=#{error.class}: #{error.message}"
           )
           Api::V2::Result.new(
-            body: { code: 2, message: error.message.presence || error.to_s },
-            status: 500
+            body: { message: error.message.presence || error.to_s },
+            status: :internal_server_error
           )
         end
 
@@ -201,6 +227,45 @@ module Api
           tamago.email_confirm_field = @params[:email_confirm_field] if @params[:email_confirm_field].present?
           tamago.name_kana_field = @params[:name_kana_field] if @params[:name_kana_field].present?
           tamago.save!
+        end
+
+        def conversation_payload
+          data = {
+            scenario_name: @scenario.name,
+            scenario_type: @scenario.scenario_type || "payment",
+            isUseOnlyRegularOrder: @scenario.is_use_only_regular_order,
+            isUseFukushashiki: @scenario.is_used_fukushashiki,
+            execution_policy: @scenario.execution_policy,
+            custom_css_content: @scenario.custom_css_content,
+            is_used_custom_css: @scenario.is_used_custom_css,
+            is_used_thanks_message: @scenario.is_used_thanks_message,
+            thanks_message_html: @scenario.thanks_message_html,
+            is_used_err_msg_by_js: @scenario.is_used_err_msg_by_js,
+            err_msg_js_code: @scenario.err_msg_js_code,
+            err_msg_setting_mode: @scenario.err_msg_setting_mode,
+            err_msg_field_selectors: @scenario.err_msg_field_selectors,
+            err_msg_form_selectors: @scenario.err_msg_form_selectors,
+            launch_button_selectors: @scenario.launch_button_selectors,
+            is_used_custom_js_code: @scenario.is_used_custom_js_code,
+            head_custom_js_code: @scenario.head_custom_js_code,
+            top_body_custom_js_code: @scenario.top_body_custom_js_code,
+            bottom_body_custom_js_code: @scenario.bottom_body_custom_js_code,
+            is_used_html_ugc: @scenario.is_used_html_ugc,
+            is_ugc_instagram: @scenario.is_ugc_instagram,
+            is_ugc_tiktok: @scenario.is_ugc_tiktok,
+            is_ugc_review: @scenario.is_ugc_review,
+            html_ugc_config_content: @scenario.html_ugc_config_content,
+            tamagoLandingPageUrl: @scenario.tamago_repeat_config&.tamago_landing_page_url,
+            merchandise_id: @scenario.merchandise_id_for_api,
+            is_used_message_loaded_past: @scenario.is_used_message_loaded_past,
+            use_fullwidth_chatbot_mobile: @scenario.use_fullwidth_chatbot_mobile,
+            is_used_crosssell: @scenario.is_used_crosssell,
+            product_id_cross_sell: @scenario.product_id_cross_sell_for_api,
+            is_clear_landing_page_session: @scenario.is_clear_landing_page_session
+          }
+          data[:timer_config] = JSON.parse(@scenario.timer_config) if @scenario.timer_config.present?
+          data[:conversation] = JSON.parse(@scenario.conversation) if @scenario.conversation.present?
+          data
         end
       end
     end
