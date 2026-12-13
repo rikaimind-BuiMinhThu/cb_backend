@@ -1,20 +1,55 @@
 require "rails_helper"
 
 RSpec.describe "Api::V2::Managements::ChatLog", type: :request do
-  describe "GET /api/v2/managements/chat_log" do
-    it "returns forbidden without permission when unauthenticated gate fails via service path" do
-      # ApplicationController auth may redirect/401; we stub current_user as a non-admin
-      user = instance_double(User, admin_deel?: false, admin_client?: false, role: "staff")
-      allow_any_instance_of(ApplicationController).to receive(:current_user).and_return(user)
-      allow_any_instance_of(ApplicationController).to receive(:authenticate_user!).and_return(true)
-      allow_any_instance_of(ApplicationController).to receive(:permision).and_return(true)
+  describe "GET /api/v2/managements/chat_log/:bot_id/list" do
+    it "returns forbidden without a code key for non-admin" do
+      stub_v2_auth!(admin_deel: false, admin_client: false)
 
       get "/api/v2/managements/chat_log/1/list"
 
       expect(response).to have_http_status(:forbidden)
-      body = JSON.parse(response.body)
-      expect(body["message"]).to be_present
-      expect(body).not_to have_key("code")
+      expect(json_body["message"]).to be_present
+      expect_no_code_key!
+    end
+
+    it "returns ok without a code key when Index succeeds for admin" do
+      stub_v2_auth!(admin_deel: true)
+      allow(Api::V2::ChatLogs::Index).to receive(:call).and_return(
+        Api::V2::Result.ok(scenarios: [], chats: [])
+      )
+
+      get "/api/v2/managements/chat_log/1/list"
+
+      expect(response).to have_http_status(:ok)
+      expect_no_code_key!
+    end
+  end
+
+  describe "GET /api/v2/managements/chat_log/:sc_id/:user_id" do
+    it "returns ok without a code key when Show succeeds for admin" do
+      stub_v2_auth!(admin_deel: true)
+      allow(Api::V2::ChatLogs::Show).to receive(:call).and_return(
+        Api::V2::Result.ok(conversations: [], tracking: {})
+      )
+
+      get "/api/v2/managements/chat_log/1/2"
+
+      expect(response).to have_http_status(:ok)
+      expect_no_code_key!
+    end
+  end
+
+  describe "GET /api/v2/managements/chat_log/statistic" do
+    it "returns ok without a code key when Statistic succeeds" do
+      stub_v2_auth!(admin_deel: true)
+      allow(Api::V2::ChatLogs::Statistic).to receive(:call).and_return(
+        Api::V2::Result.ok(statistic: [], overall: {})
+      )
+
+      get "/api/v2/managements/chat_log/statistic"
+
+      expect(response).to have_http_status(:ok)
+      expect_no_code_key!
     end
   end
 end

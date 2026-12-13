@@ -61,6 +61,7 @@ RSpec.configure do |config|
   config.infer_spec_type_from_file_location!
 
   config.include FactoryBot::Syntax::Methods
+  config.include ApiV2::WorldHelpers
   config.include ApiV2::RequestHelpers, type: :request
 
   # Filter lines from Rails gems in backtraces.
@@ -69,10 +70,12 @@ RSpec.configure do |config|
   # config.filter_gems_from_backtrace("gem name")
 end
 
-Shoulda::Matchers.configure do |config|
-  config.integrate do |with|
-    with.test_framework :rspec
-    with.library :rails
+if defined?(Shoulda::Matchers)
+  Shoulda::Matchers.configure do |config|
+    config.integrate do |with|
+      with.test_framework :rspec
+      with.library :rails
+    end
   end
 end
 
