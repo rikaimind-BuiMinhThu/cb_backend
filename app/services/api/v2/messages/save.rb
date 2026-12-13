@@ -19,7 +19,7 @@ module Api
             message.save!
             attach_children(message)
           end
-          Api::V2::Result.ok(message: "Success")
+          Api::V2::Result.ok(message: I18n.t("api.v2.messages.success"))
         rescue StandardError => error
           log_error("create", error)
           Api::V2::Result.unprocessable(message: error.to_s)
@@ -27,7 +27,7 @@ module Api
 
         def update
           message = Message.find_by(id: @params[:id])
-          return Api::V2::Result.not_found(message: "Cannot find message bag") if message.blank?
+          return Api::V2::Result.not_found(message: I18n.t("api.v2.messages.cannot_find_message_bag")) if message.blank?
 
           ActiveRecord::Base.transaction do
             clear_children(message)
@@ -42,7 +42,7 @@ module Api
 
         def show
           message = Message.find_by(id: @params[:id])
-          return Api::V2::Result.not_found(message: "Cannot find message bag") if message.blank?
+          return Api::V2::Result.not_found(message: I18n.t("api.v2.messages.cannot_find_message_bag")) if message.blank?
 
           message_buttons = MessageButton.where(message: message)
           Api::V2::Result.ok(data: message, message_buttons: message_buttons)

@@ -15,7 +15,7 @@ module Api
 
         def call
           if @sc_id.blank? || @user_id.blank?
-            return Api::V2::Result.bad_request(message: "Missing scenario_id or user_id")
+            return Api::V2::Result.bad_request(message: I18n.t("api.v2.messages.missing_scenario_id_or_user_id"))
           end
 
           scenario_user_responses = ScenarioUserResponse

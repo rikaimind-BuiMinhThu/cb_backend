@@ -6,7 +6,7 @@ class Api::V2::TokensController < ApplicationController
 
   def create
     auth_token = JsonWebToken.encode(user_id: @current_user.id)
-    render_result(Api::V2::Result.ok(message: "Success", token: auth_token))
+    render_result(Api::V2::Result.ok(message: I18n.t("api.v2.messages.success"), token: auth_token))
   end
 
   private
@@ -17,13 +17,13 @@ class Api::V2::TokensController < ApplicationController
       payload = token.nil? ? nil : JsonWebToken.decode_refresh(token)
     rescue JWT::ExpiredSignature, JWT::VerificationError => error
       Rails.logger.error("Api::V2::TokensController#authenticate_refresh_token! failed error=#{error.class}: #{error.message}")
-      return render_result(Api::V2::Result.unauthorized(message: "Token expire"))
+      return render_result(Api::V2::Result.unauthorized(message: I18n.t("api.v2.messages.token_expire")))
     rescue Exception => error
       Rails.logger.error("Api::V2::TokensController#authenticate_refresh_token! failed error=#{error.class}: #{error.message}")
-      return render_result(Api::V2::Result.unauthorized(message: "You need to sign in before continuing."))
+      return render_result(Api::V2::Result.unauthorized(message: I18n.t("api.v2.messages.you_need_to_sign_in_before_continuing")))
     end
     if payload.nil? || !JsonWebToken.valid_payload_refresh(payload.first)
-      return render_result(Api::V2::Result.unauthorized(message: "You need to sign in before continuing."))
+      return render_result(Api::V2::Result.unauthorized(message: I18n.t("api.v2.messages.you_need_to_sign_in_before_continuing")))
     end
 
     @current_user = User.find_by_id payload.first["user_id"]

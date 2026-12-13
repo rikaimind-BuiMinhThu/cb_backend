@@ -50,7 +50,7 @@ class Api::V2::Managements::OrderConfirmMessageTemplatesController < Application
 
   def destroy
     @order_confirm_message_template.destroy!
-    render_result(Api::V2::Result.ok(message: "Success"))
+    render_result(Api::V2::Result.ok(message: I18n.t("api.v2.messages.success")))
   rescue StandardError => error
     Rails.logger.error(error)
     render_result(Api::V2::Result.internal_error(message: error.message))
@@ -68,7 +68,7 @@ class Api::V2::Managements::OrderConfirmMessageTemplatesController < Application
     @order_confirm_message_template = OrderConfirmMessageTemplate.find_by(id: params[:id])
     return if @order_confirm_message_template.present?
 
-    render_result(Api::V2::Result.not_found(message: "Template not found"))
+    render_result(Api::V2::Result.not_found(message: I18n.t("api.v2.messages.template_not_found")))
   end
 
   def order_confirm_message_template_params

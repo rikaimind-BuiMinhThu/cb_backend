@@ -12,7 +12,7 @@ module Api
             when :zeus_config
               Lexica::ScenarioOrder.zeus_config(scenario, client)
             else
-              return Api::V2::Result.bad_request(message: "Unknown action")
+              return Api::V2::Result.bad_request(message: I18n.t("api.v2.messages.unknown_action"))
             end
 
           # Lexica helpers historically return a renderable hash with :json / :status keys

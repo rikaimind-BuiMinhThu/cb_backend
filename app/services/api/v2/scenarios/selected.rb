@@ -12,10 +12,10 @@ module Api
 
         def call
           bot = Chatbot.find_by(id: @chatbot_id)
-          return Api::V2::Result.not_found(message: "Chatbot not found") if bot.blank?
+          return Api::V2::Result.not_found(message: I18n.t("api.v2.messages.chatbot_not_found")) if bot.blank?
 
           scenario = Scenario.find_by(id: bot.scenario_selected)
-          return Api::V2::Result.not_found(message: "Scenario not found") if scenario.blank?
+          return Api::V2::Result.not_found(message: I18n.t("api.v2.messages.scenario_not_found")) if scenario.blank?
 
           extra = scenario.extra_config_hash
           conversation = Api::V2::Scenarios::Save.parse_scenario_conversation(scenario.conversation)

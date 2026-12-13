@@ -24,19 +24,19 @@ module Api
           end
 
           unless @params[:user_id].present?
-            return Api::V2::Result.bad_request(message: "user_id is required")
+            return Api::V2::Result.bad_request(message: I18n.t("api.v2.messages.user_id_is_required"))
           end
 
           if @client&.subsc_store? && @scenario.execution_policy_fukushashiki?
             record_report_conversion
             return Api::V2::Result.ok(
               execution_policy: @scenario.execution_policy,
-              message: "skip automation"
+              message: I18n.t("api.v2.messages.skip_automation")
             )
           end
           if @client&.subsc_store? && @scenario.execution_policy_api? && !@scenario.subsc_store_api_ready?
             return Api::V2::Result.unprocessable(
-              message: "サブスクストア API設定をシナリオで選択してください"
+              message: I18n.t("api.v2.messages.subsc_store_api_setting_required")
             )
           end
 
@@ -46,7 +46,7 @@ module Api
               selenium_result.destroy
               Order.where(scenario_id: @scenario.id, user_input_id: @params[:user_id]).delete_all
             else
-              return Api::V2::Result.ok(message: "already started")
+              return Api::V2::Result.ok(message: I18n.t("api.v2.messages.already_started"))
             end
           end
 
@@ -92,7 +92,7 @@ module Api
               external_order_id: order&.external_order_id
             )
           else
-            Api::V2::Result.ok(message: "not create order")
+            Api::V2::Result.ok(message: I18n.t("api.v2.messages.not_create_order"))
           end
         rescue ::SubscStore::Error => e
           Rails.logger.error("[Api::V2::Orders::Create] #{e.class}: #{e.message}")

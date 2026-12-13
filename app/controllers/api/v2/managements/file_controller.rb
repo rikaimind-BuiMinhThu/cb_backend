@@ -25,8 +25,8 @@ class Api::V2::Managements::FileController < ApplicationController
 
   def destroy
     user_file = UserFile.find_by(id: params[:id])
-    return render_result(Api::V2::Result.not_found(message: "Cannot find file")) if user_file.blank?
-    return render_result(Api::V2::Result.forbidden(message: "Not have permission")) if user_file.user != current_user
+    return render_result(Api::V2::Result.not_found(message: I18n.t("api.v2.messages.cannot_find_file"))) if user_file.blank?
+    return render_result(Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.not_have_permission"))) if user_file.user != current_user
 
     render_result(Api::V2::UserFiles::Remove.call(user_file: user_file))
   end

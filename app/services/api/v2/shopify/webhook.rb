@@ -51,7 +51,7 @@ module Api
             AnalyticScenario.create!(type_of_analytic: detect_device(client_user_agent), scenario: scenario)
           end
 
-          Api::V2::Result.ok({ message: 'Received Shopify webhook' })
+          Api::V2::Result.ok({ message: I18n.t("api.v2.messages.received_shopify_webhook") })
         end
 
         private

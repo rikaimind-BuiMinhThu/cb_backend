@@ -6,7 +6,7 @@ module Api
           ActiveRecord::Base.transaction do
             HotTemplate.create!(template_attributes)
           end
-          Api::V2::Result.ok(message: "Success!")
+          Api::V2::Result.ok(message: I18n.t("api.v2.messages.success_2"))
         rescue StandardError => error
           log_error("create", error)
           Api::V2::Result.unprocessable(message: error.to_s)

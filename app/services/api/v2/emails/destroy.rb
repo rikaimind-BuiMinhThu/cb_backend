@@ -16,7 +16,7 @@ module Api
             @email.email_bccs.each(&:destroy!)
             @email.destroy!
           end
-          Api::V2::Result.ok(message: "Success")
+          Api::V2::Result.ok(message: I18n.t("api.v2.messages.success"))
         rescue StandardError => error
           Rails.logger.error("[Api::V2::Emails::Destroy] email_id=#{@email.id} error=#{error.class}: #{error.message}")
           Array(error.backtrace).each { |line| Rails.logger.error(line) }

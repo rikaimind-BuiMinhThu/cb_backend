@@ -21,7 +21,7 @@ class Api::V2::Analytics::ScenarioCountsController < ApplicationController
 
   def update
     scenario = Scenario.find_by(id: params[:id])
-    return render_result(Api::V2::Result.not_found(message: "Cannot find scenario")) if scenario.blank?
+    return render_result(Api::V2::Result.not_found(message: I18n.t("api.v2.messages.cannot_find_scenario"))) if scenario.blank?
 
     analytic_scenario_data = params[:scenario_data]
     list_analytic_scenario_data = %w[
@@ -30,11 +30,11 @@ class Api::V2::Analytics::ScenarioCountsController < ApplicationController
       pc_close_chatbot_window tablet_close_chatbot_window smartphone_close_chatbot_window
     ]
     if list_analytic_scenario_data.exclude?(analytic_scenario_data)
-      return render_result(Api::V2::Result.unprocessable(message: "Invalid scenario data"))
+      return render_result(Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.invalid_scenario_data")))
     end
 
     analytic_scenario = AnalyticScenario.new(type_of_analytic: analytic_scenario_data, scenario: scenario)
-    return render_result(Api::V2::Result.ok(message: "Success")) if analytic_scenario.save
+    return render_result(Api::V2::Result.ok(message: I18n.t("api.v2.messages.success"))) if analytic_scenario.save
 
     render_result(
       Api::V2::Result.unprocessable(

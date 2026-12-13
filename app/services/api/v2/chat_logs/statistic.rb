@@ -21,7 +21,7 @@ module Api
 
           Api::V2::Result.new(
             body: {
-              message: "Missing scenario_id or bot_id",
+              message: I18n.t("api.v2.messages.missing_scenario_id_or_bot_id"),
               statistic: [],
               overall: {}
             },

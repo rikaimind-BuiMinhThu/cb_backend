@@ -24,7 +24,7 @@ class Api::V2::Managements::SmsTemplatesController < ApplicationController
 
   def show
     template = SmsTemplate.find_by(id: params[:id])
-    return render_result(Api::V2::Result.not_found(message: "Scenario not found")) if template.blank?
+    return render_result(Api::V2::Result.not_found(message: I18n.t("api.v2.messages.scenario_not_found"))) if template.blank?
 
     render_result(Api::V2::Result.ok(data: template))
   end
@@ -47,7 +47,7 @@ class Api::V2::Managements::SmsTemplatesController < ApplicationController
 
   def find_chatbot
     @chatbot = Chatbot.find_by(id: params[:chatbot_id])
-    return render_result(Api::V2::Result.not_found(message: "Cannot find chatbot")) if @chatbot.blank?
+    return render_result(Api::V2::Result.not_found(message: I18n.t("api.v2.messages.cannot_find_chatbot"))) if @chatbot.blank?
   end
 
   def require_admin

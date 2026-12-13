@@ -13,11 +13,11 @@ module Api
 
         def call
           email = Email.find_by(id: @email_id)
-          return Api::V2::Result.not_found(message: "Cannot find email") if email.blank?
+          return Api::V2::Result.not_found(message: I18n.t("api.v2.messages.cannot_find_email")) if email.blank?
 
           client_email = email.chatbot.user&.client&.reply_smtp_credentials
           EmailMailer.send_email(email, client_email, @variables).deliver
-          Api::V2::Result.ok(message: "Success")
+          Api::V2::Result.ok(message: I18n.t("api.v2.messages.success"))
         end
       end
     end

@@ -14,7 +14,7 @@ class Api::V2::Managements::ClientEmailsController < ApplicationController
 
     email = ClientEmail.new(email_params)
     email.client_id = params[:client_id]
-    return render_result(Api::V2::Result.ok(message: "Success")) if email.save
+    return render_result(Api::V2::Result.ok(message: I18n.t("api.v2.messages.success"))) if email.save
 
     render_result(Api::V2::Result.unprocessable(message: email.errors.full_messages.join(", "), errors: email.errors.full_messages))
   end
@@ -23,8 +23,8 @@ class Api::V2::Managements::ClientEmailsController < ApplicationController
     return render_result(Api::V2::Result.forbidden) unless current_user.admin_deel?
 
     email = ClientEmail.find_by(id: params[:id])
-    return render_result(Api::V2::Result.not_found(message: "Cannot find email")) if email.blank?
-    return render_result(Api::V2::Result.ok(message: "Success")) if email.update(email_params)
+    return render_result(Api::V2::Result.not_found(message: I18n.t("api.v2.messages.cannot_find_email"))) if email.blank?
+    return render_result(Api::V2::Result.ok(message: I18n.t("api.v2.messages.success"))) if email.update(email_params)
 
     render_result(Api::V2::Result.unprocessable(message: email.errors.full_messages.join(", "), errors: email.errors.full_messages))
   end
@@ -33,8 +33,8 @@ class Api::V2::Managements::ClientEmailsController < ApplicationController
     return render_result(Api::V2::Result.forbidden) unless current_user.admin_deel?
 
     email = ClientEmail.find_by(id: params[:id])
-    return render_result(Api::V2::Result.not_found(message: "Cannot find email")) if email.blank?
-    return render_result(Api::V2::Result.ok(message: "Success")) if email.destroy
+    return render_result(Api::V2::Result.not_found(message: I18n.t("api.v2.messages.cannot_find_email"))) if email.blank?
+    return render_result(Api::V2::Result.ok(message: I18n.t("api.v2.messages.success"))) if email.destroy
 
     render_result(Api::V2::Result.unprocessable(message: email.errors.full_messages.join(", "), errors: email.errors.full_messages))
   end

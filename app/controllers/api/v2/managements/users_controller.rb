@@ -2,7 +2,7 @@ class Api::V2::Managements::UsersController < ApplicationController
   include Api::V2::RendersResult
 
   def index
-    return render_result(Api::V2::Result.forbidden(message: "Not have permission")) if current_user.client?
+    return render_result(Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.not_have_permission"))) if current_user.client?
 
     query = if current_user.admin_deel?
       { full_name_or_email_or_client_name_cont: params[:name], client_id_eq: params[:client_id] }
@@ -16,9 +16,9 @@ class Api::V2::Managements::UsersController < ApplicationController
 
   def show
     user = User.find_by(id: params[:id])
-    return render_result(Api::V2::Result.not_found(message: "Not found")) if user.blank?
+    return render_result(Api::V2::Result.not_found(message: I18n.t("api.v2.messages.not_found"))) if user.blank?
     unless current_user.admin_deel? || user.client_id == current_user.client_id || user.id == current_user.id
-      return render_result(Api::V2::Result.forbidden(message: "Not have permission"))
+      return render_result(Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.not_have_permission")))
     end
 
     render_result(Api::V2::Result.ok(data: user))
@@ -27,11 +27,11 @@ class Api::V2::Managements::UsersController < ApplicationController
   def update
     user = User.find_by(id: params[:id])
     if params[:user][:email].present? && User.where("id <> ?", params[:id]).find_by(email: params[:user][:email]).present?
-      return render_result(Api::V2::Result.unprocessable(message: "Email duplicate"))
+      return render_result(Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.email_duplicate")))
     end
-    return render_result(Api::V2::Result.not_found(message: "Not found")) if user.blank?
+    return render_result(Api::V2::Result.not_found(message: I18n.t("api.v2.messages.not_found"))) if user.blank?
     unless current_user.admin_deel? || user.client_id == current_user.client_id || user.id == current_user.id
-      return render_result(Api::V2::Result.forbidden(message: "Not have permission"))
+      return render_result(Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.not_have_permission")))
     end
 
     if current_user.admin_deel?
@@ -44,7 +44,7 @@ class Api::V2::Managements::UsersController < ApplicationController
         user.save!(validate: false)
         return render_result(Api::V2::Result.ok(data: user))
       else
-        return render_result(Api::V2::Result.unprocessable(message: "Password Confirm not Comparing with Password"))
+        return render_result(Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.password_confirm_not_comparing_with_password")))
       end
     end
 
@@ -54,16 +54,16 @@ class Api::V2::Managements::UsersController < ApplicationController
   end
 
   def destroy
-    return render_result(Api::V2::Result.unprocessable(message: "Cannot delete yourself")) if current_user.id.to_s == params[:id].to_s
+    return render_result(Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.cannot_delete_yourself"))) if current_user.id.to_s == params[:id].to_s
 
     user = User.find_by(id: params[:id])
-    return render_result(Api::V2::Result.not_found(message: "Not found")) if user.blank?
+    return render_result(Api::V2::Result.not_found(message: I18n.t("api.v2.messages.not_found"))) if user.blank?
     unless current_user.admin_deel? || user.client_id == current_user.client_id || user.id == current_user.id
-      return render_result(Api::V2::Result.forbidden(message: "Not have permission"))
+      return render_result(Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.not_have_permission")))
     end
-    return render_result(Api::V2::Result.ok(message: "Success")) if user.destroy
+    return render_result(Api::V2::Result.ok(message: I18n.t("api.v2.messages.success"))) if user.destroy
 
-    render_result(Api::V2::Result.unprocessable(message: "Fail"))
+    render_result(Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.fail")))
   end
 
   private

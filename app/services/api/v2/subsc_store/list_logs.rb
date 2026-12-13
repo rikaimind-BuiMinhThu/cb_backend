@@ -32,7 +32,7 @@ module Api
 
         def show
           row = SubscStoreApiLog.for_chatbot(@chatbot.id).find_by(id: @params[:id])
-          return Api::V2::Result.not_found(message: "not found") if row.blank?
+          return Api::V2::Result.not_found(message: I18n.t("api.v2.messages.not_found_2")) if row.blank?
 
           scenario_name = Scenario.where(id: row.scenario_id).pick(:name)
           Api::V2::Result.ok(data: detail_json(row, scenario_name))

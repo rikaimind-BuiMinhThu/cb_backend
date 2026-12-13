@@ -3,7 +3,7 @@ class Api::V2::Managements::InstagramUsersController < ApplicationController
 
   def index
     unless current_user.admin_deel? || current_user.admin_client?
-      return render_result(Api::V2::Result.forbidden(message: "Not have permission"))
+      return render_result(Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.not_have_permission")))
     end
 
     @instagram_users = InstagramUser.all
@@ -21,21 +21,21 @@ class Api::V2::Managements::InstagramUsersController < ApplicationController
 
   def show
     @instagram_user = InstagramUser.find_by(id: params[:id])
-    return render_result(Api::V2::Result.not_found(message: "Not found")) if @instagram_user.blank?
+    return render_result(Api::V2::Result.not_found(message: I18n.t("api.v2.messages.not_found"))) if @instagram_user.blank?
     unless current_user.admin_deel? || (current_user.admin_client? && @instagram_user.instagram_account == current_user.instagram_account)
-      return render_result(Api::V2::Result.forbidden(message: "Not have permission"))
+      return render_result(Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.not_have_permission")))
     end
   end
 
   def update
     @instagram_user = InstagramUser.find_by(id: params[:id])
-    return render_result(Api::V2::Result.not_found(message: "Not found")) if @instagram_user.blank?
+    return render_result(Api::V2::Result.not_found(message: I18n.t("api.v2.messages.not_found"))) if @instagram_user.blank?
     unless current_user.admin_deel? || (current_user.admin_client? && @instagram_user.instagram_account == current_user.instagram_account)
-      return render_result(Api::V2::Result.forbidden(message: "Not have permission"))
+      return render_result(Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.not_have_permission")))
     end
 
     @instagram_user.update(instagram_user_param)
-    render_result(Api::V2::Result.ok(message: "success"))
+    render_result(Api::V2::Result.ok(message: I18n.t("api.v2.messages.success_3")))
   end
 
   private

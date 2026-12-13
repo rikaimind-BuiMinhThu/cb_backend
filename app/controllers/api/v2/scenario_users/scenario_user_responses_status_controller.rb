@@ -43,7 +43,7 @@ class Api::V2::ScenarioUsers::ScenarioUserResponsesStatusController < Applicatio
       "Api::V2::ScenarioUsers::ScenarioUserResponsesStatusController failed " \
       "scenario_id=#{params[:scenario_id]} error=#{exception.class}: #{exception.message}"
     )
-    render_result(Api::V2::Result.bad_request(message: "Missing parameter: #{exception.param}"))
+    render_result(Api::V2::Result.bad_request(message: I18n.t("api.v2.messages.missing_parameter", param: exception.param)))
   end
 
   def set_scenario

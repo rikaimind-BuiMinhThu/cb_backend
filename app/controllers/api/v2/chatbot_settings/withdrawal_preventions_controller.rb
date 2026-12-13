@@ -19,7 +19,7 @@ class Api::V2::ChatbotSettings::WithdrawalPreventionsController < ApplicationCon
   def update
     chatbot = find_chatbot(true)
     return if chatbot.blank?
-    return render_result(Api::V2::Result.ok(message: "Success")) if chatbot.update(withdrawal_prevention_params)
+    return render_result(Api::V2::Result.ok(message: I18n.t("api.v2.messages.success"))) if chatbot.update(withdrawal_prevention_params)
 
     render_result(
       Api::V2::Result.unprocessable(
@@ -45,7 +45,7 @@ class Api::V2::ChatbotSettings::WithdrawalPreventionsController < ApplicationCon
 
     chatbot = Chatbot.find_by(id: params[:id])
     if chatbot.blank?
-      render_result(Api::V2::Result.not_found(message: "Cannot find chatbot"))
+      render_result(Api::V2::Result.not_found(message: I18n.t("api.v2.messages.cannot_find_chatbot")))
       return
     end
 

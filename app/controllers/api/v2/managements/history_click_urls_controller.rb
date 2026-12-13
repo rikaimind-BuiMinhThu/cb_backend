@@ -48,7 +48,7 @@ class Api::V2::Managements::HistoryClickUrlsController < ApplicationController
   def check_permission
     return true if current_user.admin_deel?
 
-    render_result(Api::V2::Result.forbidden(message: "Not have permission"))
+    render_result(Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.not_have_permission")))
     nil
   end
 
@@ -59,7 +59,7 @@ class Api::V2::Managements::HistoryClickUrlsController < ApplicationController
       HistoryClickUrl.find_by(shorten_code: params[:id])
     end
     if history_click_url.blank?
-      render_result(Api::V2::Result.not_found(message: "Not found history click url"))
+      render_result(Api::V2::Result.not_found(message: I18n.t("api.v2.messages.not_found_history_click_url")))
       return
     end
 

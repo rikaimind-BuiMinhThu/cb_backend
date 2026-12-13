@@ -9,30 +9,30 @@ class Api::V2::MessageManagements::HotTemplatesController < ApplicationControlle
   end
 
   def create
-    return render_result(Api::V2::Result.forbidden(message: "Not have permission")) unless current_user.admin_deel?
+    return render_result(Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.not_have_permission"))) unless current_user.admin_deel?
 
     render_result(Api::V2::HotTemplates::Save.create(template_attributes: hot_template_params))
   end
 
   def update
-    return render_result(Api::V2::Result.forbidden(message: "Not have permission")) unless current_user.admin_deel?
+    return render_result(Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.not_have_permission"))) unless current_user.admin_deel?
 
     hot_template = HotTemplate.find_by(id: params[:id])
-    return render_result(Api::V2::Result.not_found(message: "Cannot find hot template")) if hot_template.blank?
+    return render_result(Api::V2::Result.not_found(message: I18n.t("api.v2.messages.cannot_find_hot_template"))) if hot_template.blank?
 
     render_result(Api::V2::HotTemplates::Save.update(hot_template: hot_template, template_attributes: hot_template_params))
   end
 
   def destroy
-    return render_result(Api::V2::Result.forbidden(message: "Not have permission")) unless current_user.admin_deel?
+    return render_result(Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.not_have_permission"))) unless current_user.admin_deel?
 
     hot_template = HotTemplate.find_by(id: params[:id])
-    return render_result(Api::V2::Result.not_found(message: "Cannot find hot template")) if hot_template.blank?
+    return render_result(Api::V2::Result.not_found(message: I18n.t("api.v2.messages.cannot_find_hot_template"))) if hot_template.blank?
 
     if hot_template.destroy
-      render_result(Api::V2::Result.ok(message: "Success!"))
+      render_result(Api::V2::Result.ok(message: I18n.t("api.v2.messages.success_2")))
     else
-      render_result(Api::V2::Result.unprocessable(message: "Something went wrong!"))
+      render_result(Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.something_went_wrong_2")))
     end
   end
 

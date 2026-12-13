@@ -16,7 +16,7 @@ class Api::V2::SessionsController < ApplicationController
     client = @user.client
     render_result(
       Api::V2::Result.ok(
-        message: "Success",
+        message: I18n.t("api.v2.messages.success"),
         user: @user,
         token: auth_token,
         refresh_token: refresh_token,

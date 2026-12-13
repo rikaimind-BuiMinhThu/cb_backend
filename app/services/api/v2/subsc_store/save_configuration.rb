@@ -16,13 +16,13 @@ module Api
         def test_connection
           client, error = load_client
           return error if error
-          return Api::V2::Result.forbidden(message: "Not have permission") unless permitted_for_client?(client)
+          return Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.not_have_permission")) unless permitted_for_client?(client)
 
           run_connection_test(resolve_credentials_for_client(client))
         end
 
         def test_connection_payload
-          return Api::V2::Result.forbidden(message: "Not have permission") unless permitted_for_payload_test?
+          return Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.not_have_permission")) unless permitted_for_payload_test?
 
           run_connection_test(resolve_credentials_from_params)
         end
@@ -45,7 +45,7 @@ module Api
           Api::V2::Result.unprocessable(message: e.message.presence || "カタログの取得に失敗しました")
         rescue StandardError => e
           log_error("refresh_catalog", e)
-          Api::V2::Result.unprocessable(message: "カタログの取得に失敗しました")
+          Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.catalog_refresh_failed"))
         end
 
         def usage
@@ -59,7 +59,7 @@ module Api
 
         def load_client
           client = Client.find_by(id: @params[:client_id])
-          return [nil, Api::V2::Result.not_found(message: "Not found")] if client.blank?
+          return [nil, Api::V2::Result.not_found(message: I18n.t("api.v2.messages.not_found"))] if client.blank?
 
           @client = client
           [client, nil]
@@ -68,10 +68,10 @@ module Api
         def load_configuration
           client, error = load_client
           return [nil, error] if error
-          return [nil, Api::V2::Result.forbidden(message: "Not have permission")] unless permitted_for_client?(client)
+          return [nil, Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.not_have_permission"))] unless permitted_for_client?(client)
 
           configuration = client.subsc_store_api_configurations.find_by(id: @params[:id])
-          return [nil, Api::V2::Result.not_found(message: "Not found")] if configuration.blank?
+          return [nil, Api::V2::Result.not_found(message: I18n.t("api.v2.messages.not_found"))] if configuration.blank?
 
           @configuration = configuration
           [configuration, nil]
@@ -93,22 +93,22 @@ module Api
         def run_connection_test(credentials)
           if credentials.blank? || !credentials.complete?
             return Api::V2::Result.unprocessable(
-              message: "ショップURL / クライアントID / クライアントシークレット を入力してください"
+              message: I18n.t("api.v2.messages.subsc_store_credentials_required")
             )
           end
 
           token = ::SubscStore::Auth.new(credentials).access_token
           if token.present?
-            Api::V2::Result.ok(message: "接続に成功しました")
+            Api::V2::Result.ok(message: I18n.t("api.v2.messages.connection_succeeded"))
           else
-            Api::V2::Result.unprocessable(message: "接続に失敗しました")
+            Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.connection_failed"))
           end
         rescue ::SubscStore::Error => e
           log_error("test_connection", e)
           Api::V2::Result.unprocessable(message: e.message.presence || "接続に失敗しました")
         rescue StandardError => e
           log_error("test_connection", e)
-          Api::V2::Result.unprocessable(message: "接続に失敗しました")
+          Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.connection_failed"))
         end
 
         def permitted_for_client?(client)

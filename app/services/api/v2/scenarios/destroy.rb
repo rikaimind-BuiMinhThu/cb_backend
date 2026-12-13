@@ -14,7 +14,7 @@ module Api
           ActiveRecord::Base.transaction do
             @scenario.destroy!
           end
-          Api::V2::Result.ok(message: "Success")
+          Api::V2::Result.ok(message: I18n.t("api.v2.messages.success"))
         rescue StandardError => error
           Rails.logger.error(
             "[Api::V2::Scenarios::Destroy] scenario_id=#{@scenario.id} error=#{error.class}: #{error.message}"

@@ -9,7 +9,7 @@ class Api::V2::MessageManagements::MessagesController < ApplicationController
 
   def show
     message = Message.find_by(id: params[:id])
-    return render_result(Api::V2::Result.not_found(message: "Cannot find message bag")) if message.blank?
+    return render_result(Api::V2::Result.not_found(message: I18n.t("api.v2.messages.cannot_find_message_bag"))) if message.blank?
 
     message_buttons = MessageButton.where(message: message)
     render_result(Api::V2::Result.ok(data: message, message_buttons: message_buttons))
@@ -17,7 +17,7 @@ class Api::V2::MessageManagements::MessagesController < ApplicationController
 
   def update
     message = Message.find_by(id: params[:id])
-    return render_result(Api::V2::Result.not_found(message: "Cannot find message bag")) if message.blank?
+    return render_result(Api::V2::Result.not_found(message: I18n.t("api.v2.messages.cannot_find_message_bag"))) if message.blank?
 
     render_result(
       Api::V2::Messages::Save.update(message: message, message_attributes: message_params, raw_message: params[:message])
@@ -26,14 +26,14 @@ class Api::V2::MessageManagements::MessagesController < ApplicationController
 
   def destroy
     message = Message.find_by(id: params[:id])
-    return render_result(Api::V2::Result.not_found(message: "Cannot find message bag")) if message.blank?
+    return render_result(Api::V2::Result.not_found(message: I18n.t("api.v2.messages.cannot_find_message_bag"))) if message.blank?
 
     render_result(Api::V2::Messages::Save.destroy(message: message))
   end
 
   def move
     message = Message.find_by(id: params[:id])
-    return render_result(Api::V2::Result.not_found(message: "Cannot find message bag")) if message.blank?
+    return render_result(Api::V2::Result.not_found(message: I18n.t("api.v2.messages.cannot_find_message_bag"))) if message.blank?
 
     render_result(Api::V2::Messages::Move.new(message: message, message_ids: params[:messages]).call)
   end

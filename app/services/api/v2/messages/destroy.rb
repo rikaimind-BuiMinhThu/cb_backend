@@ -12,7 +12,7 @@ module Api
 
         def call
           message = Message.find_by(id: @message_id)
-          return Api::V2::Result.not_found(message: "Cannot find message bag") if message.blank?
+          return Api::V2::Result.not_found(message: I18n.t("api.v2.messages.cannot_find_message_bag")) if message.blank?
 
           ActiveRecord::Base.transaction do
             message_buttons = MessageButton.where(message: message)
@@ -28,7 +28,7 @@ module Api
             free_inputs.delete_all
             message.destroy
           end
-          Api::V2::Result.ok(message: "Success!")
+          Api::V2::Result.ok(message: I18n.t("api.v2.messages.success_2"))
         rescue StandardError => error
           Rails.logger.error("[Api::V2::Messages::Destroy] message_id=#{@message_id} error=#{error.class}: #{error.message}")
           Api::V2::Result.unprocessable(message: error.to_s)

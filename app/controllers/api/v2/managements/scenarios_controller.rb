@@ -14,7 +14,7 @@ class Api::V2::Managements::ScenariosController < ApplicationController
 
   def show
     scenario = Scenario.find_by(id: params[:id])
-    return render_result(Api::V2::Result.not_found(message: "Scenario not found")) if scenario.blank?
+    return render_result(Api::V2::Result.not_found(message: I18n.t("api.v2.messages.scenario_not_found"))) if scenario.blank?
 
     render_result(Api::V2::Result.ok(data: scenario.as_json.merge(scenario_type: scenario.scenario_type || "payment")))
   end
@@ -25,7 +25,7 @@ class Api::V2::Managements::ScenariosController < ApplicationController
 
   def subsc_store_catalog
     scenario = Scenario.find_by(id: params[:id], chatbot_id: @chatbot.id)
-    return render_result(Api::V2::Result.not_found(message: "Scenario not found")) if scenario.blank?
+    return render_result(Api::V2::Result.not_found(message: I18n.t("api.v2.messages.scenario_not_found"))) if scenario.blank?
 
     render_result(Api::V2::Scenarios::Catalog.call(scenario: scenario, client: client_for_chatbot(@chatbot)))
   end
@@ -45,14 +45,14 @@ class Api::V2::Managements::ScenariosController < ApplicationController
 
   def destroy
     scenario = Scenario.find_by(id: params[:id])
-    return render_result(Api::V2::Result.not_found(message: "Scenario not found")) if scenario.blank?
+    return render_result(Api::V2::Result.not_found(message: I18n.t("api.v2.messages.scenario_not_found"))) if scenario.blank?
 
     render_result(Api::V2::Scenarios::Destroy.call(scenario: scenario))
   end
 
   def detail_conversation
     @scenario = Scenario.find_by(id: params[:id])
-    return render_result(Api::V2::Result.not_found(message: "Scenario not found")) if @scenario.blank?
+    return render_result(Api::V2::Result.not_found(message: I18n.t("api.v2.messages.scenario_not_found"))) if @scenario.blank?
 
     @client = @scenario.chatbot.user.client
     @landing_page_product_url = if @client.respond_to?(:tamago_repeat)
@@ -105,7 +105,7 @@ class Api::V2::Managements::ScenariosController < ApplicationController
 
   def check_chatbot_present
     @chatbot = Chatbot.find_by(id: params[:chatbot_id])
-    return render_result(Api::V2::Result.not_found(message: "Chatbot not found")) if @chatbot.blank?
+    return render_result(Api::V2::Result.not_found(message: I18n.t("api.v2.messages.chatbot_not_found"))) if @chatbot.blank?
     return if current_user.admin_deel?
 
     user_chatbot = UserChatbot.find_by(user_id: current_user.id, chatbot_id: params[:chatbot_id])

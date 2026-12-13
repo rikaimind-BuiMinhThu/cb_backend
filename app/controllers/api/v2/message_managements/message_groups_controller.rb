@@ -12,7 +12,7 @@ class Api::V2::MessageManagements::MessageGroupsController < ApplicationControll
 
   def create
     if MessageGroup.find_by(group_name: message_group_params[:group_name], user_id: current_user.id)
-      return render_result(Api::V2::Result.unprocessable(message: "Message group name has unique."))
+      return render_result(Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.message_group_name_has_unique")))
     end
 
     message_group = MessageGroup.create(group_name: message_group_params[:group_name], user_id: current_user.id)
@@ -21,8 +21,8 @@ class Api::V2::MessageManagements::MessageGroupsController < ApplicationControll
 
   def show
     message_group = MessageGroup.find_by(id: params[:id])
-    return render_result(Api::V2::Result.not_found(message: "Cannot find message group")) if message_group.blank?
-    return render_result(Api::V2::Result.forbidden(message: "User can't permission")) if message_group.user_id != current_user.id
+    return render_result(Api::V2::Result.not_found(message: I18n.t("api.v2.messages.cannot_find_message_group"))) if message_group.blank?
+    return render_result(Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.user_cant_permission"))) if message_group.user_id != current_user.id
 
     message_bags = MessageBag.where(message_group: message_group)
     render_result(Api::V2::Result.ok(data: { message_group: message_group, message_bags: message_bags }))
@@ -30,11 +30,11 @@ class Api::V2::MessageManagements::MessageGroupsController < ApplicationControll
 
   def update
     message_group = MessageGroup.find_by(id: params[:id])
-    return render_result(Api::V2::Result.not_found(message: "Cannot find message group")) if message_group.blank?
-    return render_result(Api::V2::Result.forbidden(message: "User can't permission")) if message_group.user_id != current_user.id
+    return render_result(Api::V2::Result.not_found(message: I18n.t("api.v2.messages.cannot_find_message_group"))) if message_group.blank?
+    return render_result(Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.user_cant_permission"))) if message_group.user_id != current_user.id
     return render_result(Api::V2::Result.ok(data: message_group)) if message_group_params[:group_name] == message_group.group_name
     if MessageGroup.find_by(group_name: message_group_params[:group_name], user_id: current_user.id)
-      return render_result(Api::V2::Result.unprocessable(message: "Message group name has unique."))
+      return render_result(Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.message_group_name_has_unique")))
     end
 
     message_group.update(message_group_params)
@@ -43,24 +43,24 @@ class Api::V2::MessageManagements::MessageGroupsController < ApplicationControll
 
   def destroy
     message_group = MessageGroup.find_by(id: params[:id])
-    return render_result(Api::V2::Result.not_found(message: "メッセージグループが見つかりません。")) if message_group.blank?
-    return render_result(Api::V2::Result.forbidden(message: "権限がありません。")) if message_group.user_id != current_user.id
+    return render_result(Api::V2::Result.not_found(message: I18n.t("api.v2.messages.message_group_not_found_ja"))) if message_group.blank?
+    return render_result(Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.permission_denied_ja"))) if message_group.user_id != current_user.id
 
     reason = MessageGroupForm.new(message_group, current_user).delete_block_reason
     return render_result(Api::V2::Result.unprocessable(message: reason)) if reason.present?
 
     if message_group.destroy
-      render_result(Api::V2::Result.ok(message: "Success!"))
+      render_result(Api::V2::Result.ok(message: I18n.t("api.v2.messages.success_2")))
     else
-      render_result(Api::V2::Result.unprocessable(message: "削除に失敗しました。"))
+      render_result(Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.delete_failed_ja")))
     end
   end
 
   def copy
     message_group = MessageGroup.find_by(id: params[:id])
-    return render_result(Api::V2::Result.not_found(message: "Cannot find message group")) if message_group.blank?
+    return render_result(Api::V2::Result.not_found(message: I18n.t("api.v2.messages.cannot_find_message_group"))) if message_group.blank?
     if message_group.user_id != current_user.id && HotTemplate.find_by(message_group: message_group).blank?
-      return render_result(Api::V2::Result.forbidden(message: "User can't permission"))
+      return render_result(Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.user_cant_permission")))
     end
 
     render_result(Api::V2::MessageGroups::Copy.call(message_group: message_group, user_id: current_user.id))
@@ -68,9 +68,9 @@ class Api::V2::MessageManagements::MessageGroupsController < ApplicationControll
 
   def export_csv
     @message_group = MessageGroup.find_by(id: params[:id])
-    return render_result(Api::V2::Result.not_found(message: "Cannot find message group")) if @message_group.blank?
+    return render_result(Api::V2::Result.not_found(message: I18n.t("api.v2.messages.cannot_find_message_group"))) if @message_group.blank?
     if @message_group.user_id != current_user.id && !current_user.admin_deel?
-      return render_result(Api::V2::Result.forbidden(message: "User can't permission"))
+      return render_result(Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.user_cant_permission")))
     end
 
     instagram_user_group_ids = ChatbotUsage.joins(:chatbot_usage_groups)
@@ -81,7 +81,7 @@ class Api::V2::MessageManagements::MessageGroupsController < ApplicationControll
   end
 
   def data_analyst
-    return render_result(Api::V2::Result.not_found(message: "Cannot find message group")) if current_user.client?
+    return render_result(Api::V2::Result.not_found(message: I18n.t("api.v2.messages.cannot_find_message_group"))) if current_user.client?
 
     begin_date = params[:begin_date].to_datetime.at_beginning_of_day if params[:begin_date].present?
     end_date = params[:end_date].to_datetime.at_end_of_day if params[:end_date].present?

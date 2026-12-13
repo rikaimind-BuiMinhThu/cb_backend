@@ -40,13 +40,13 @@ module Api
             )
           end
 
-          Api::V2::Result.ok(message: "Success!", granted_scopes: granted_scopes)
+          Api::V2::Result.ok(message: I18n.t("api.v2.messages.success_2"), granted_scopes: granted_scopes)
         rescue ActiveRecord::ActiveRecordError => error
           Rails.logger.error("[instagram_connect] #{error.class}: #{error.message}")
-          Api::V2::Result.unprocessable(message: "Database error: #{error.message}")
+          Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.database_error", error: error.message))
         rescue StandardError => error
           Rails.logger.error("[instagram_connect] #{error.class}: #{error.message}")
-          Api::V2::Result.unprocessable(message: "Connect failed: #{error.message}")
+          Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.connect_failed", error: error.message))
         end
 
         private

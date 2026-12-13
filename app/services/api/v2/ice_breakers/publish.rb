@@ -29,7 +29,7 @@ module Api
         def turn_on
           call_to_actions = build_actions
           if call_to_actions.blank?
-            return Api::V2::Result.unprocessable(message: "ice_breaker is blank")
+            return Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.ice_breaker_is_blank"))
           end
 
           result = messenger_profile_service.publish_ice_breakers(call_to_actions)

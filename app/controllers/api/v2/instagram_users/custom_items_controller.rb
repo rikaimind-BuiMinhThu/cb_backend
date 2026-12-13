@@ -9,12 +9,12 @@ class Api::V2::InstagramUsers::CustomItemsController < ApplicationController
     custom_item = CustomItem.new(custom_item_params)
     return render_result(Api::V2::Result.ok(data: custom_item)) if custom_item.save
 
-    render_result(Api::V2::Result.unprocessable(message: "Something went wrong!"))
+    render_result(Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.something_went_wrong_2")))
   end
 
   def show
     custom_item = CustomItem.find_by(id: params[:id])
-    return render_result(Api::V2::Result.not_found(message: "Cannot find item")) if custom_item.blank?
+    return render_result(Api::V2::Result.not_found(message: I18n.t("api.v2.messages.cannot_find_item"))) if custom_item.blank?
 
     render_result(Api::V2::Result.ok(data: custom_item))
   end
@@ -23,12 +23,12 @@ class Api::V2::InstagramUsers::CustomItemsController < ApplicationController
     return render_result(Api::V2::Result.forbidden) unless current_user.admin_deel?
 
     custom_item = CustomItem.find_by(id: params[:id])
-    return render_result(Api::V2::Result.not_found(message: "Cannot find item")) if custom_item.blank?
+    return render_result(Api::V2::Result.not_found(message: I18n.t("api.v2.messages.cannot_find_item"))) if custom_item.blank?
 
     if custom_item.update(custom_item_params)
       render_result(Api::V2::Result.ok(data: custom_item))
     else
-      render_result(Api::V2::Result.unprocessable(message: "Something went wrong!"))
+      render_result(Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.something_went_wrong_2")))
     end
   end
 
@@ -36,12 +36,12 @@ class Api::V2::InstagramUsers::CustomItemsController < ApplicationController
     return render_result(Api::V2::Result.forbidden) unless current_user.admin_deel?
 
     custom_item = CustomItem.find_by(id: params[:id])
-    return render_result(Api::V2::Result.not_found(message: "Cannot find item")) if custom_item.blank?
+    return render_result(Api::V2::Result.not_found(message: I18n.t("api.v2.messages.cannot_find_item"))) if custom_item.blank?
 
     if custom_item.destroy
-      render_result(Api::V2::Result.ok(message: "Success!"))
+      render_result(Api::V2::Result.ok(message: I18n.t("api.v2.messages.success_2")))
     else
-      render_result(Api::V2::Result.unprocessable(message: "Something went wrong!"))
+      render_result(Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.something_went_wrong_2")))
     end
   end
 

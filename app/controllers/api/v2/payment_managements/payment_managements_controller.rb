@@ -11,7 +11,7 @@ class Api::V2::PaymentManagements::PaymentManagementsController < ApplicationCon
     return if @chatbot.blank?
 
     if @chatbot.update(consumption_tax_params)
-      return render_result(Api::V2::Result.ok(message: "Success"))
+      return render_result(Api::V2::Result.ok(message: I18n.t("api.v2.messages.success")))
     end
 
     render_result(Api::V2::Result.unprocessable(errors: @chatbot.errors.full_messages, message: @chatbot.errors.full_messages.join(", ")))
@@ -101,7 +101,7 @@ class Api::V2::PaymentManagements::PaymentManagementsController < ApplicationCon
 
     chatbot = Chatbot.find_by(id: params[:id])
     if chatbot.blank?
-      render_result(Api::V2::Result.not_found(message: "Cannot find chatbot"))
+      render_result(Api::V2::Result.not_found(message: I18n.t("api.v2.messages.cannot_find_chatbot")))
       return
     end
 

@@ -35,7 +35,7 @@ module Api
               end
             end
           end
-          Api::V2::Result.ok(message: "Success", data: { id: client.id })
+          Api::V2::Result.ok(message: I18n.t("api.v2.messages.success"), data: { id: client.id })
         rescue ActiveRecord::RecordInvalid => e
           Rails.logger.error("[Api::V2::Clients::Save#create] #{e.class}: #{e.message}")
           Api::V2::Result.unprocessable(
@@ -54,7 +54,7 @@ module Api
               raise ActiveRecord::RecordInvalid, client
             end
           end
-          Api::V2::Result.ok(message: "Success")
+          Api::V2::Result.ok(message: I18n.t("api.v2.messages.success"))
         rescue ActiveRecord::RecordInvalid => e
           Rails.logger.error("[Api::V2::Clients::Save#update] #{e.class}: #{e.message}")
           messages = e.record.errors.full_messages.presence || ["Fail"]

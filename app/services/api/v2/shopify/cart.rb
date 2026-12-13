@@ -10,7 +10,7 @@ module Api
           when :cart_create then svc.cart_create
           when :cart_lines_add then svc.cart_lines_add
           else
-            Api::V2::Result.bad_request(message: "Unknown action")
+            Api::V2::Result.bad_request(message: I18n.t("api.v2.messages.unknown_action"))
           end
         end
 
@@ -91,7 +91,7 @@ module Api
               handle_response(response)
             end
           else
-            Api::V2::Result.unprocessable(message: "Missing parameter: id")
+            Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.missing_parameter_id"))
           end
         end
 
@@ -353,12 +353,12 @@ module Api
         def handle_response(response)
           if response.code == 200
             if response.body["data"]
-              return Api::V2::Result.ok(message: "Successfully", data: response.body["data"])
+              return Api::V2::Result.ok(message: I18n.t("api.v2.messages.successfully"), data: response.body["data"])
             end
 
-            Api::V2::Result.unprocessable(message: "Error", errors: response.body["errors"])
+            Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.error"), errors: response.body["errors"])
           else
-            Api::V2::Result.unprocessable(message: "Failed")
+            Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.failed"))
           end
         end
 

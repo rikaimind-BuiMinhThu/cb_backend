@@ -32,7 +32,7 @@ module Api
               specify_payment.save!
             end
           end
-          Api::V2::Result.ok(message: "success")
+          Api::V2::Result.ok(message: I18n.t("api.v2.messages.success_3"))
         rescue StandardError => error
           log_error("specify_gateway", error)
           Api::V2::Result.unprocessable(message: error.to_s)
@@ -48,7 +48,7 @@ module Api
               settlement_fee.save!
             end
           end
-          Api::V2::Result.ok(message: "success")
+          Api::V2::Result.ok(message: I18n.t("api.v2.messages.success_3"))
         rescue StandardError => error
           log_error("settlement_fee", error)
           Api::V2::Result.unprocessable(message: error.to_s)
@@ -64,7 +64,7 @@ module Api
               shipping_fee.save!
             end
           end
-          Api::V2::Result.ok(message: "success")
+          Api::V2::Result.ok(message: I18n.t("api.v2.messages.success_3"))
         rescue StandardError => error
           log_error("shipping_fee", error)
           Api::V2::Result.unprocessable(message: error.to_s)
@@ -75,7 +75,7 @@ module Api
             @chatbot.np_value_settlements.each(&:destroy!)
             @chatbot.update!(payment_attributes)
           end
-          Api::V2::Result.ok(message: "Success")
+          Api::V2::Result.ok(message: I18n.t("api.v2.messages.success"))
         rescue StandardError => error
           log_error("np_deferred", error)
           Api::V2::Result.unprocessable(message: error.to_s)

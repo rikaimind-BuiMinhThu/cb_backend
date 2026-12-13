@@ -31,7 +31,7 @@ class Api::V2::Managements::ScenarioTemplatesController < ApplicationController
 
   def destroy
     @scenario_template.destroy!
-    render_result(Api::V2::Result.ok(message: "Success"))
+    render_result(Api::V2::Result.ok(message: I18n.t("api.v2.messages.success")))
   rescue StandardError => error
     Rails.logger.error(error)
     render_result(Api::V2::Result.internal_error(message: error.message))
@@ -44,7 +44,7 @@ class Api::V2::Managements::ScenarioTemplatesController < ApplicationController
   def conversation
     @scenario_template.name = params[:scenario_name] if params[:scenario_name].present?
     apply_scenario_content_params!(@scenario_template)
-    render_result(Api::V2::Result.ok(message: "Success"))
+    render_result(Api::V2::Result.ok(message: I18n.t("api.v2.messages.success")))
   rescue StandardError => error
     Rails.logger.error(error)
     render_result(Api::V2::Result.internal_error(message: error.message))
@@ -62,7 +62,7 @@ class Api::V2::Managements::ScenarioTemplatesController < ApplicationController
     @scenario_template = ScenarioTemplate.find_by(id: params[:id])
     return if @scenario_template.present?
 
-    render_result(Api::V2::Result.not_found(message: "Template not found"))
+    render_result(Api::V2::Result.not_found(message: I18n.t("api.v2.messages.template_not_found")))
   end
 
   def scenario_template_params

@@ -12,17 +12,17 @@ module Api
         end
 
         def call
-          return Api::V2::Result.unprocessable(message: "Error!") if @message_ids.blank?
+          return Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.error_2")) if @message_ids.blank?
 
           ids = @message_ids.map(&:to_i)
           if ids.index(@message.id).to_i + 1 == @message.order_no
-            return Api::V2::Result.unprocessable(message: "Message not change")
+            return Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.message_not_change"))
           end
 
           ids.each_with_index do |id, index|
             Message.find_by(id: id)&.update order_no: index + 1
           end
-          Api::V2::Result.ok(message: "Success!")
+          Api::V2::Result.ok(message: I18n.t("api.v2.messages.success_2"))
         end
       end
     end

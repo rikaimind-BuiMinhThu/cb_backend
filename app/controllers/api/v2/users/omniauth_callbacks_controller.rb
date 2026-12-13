@@ -12,7 +12,7 @@ class Api::V2::Users::OmniauthCallbacksController < ApplicationController
 
   def failure
     redirect_to after_omniauth_failure_path_for(resource_name)
-    render_result(Api::V2::Result.unprocessable(message: "error"))
+    render_result(Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.error_3")))
   end
 
   private

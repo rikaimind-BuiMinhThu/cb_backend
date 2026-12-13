@@ -13,12 +13,12 @@ module Api
         end
 
         def index
-          return Api::V2::Result.forbidden(message: "No permission") unless admin_role?
+          return Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.no_permission")) unless admin_role?
 
           chatbot = Chatbot.find_by(id: @params[:chatbot_id])
-          return Api::V2::Result.not_found(message: "Cannot find chatbot") if chatbot.blank?
+          return Api::V2::Result.not_found(message: I18n.t("api.v2.messages.cannot_find_chatbot")) if chatbot.blank?
           if @current_user.admin_client? && chatbot.user_chatbots.pluck(:user_id).exclude?(@current_user.id)
-            return Api::V2::Result.forbidden(message: "No permission")
+            return Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.no_permission"))
           end
 
           page = @params[:page] || 1
@@ -37,12 +37,12 @@ module Api
         end
 
         def show
-          return Api::V2::Result.forbidden(message: "No permission") unless admin_role?
+          return Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.no_permission")) unless admin_role?
 
           email = Email.find_by(id: @params[:id])
-          return Api::V2::Result.not_found(message: "Cannot find email") if email.blank?
+          return Api::V2::Result.not_found(message: I18n.t("api.v2.messages.cannot_find_email")) if email.blank?
           if @current_user.admin_client? && email.chatbot.user_chatbots.pluck(:user_id).exclude?(@current_user.id)
-            return Api::V2::Result.forbidden(message: "No permission")
+            return Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.no_permission"))
           end
 
           Api::V2::Result.ok(
@@ -51,15 +51,15 @@ module Api
         end
 
         def update
-          return Api::V2::Result.forbidden(message: "No permission") unless admin_role?
+          return Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.no_permission")) unless admin_role?
 
           email = Email.find_by(id: @params[:id])
-          return Api::V2::Result.not_found(message: "Cannot find email") if email.blank?
+          return Api::V2::Result.not_found(message: I18n.t("api.v2.messages.cannot_find_email")) if email.blank?
 
           chatbot = Chatbot.find_by(id: @params[:email][:chatbot_id])
-          return Api::V2::Result.not_found(message: "Cannot find chatbot") if chatbot.blank?
+          return Api::V2::Result.not_found(message: I18n.t("api.v2.messages.cannot_find_chatbot")) if chatbot.blank?
           unless editor_of?(chatbot)
-            return Api::V2::Result.forbidden(message: "No permission")
+            return Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.no_permission"))
           end
 
           ActiveRecord::Base.transaction do
@@ -68,19 +68,19 @@ module Api
             email.email_bccs.each(&:destroy!)
             create_copies(email)
           end
-          Api::V2::Result.ok(message: "Success")
+          Api::V2::Result.ok(message: I18n.t("api.v2.messages.success"))
         rescue StandardError => error
           log_error("update", error)
           Api::V2::Result.unprocessable(message: error.to_s)
         end
 
         def destroy
-          return Api::V2::Result.forbidden(message: "No permission") unless admin_role?
+          return Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.no_permission")) unless admin_role?
 
           email = Email.find_by(id: @params[:id])
-          return Api::V2::Result.not_found(message: "Cannot find email") if email.blank?
+          return Api::V2::Result.not_found(message: I18n.t("api.v2.messages.cannot_find_email")) if email.blank?
           unless editor_of?(email.chatbot)
-            return Api::V2::Result.forbidden(message: "No permission")
+            return Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.no_permission"))
           end
 
           ActiveRecord::Base.transaction do
@@ -88,19 +88,19 @@ module Api
             email.email_bccs.each(&:destroy!)
             email.destroy!
           end
-          Api::V2::Result.ok(message: "Success")
+          Api::V2::Result.ok(message: I18n.t("api.v2.messages.success"))
         rescue StandardError => error
           log_error("destroy", error)
           Api::V2::Result.unprocessable(message: error.to_s)
         end
 
         def list_by_chatbot
-          return Api::V2::Result.forbidden(message: "No permission") unless admin_role?
+          return Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.no_permission")) unless admin_role?
 
           chatbot = Chatbot.find_by(id: @params[:chatbot_id])
-          return Api::V2::Result.not_found(message: "Cannot find chatbot") if chatbot.blank?
+          return Api::V2::Result.not_found(message: I18n.t("api.v2.messages.cannot_find_chatbot")) if chatbot.blank?
           if @current_user.admin_client? && chatbot.user_chatbots.pluck(:user_id).exclude?(@current_user.id)
-            return Api::V2::Result.forbidden(message: "No permission")
+            return Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.no_permission"))
           end
 
           emails = Email.select(:id, :email_template_name).where(chatbot_id: chatbot.id)

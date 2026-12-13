@@ -25,7 +25,7 @@ module Api
           when :update
             update_status
           else
-            Api::V2::Result.bad_request(message: "Unknown mode")
+            Api::V2::Result.bad_request(message: I18n.t("api.v2.messages.unknown_mode"))
           end
         end
 
@@ -48,7 +48,7 @@ module Api
             Api::V2::Result.created(data: status_record)
           else
             Api::V2::Result.unprocessable(
-              message: "Save failed",
+              message: I18n.t("api.v2.messages.save_failed"),
               errors: status_record.errors.full_messages
             )
           end
@@ -59,13 +59,13 @@ module Api
             scenario_id: @scenario_id,
             user_input_id: @user_input_id
           )
-          return Api::V2::Result.not_found(message: "Record not found") if status_record.nil?
+          return Api::V2::Result.not_found(message: I18n.t("api.v2.messages.record_not_found")) if status_record.nil?
 
           if status_record.update(status: @status)
             Api::V2::Result.ok(data: status_record)
           else
             Api::V2::Result.unprocessable(
-              message: "Update failed",
+              message: I18n.t("api.v2.messages.update_failed"),
               errors: status_record.errors.full_messages
             )
           end

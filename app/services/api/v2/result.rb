@@ -24,11 +24,11 @@ module Api
         new(body: nil, status: :no_content)
       end
 
-      def self.forbidden(message: "No permission")
+      def self.forbidden(message: I18n.t("api.v2.messages.no_permission"))
         new(body: { message: message }, status: :forbidden)
       end
 
-      def self.not_found(message: "Not found")
+      def self.not_found(message: I18n.t("api.v2.messages.not_found"))
         new(body: { message: message }, status: :not_found)
       end
 
@@ -60,7 +60,7 @@ module Api
         body = {}
         body[:message] = message if message.present?
         body[:errors] = errors if errors.present?
-        body[:message] ||= "Unprocessable entity"
+        body[:message] ||= I18n.t("api.v2.messages.unprocessable_entity")
         new(body: body, status: :unprocessable_entity)
       end
     end

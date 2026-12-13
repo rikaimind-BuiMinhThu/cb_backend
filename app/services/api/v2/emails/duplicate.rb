@@ -23,7 +23,7 @@ module Api
               EmailBcc.create!(email: new_email, to: email_bcc.to)
             end
           end
-          Api::V2::Result.ok(message: "Success")
+          Api::V2::Result.ok(message: I18n.t("api.v2.messages.success"))
         rescue StandardError => error
           log_error(error)
           Api::V2::Result.unprocessable(message: error.to_s)

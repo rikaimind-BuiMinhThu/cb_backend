@@ -7,19 +7,19 @@ module Api
           case mode.to_sym
           when :main
             if row.blank? || !Lexica::BotOrders.screenshot_available?(row)
-              return Api::V2::Result.not_found(message: "not found")
+              return Api::V2::Result.not_found(message: I18n.t("api.v2.messages.not_found_2"))
             end
 
             bytes = AmazonWebServices::RpaScreenshotS3.read(row.screenshot_path)
             Api::V2::Result.ok(bytes: bytes, content_type: "image/png")
           when :step
             key = Lexica::BotOrders.step_screenshot_key(row, screenshot_path)
-            return Api::V2::Result.not_found(message: "not found") if row.blank? || key.blank?
+            return Api::V2::Result.not_found(message: I18n.t("api.v2.messages.not_found_2")) if row.blank? || key.blank?
 
             bytes = AmazonWebServices::RpaScreenshotS3.read(key)
             Api::V2::Result.ok(bytes: bytes, content_type: "image/png")
           else
-            Api::V2::Result.bad_request(message: "Unknown mode")
+            Api::V2::Result.bad_request(message: I18n.t("api.v2.messages.unknown_mode"))
           end
         end
       end

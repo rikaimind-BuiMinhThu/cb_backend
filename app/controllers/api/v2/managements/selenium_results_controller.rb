@@ -58,7 +58,7 @@ class Api::V2::Managements::SeleniumResultsController < ApplicationController
     end
     return if lexica_client?
 
-    render_result(Api::V2::Result.forbidden(message: "not lexica"))
+    render_result(Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.not_lexica")))
   end
 
   def list_params

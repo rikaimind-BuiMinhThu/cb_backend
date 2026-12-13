@@ -6,7 +6,7 @@ class Api::V2::Analytics::ScenarioPagesController < ApplicationController
 
   def create
     scenario_page = ScenarioPage.new(scenario_page_params)
-    return render_result(Api::V2::Result.ok(message: "Success")) if scenario_page.save
+    return render_result(Api::V2::Result.ok(message: I18n.t("api.v2.messages.success"))) if scenario_page.save
 
     render_result(
       Api::V2::Result.unprocessable(

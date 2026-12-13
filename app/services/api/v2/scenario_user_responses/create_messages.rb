@@ -24,7 +24,7 @@ module Api
 
           unless records.all?(&:valid?)
             errors = records.flat_map { |record| record.errors.full_messages }
-            return Api::V2::Result.unprocessable(message: "Save failed", errors: errors)
+            return Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.save_failed"), errors: errors)
           end
 
           records.each(&:save)

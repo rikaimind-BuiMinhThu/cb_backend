@@ -16,7 +16,7 @@ module Api
           when :destroy
             svc.destroy(scenario_id: scenario_id)
           else
-            Api::V2::Result.bad_request(message: "Unknown action")
+            Api::V2::Result.bad_request(message: I18n.t("api.v2.messages.unknown_action"))
           end
         end
 
@@ -47,7 +47,7 @@ module Api
           template = nil
           if @params[:template_id].present?
             template = ScenarioTemplate.find_by(id: @params[:template_id])
-            return Api::V2::Result.not_found(message: "Template not found") if template.blank?
+            return Api::V2::Result.not_found(message: I18n.t("api.v2.messages.template_not_found")) if template.blank?
 
             template.apply_to!(scenario)
           end
@@ -64,7 +64,7 @@ module Api
 
         def update(scenario_id:, scenario_attributes:)
           scenario = Scenario.find_by(id: scenario_id)
-          return Api::V2::Result.not_found(message: "Scenario not found") if scenario.blank?
+          return Api::V2::Result.not_found(message: I18n.t("api.v2.messages.scenario_not_found")) if scenario.blank?
 
           ActiveRecord::Base.transaction do
             scenario.update!(scenario_attributes)
@@ -77,12 +77,12 @@ module Api
 
         def destroy(scenario_id:)
           scenario = Scenario.find_by(id: scenario_id)
-          return Api::V2::Result.not_found(message: "Scenario not found") if scenario.blank?
+          return Api::V2::Result.not_found(message: I18n.t("api.v2.messages.scenario_not_found")) if scenario.blank?
 
           ActiveRecord::Base.transaction do
             scenario.destroy!
           end
-          Api::V2::Result.ok(message: "Success")
+          Api::V2::Result.ok(message: I18n.t("api.v2.messages.success"))
         rescue StandardError => error
           Rails.logger.error(
             "[Api::V2::Scenarios::Save#destroy] scenario_id=#{scenario_id} error=#{error.class}: #{error.message}"
@@ -92,7 +92,7 @@ module Api
 
         def conversation(scenario_id:)
           @scenario = Scenario.find_by(id: scenario_id)
-          return Api::V2::Result.not_found(message: "Scenario not found") if @scenario.blank?
+          return Api::V2::Result.not_found(message: I18n.t("api.v2.messages.scenario_not_found")) if @scenario.blank?
 
           client = @chatbot.user.client
           ActiveRecord::Base.transaction do
@@ -171,12 +171,12 @@ module Api
             assign_subsc_store_extra_config
             unless @scenario.subsc_store_product_config_complete?
               return Api::V2::Result.unprocessable(
-                message: "商品IDまたはコースIDを設定してください（サブスクストア APIのみ）"
+                message: I18n.t("api.v2.messages.subsc_store_product_or_course_required")
               )
             end
             @scenario.save!
           end
-          Api::V2::Result.ok(message: "Success", data: conversation_payload)
+          Api::V2::Result.ok(message: I18n.t("api.v2.messages.success"), data: conversation_payload)
         rescue ActiveRecord::RecordInvalid => error
           Rails.logger.error(
             "[Scenarios#conversation] scenario_id=#{@scenario&.id} validation=#{error.record.errors.full_messages.join(', ')}"

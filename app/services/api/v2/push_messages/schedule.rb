@@ -10,7 +10,7 @@ module Api
             run_schedule_job(push_message)
             Api::V2::Result.ok(message: push_message.subscribe_status)
           else
-            Api::V2::Result.bad_request(message: "Unknown action")
+            Api::V2::Result.bad_request(message: I18n.t("api.v2.messages.unknown_action"))
           end
         end
 

@@ -12,7 +12,7 @@ module Api
 
         def call
           auth_params = fetch_auth_params
-          return Api::V2::Result.unprocessable(message: "Fail to login.") if auth_params.blank?
+          return Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.fail_to_login")) if auth_params.blank?
 
           auth_struct = build_auth_struct(auth_params)
           user = User.from_omniauth(auth_struct)
@@ -29,7 +29,7 @@ module Api
           auth_token = JsonWebToken.encode(user_id: user.id)
           refresh_token = JsonWebToken.encode_refresh(user_id: user.id)
           Api::V2::Result.ok(
-            message: "Success",
+            message: I18n.t("api.v2.messages.success"),
             user: user,
             token: auth_token,
             refresh_token: refresh_token
@@ -38,7 +38,7 @@ module Api
           Rails.logger.error(
             "Api::V2::Users::OmniauthFacebook failed error=#{e.class}: #{e.message}"
           )
-          Api::V2::Result.unprocessable(message: "Fail to login.")
+          Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.fail_to_login"))
         end
 
         private

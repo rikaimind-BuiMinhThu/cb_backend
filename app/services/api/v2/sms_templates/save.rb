@@ -20,20 +20,20 @@ module Api
           ActiveRecord::Base.transaction do
             template.update!(template_attributes)
           end
-          Api::V2::Result.ok(message: "Success", data: template)
+          Api::V2::Result.ok(message: I18n.t("api.v2.messages.success"), data: template)
         rescue StandardError => error
           log_error("update", error, template_id: template&.id)
-          Api::V2::Result.unprocessable(message: "Cannot update")
+          Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.cannot_update"))
         end
 
         def self.destroy(template:)
           ActiveRecord::Base.transaction do
             template.destroy!
           end
-          Api::V2::Result.ok(message: "Success")
+          Api::V2::Result.ok(message: I18n.t("api.v2.messages.success"))
         rescue StandardError => error
           log_error("destroy", error, template_id: template&.id)
-          Api::V2::Result.unprocessable(message: "Cannot remove")
+          Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.cannot_remove"))
         end
 
         def self.log_error(action, error, chatbot_id: nil, template_id: nil)

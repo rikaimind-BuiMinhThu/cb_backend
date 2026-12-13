@@ -20,26 +20,26 @@ module Api
           send_to_user = ActiveModel::Type::Boolean.new.cast(email_settings[:send_to_user])
           send_to_staff = ActiveModel::Type::Boolean.new.cast(email_settings[:send_to_staff])
 
-          return Api::V2::Result.unprocessable(message: "Email settings are disabled") if !send_to_user && !send_to_staff
+          return Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.email_settings_are_disabled")) if !send_to_user && !send_to_staff
 
           email = fields[:email].to_s.strip
           if send_to_user && email.blank?
-            return Api::V2::Result.unprocessable(message: "Required fields are missing")
+            return Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.required_fields_are_missing"))
           end
 
           if email.present? && !EMAIL_REGEX.match?(email)
-            return Api::V2::Result.unprocessable(message: "Invalid user email")
+            return Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.invalid_user_email"))
           end
 
           if send_to_user
             unless template_belongs_to_chatbot?(email_settings[:user_email_id], chatbot_id)
-              return Api::V2::Result.unprocessable(message: "User email template is required")
+              return Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.user_email_template_is_required"))
             end
           end
 
           if send_to_staff
             unless template_belongs_to_chatbot?(email_settings[:staff_email_id], chatbot_id)
-              return Api::V2::Result.unprocessable(message: "Staff email template is required")
+              return Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.staff_email_template_is_required"))
             end
           end
 
@@ -52,7 +52,7 @@ module Api
           }
 
           ContactFormMailJob.perform_async(payload.as_json)
-          Api::V2::Result.new(body: { message: "Success" }, status: :accepted)
+          Api::V2::Result.new(body: { message: I18n.t("api.v2.messages.success") }, status: :accepted)
         rescue StandardError => e
           Rails.logger.error(e)
           e.backtrace&.each { |line| Rails.logger.error(line) }

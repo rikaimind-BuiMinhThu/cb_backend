@@ -19,7 +19,7 @@ class Api::V2::MessageManagements::KeywordSettingsController < ApplicationContro
   def create
     instagram_account = InstagramAccount.find_by(id: params[:keyword_setting][:instagram_account_id])
     if instagram_account.blank? || instagram_account.user_id != current_user.id
-      return render_result(Api::V2::Result.forbidden(message: "Not have permission"))
+      return render_result(Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.not_have_permission")))
     end
 
     keyword = KeywordSetting.create(keyword_params)
@@ -28,9 +28,9 @@ class Api::V2::MessageManagements::KeywordSettingsController < ApplicationContro
 
   def show
     keyword = KeywordSetting.find_by(id: params[:id])
-    return render_result(Api::V2::Result.not_found(message: "Cannot find keyword")) if keyword.blank?
+    return render_result(Api::V2::Result.not_found(message: I18n.t("api.v2.messages.cannot_find_keyword"))) if keyword.blank?
     if keyword.instagram_account.user_id != current_user.id
-      return render_result(Api::V2::Result.forbidden(message: "Not have permission"))
+      return render_result(Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.not_have_permission")))
     end
 
     render_result(Api::V2::Result.ok(data: keyword))
@@ -38,9 +38,9 @@ class Api::V2::MessageManagements::KeywordSettingsController < ApplicationContro
 
   def update
     keyword = KeywordSetting.find_by(id: params[:id])
-    return render_result(Api::V2::Result.not_found(message: "Cannot find keyword")) if keyword.blank?
+    return render_result(Api::V2::Result.not_found(message: I18n.t("api.v2.messages.cannot_find_keyword"))) if keyword.blank?
     if keyword.instagram_account.user_id != current_user.id
-      return render_result(Api::V2::Result.forbidden(message: "Not have permission"))
+      return render_result(Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.not_have_permission")))
     end
 
     keyword.update(keyword_params)
@@ -49,15 +49,15 @@ class Api::V2::MessageManagements::KeywordSettingsController < ApplicationContro
 
   def destroy
     keyword = KeywordSetting.find_by(id: params[:id])
-    return render_result(Api::V2::Result.not_found(message: "Cannot find keyword")) if keyword.blank?
+    return render_result(Api::V2::Result.not_found(message: I18n.t("api.v2.messages.cannot_find_keyword"))) if keyword.blank?
     if keyword.instagram_account.user_id != current_user.id
-      return render_result(Api::V2::Result.forbidden(message: "Not have permission"))
+      return render_result(Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.not_have_permission")))
     end
 
     if keyword.destroy
       render_result(Api::V2::Result.ok(keyword: "Success!"))
     else
-      render_result(Api::V2::Result.unprocessable(message: "Something went wrong!"))
+      render_result(Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.something_went_wrong_2")))
     end
   end
 

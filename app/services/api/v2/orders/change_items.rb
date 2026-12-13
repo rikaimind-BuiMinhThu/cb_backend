@@ -14,24 +14,24 @@ module Api
 
         def call
           unless @params[:user_id].present?
-            return Api::V2::Result.bad_request(message: "user_id is required")
+            return Api::V2::Result.bad_request(message: I18n.t("api.v2.messages.user_id_is_required"))
           end
           unless @client&.subsc_store?
-            return Api::V2::Result.unprocessable(message: "change_order_items is only for subsc_store")
+            return Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.change_order_items_is_only_for_subsc_store"))
           end
 
           order = Order.find_by(scenario_id: @scenario.id, user_input_id: @params[:user_id])
           if order.blank? || order.external_order_id.blank?
-            return Api::V2::Result.unprocessable(message: "external order id is missing")
+            return Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.external_order_id_is_missing"))
           end
           if order.client_id.present? && @client && order.client_id != @client.id
-            return Api::V2::Result.forbidden(message: "order does not belong to this client")
+            return Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.order_does_not_belong_to_this_client"))
           end
 
           quantity = @scenario.scenario_user_responses.find_by(user_input_id: @params[:user_id], data_input_name: "quantity")&.value
           credentials = @scenario.subsc_store_api_credentials
           if credentials.blank?
-            return Api::V2::Result.unprocessable(message: "サブスクストア API設定をシナリオで選択してください")
+            return Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.subsc_store_api_setting_required"))
           end
           changer = ::SubscStore::OrderChange.new(credentials)
           after_item = permitted_change_order_after_item

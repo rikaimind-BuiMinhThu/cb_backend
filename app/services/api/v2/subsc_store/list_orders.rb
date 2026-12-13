@@ -35,7 +35,7 @@ module Api
         def show
           scenario_ids = Scenario.where(chatbot_id: @chatbot.id).pluck(:id)
           order = Order.where(scenario_id: scenario_ids).find_by(id: @params[:id])
-          return Api::V2::Result.not_found(message: "not found") if order.blank?
+          return Api::V2::Result.not_found(message: I18n.t("api.v2.messages.not_found_2")) if order.blank?
 
           logs = SubscStoreApiLog.for_chatbot(@chatbot.id)
             .where(scenario_id: order.scenario_id, user_input_id: order.user_input_id)

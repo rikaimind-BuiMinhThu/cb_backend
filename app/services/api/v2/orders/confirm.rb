@@ -14,16 +14,16 @@ module Api
 
         def call
           unless @params[:user_id].present?
-            return Api::V2::Result.bad_request(message: "user_id is required")
+            return Api::V2::Result.bad_request(message: I18n.t("api.v2.messages.user_id_is_required"))
           end
           unless @client&.subsc_store?
-            return Api::V2::Result.unprocessable(message: "confirm_order is only for subsc_store")
+            return Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.confirm_order_is_only_for_subsc_store"))
           end
           unless @scenario.execution_policy_api?
-            return Api::V2::Result.unprocessable(message: "confirm_order is only for API mode")
+            return Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.confirm_order_is_only_for_api_mode"))
           end
           unless @scenario.subsc_store_api_ready?
-            return Api::V2::Result.unprocessable(message: "サブスクストア API設定をシナリオで選択してください")
+            return Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.subsc_store_api_setting_required"))
           end
 
           purchase, payload = build_subsc_store_purchase

@@ -7,7 +7,7 @@ class Api::V2::Managements::SubscStore::OrdersController < ApplicationController
     return render_result(Api::V2::Result.forbidden) unless allowed_role?
 
     chatbot = find_authorized_chatbot
-    return render_result(Api::V2::Result.not_found(message: "Chatbot not found")) if chatbot.blank?
+    return render_result(Api::V2::Result.not_found(message: I18n.t("api.v2.messages.chatbot_not_found"))) if chatbot.blank?
 
     render_result(
       Api::V2::SubscStore::Orders::Query.index(
@@ -27,7 +27,7 @@ class Api::V2::Managements::SubscStore::OrdersController < ApplicationController
     return render_result(Api::V2::Result.forbidden) unless allowed_role?
 
     chatbot = find_authorized_chatbot
-    return render_result(Api::V2::Result.not_found(message: "Chatbot not found")) if chatbot.blank?
+    return render_result(Api::V2::Result.not_found(message: I18n.t("api.v2.messages.chatbot_not_found"))) if chatbot.blank?
 
     render_result(Api::V2::SubscStore::Orders::Query.show(chatbot: chatbot, order_id: params[:id]))
   end

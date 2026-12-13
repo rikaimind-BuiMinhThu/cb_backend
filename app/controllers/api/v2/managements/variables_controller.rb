@@ -13,7 +13,7 @@ class Api::V2::Managements::VariablesController < ApplicationController
 
   def show
     variable = Variable.find_by(id: params[:id])
-    return render_result(Api::V2::Result.not_found(message: "Variable not found")) if variable.blank?
+    return render_result(Api::V2::Result.not_found(message: I18n.t("api.v2.messages.variable_not_found"))) if variable.blank?
 
     render_result(Api::V2::Result.ok(data: variable))
   end
@@ -24,14 +24,14 @@ class Api::V2::Managements::VariablesController < ApplicationController
 
   def update
     variable = Variable.find_by(id: params[:id])
-    return render_result(Api::V2::Result.not_found(message: "Variable not found")) if variable.blank?
+    return render_result(Api::V2::Result.not_found(message: I18n.t("api.v2.messages.variable_not_found"))) if variable.blank?
 
     render_result(Api::V2::Variables::Save.update(variable: variable, variable_attributes: variable_params))
   end
 
   def destroy
     variable = Variable.find_by(id: params[:id])
-    return render_result(Api::V2::Result.not_found(message: "Variable not found")) if variable.blank?
+    return render_result(Api::V2::Result.not_found(message: I18n.t("api.v2.messages.variable_not_found"))) if variable.blank?
 
     render_result(Api::V2::Variables::Save.destroy(variable: variable))
   end
@@ -43,7 +43,7 @@ class Api::V2::Managements::VariablesController < ApplicationController
   end
 
   def check_chatbot_present
-    return render_result(Api::V2::Result.not_found(message: "Chatbot not found")) if Chatbot.find_by(id: params[:chatbot_id]).blank?
+    return render_result(Api::V2::Result.not_found(message: I18n.t("api.v2.messages.chatbot_not_found"))) if Chatbot.find_by(id: params[:chatbot_id]).blank?
 
     user_chatbot = UserChatbot.find_by(user_id: current_user.id, chatbot_id: params[:chatbot_id])
     return render_result(Api::V2::Result.forbidden) if user_chatbot.blank? || user_chatbot.reader?

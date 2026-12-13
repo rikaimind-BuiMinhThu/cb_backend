@@ -8,7 +8,7 @@ class Api::V2::Managements::EmailsController < ApplicationController
     return render_result(Api::V2::Result.forbidden) unless current_user.admin_deel? || current_user.admin_client?
 
     @chatbot = Chatbot.find_by(id: params[:chatbot_id])
-    return render_result(Api::V2::Result.not_found(message: "Cannot find chatbot")) if @chatbot.blank?
+    return render_result(Api::V2::Result.not_found(message: I18n.t("api.v2.messages.cannot_find_chatbot"))) if @chatbot.blank?
     if current_user.admin_client? && @chatbot.user_chatbots.pluck(:user_id).exclude?(current_user.id)
       return render_result(Api::V2::Result.forbidden)
     end
@@ -27,7 +27,7 @@ class Api::V2::Managements::EmailsController < ApplicationController
     return render_result(Api::V2::Result.forbidden) unless current_user.admin_deel? || current_user.admin_client?
 
     chatbot = Chatbot.find_by(id: params[:email][:chatbot_id])
-    return render_result(Api::V2::Result.not_found(message: "Cannot find chatbot")) if chatbot.blank?
+    return render_result(Api::V2::Result.not_found(message: I18n.t("api.v2.messages.cannot_find_chatbot"))) if chatbot.blank?
     if current_user.admin_client? && chatbot.user_chatbots.where(role: [:bot_admin, :editor]).pluck(:user_id).exclude?(current_user.id)
       return render_result(Api::V2::Result.forbidden)
     end
@@ -45,7 +45,7 @@ class Api::V2::Managements::EmailsController < ApplicationController
     return render_result(Api::V2::Result.forbidden) unless current_user.admin_deel? || current_user.admin_client?
 
     email = Email.find_by(id: params[:id])
-    return render_result(Api::V2::Result.not_found(message: "Cannot find email")) if email.blank?
+    return render_result(Api::V2::Result.not_found(message: I18n.t("api.v2.messages.cannot_find_email"))) if email.blank?
     if current_user.admin_client? && email.chatbot.user_chatbots.pluck(:user_id).exclude?(current_user.id)
       return render_result(Api::V2::Result.forbidden)
     end
@@ -57,10 +57,10 @@ class Api::V2::Managements::EmailsController < ApplicationController
     return render_result(Api::V2::Result.forbidden) unless current_user.admin_deel? || current_user.admin_client?
 
     email = Email.find_by(id: params[:id])
-    return render_result(Api::V2::Result.not_found(message: "Cannot find email")) if email.blank?
+    return render_result(Api::V2::Result.not_found(message: I18n.t("api.v2.messages.cannot_find_email"))) if email.blank?
 
     chatbot = Chatbot.find_by(id: params[:email][:chatbot_id])
-    return render_result(Api::V2::Result.not_found(message: "Cannot find chatbot")) if chatbot.blank?
+    return render_result(Api::V2::Result.not_found(message: I18n.t("api.v2.messages.cannot_find_chatbot"))) if chatbot.blank?
     if current_user.admin_client? && chatbot.user_chatbots.where(role: [:bot_admin, :editor]).pluck(:user_id).exclude?(current_user.id)
       return render_result(Api::V2::Result.forbidden)
     end
@@ -79,7 +79,7 @@ class Api::V2::Managements::EmailsController < ApplicationController
     return render_result(Api::V2::Result.forbidden) unless current_user.admin_deel? || current_user.admin_client?
 
     email = Email.find_by(id: params[:id])
-    return render_result(Api::V2::Result.not_found(message: "Cannot find email")) if email.blank?
+    return render_result(Api::V2::Result.not_found(message: I18n.t("api.v2.messages.cannot_find_email"))) if email.blank?
     if current_user.admin_client? && email.chatbot.user_chatbots.where(role: [:bot_admin, :editor]).pluck(:user_id).exclude?(current_user.id)
       return render_result(Api::V2::Result.forbidden)
     end
@@ -91,7 +91,7 @@ class Api::V2::Managements::EmailsController < ApplicationController
     return render_result(Api::V2::Result.forbidden) unless current_user.admin_deel? || current_user.admin_client?
 
     email = Email.find_by(id: params[:id])
-    return render_result(Api::V2::Result.not_found(message: "Cannot find email")) if email.blank?
+    return render_result(Api::V2::Result.not_found(message: I18n.t("api.v2.messages.cannot_find_email"))) if email.blank?
     if current_user.admin_client? && email.chatbot.user_chatbots.where(role: [:bot_admin, :editor]).pluck(:user_id).exclude?(current_user.id)
       return render_result(Api::V2::Result.forbidden)
     end
@@ -103,7 +103,7 @@ class Api::V2::Managements::EmailsController < ApplicationController
     return render_result(Api::V2::Result.forbidden) unless current_user.admin_deel? || current_user.admin_client?
 
     chatbot = Chatbot.find_by(id: params[:chatbot_id])
-    return render_result(Api::V2::Result.not_found(message: "Cannot find chatbot")) if chatbot.blank?
+    return render_result(Api::V2::Result.not_found(message: I18n.t("api.v2.messages.cannot_find_chatbot"))) if chatbot.blank?
     if current_user.admin_client? && chatbot.user_chatbots.pluck(:user_id).exclude?(current_user.id)
       return render_result(Api::V2::Result.forbidden)
     end

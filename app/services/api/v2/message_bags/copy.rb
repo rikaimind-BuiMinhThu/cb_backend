@@ -15,7 +15,7 @@ module Api
           ActiveRecord::Base.transaction do
             CopyObject::MessageManager.new(@message_bag, "bag", @user_id).call
           end
-          Api::V2::Result.ok(message: "Success!")
+          Api::V2::Result.ok(message: I18n.t("api.v2.messages.success_2"))
         rescue StandardError => error
           Rails.logger.error(
             "[Api::V2::MessageBags::Copy] message_bag_id=#{@message_bag.id} error=#{error.class}: #{error.message}"

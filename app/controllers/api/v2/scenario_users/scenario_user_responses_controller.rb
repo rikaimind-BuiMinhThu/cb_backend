@@ -57,7 +57,7 @@ class Api::V2::ScenarioUsers::ScenarioUserResponsesController < ApplicationContr
   def set_scenario
     @scenario = Scenario.find_by(id: params[:scenario_id])
     if @scenario.blank?
-      render_result(Api::V2::Result.not_found(message: "not found"))
+      render_result(Api::V2::Result.not_found(message: I18n.t("api.v2.messages.not_found_2")))
       return
     end
 

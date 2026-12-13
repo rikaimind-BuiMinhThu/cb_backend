@@ -13,7 +13,7 @@ module Api
         def call
           credentials = @scenario.subsc_store_api_credentials
           if credentials.blank?
-            return Api::V2::Result.unprocessable(message: "サブスクストア API設定をシナリオで選択してください")
+            return Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.subsc_store_api_setting_required"))
           end
 
           config = ::SubscStore::PaymentConfig.new(::SubscStore::HttpClient.new(credentials)).public_tokenize_config

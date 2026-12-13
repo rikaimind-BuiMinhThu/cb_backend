@@ -41,13 +41,13 @@ module Api
 
         def show
           unless UserChatbot.find_by(chatbot_id: @params[:id]).present? || @current_user.admin_deel?
-            return Api::V2::Result.forbidden(message: "No permission")
+            return Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.no_permission"))
           end
 
           chatbot = Chatbot.joins(user_chatbots: :user)
                            .select("chatbots.*, users.full_name as owner_name")
                            .find_by(id: @params[:id])
-          return Api::V2::Result.not_found(message: "Cannot find chatbot") if chatbot.blank?
+          return Api::V2::Result.not_found(message: I18n.t("api.v2.messages.cannot_find_chatbot")) if chatbot.blank?
 
           data = chatbot.as_json.merge(
             "owner_name" => chatbot.try(:owner_name),
@@ -57,7 +57,7 @@ module Api
         end
 
         def create
-          return Api::V2::Result.forbidden(message: "No permission") unless admin_role?
+          return Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.no_permission")) unless admin_role?
 
           chatbot = Chatbot.new(@chatbot_params)
           chatbot.user = @current_user
@@ -74,8 +74,8 @@ module Api
 
         def update
           chatbot = Chatbot.find_by(id: @params[:id])
-          return Api::V2::Result.not_found(message: "Chatbot not found") if chatbot.blank?
-          return Api::V2::Result.forbidden(message: "No permission") unless can_update?(chatbot)
+          return Api::V2::Result.not_found(message: I18n.t("api.v2.messages.chatbot_not_found")) if chatbot.blank?
+          return Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.no_permission")) unless can_update?(chatbot)
 
           ActiveRecord::Base.transaction do
             chatbot.update!(@chatbot_params)
@@ -88,16 +88,16 @@ module Api
 
         def destroy
           chatbot = Chatbot.find_by(id: @params[:id])
-          return Api::V2::Result.not_found(message: "Chatbot not found") if chatbot.blank?
+          return Api::V2::Result.not_found(message: I18n.t("api.v2.messages.chatbot_not_found")) if chatbot.blank?
           unless @current_user.admin_deel? || @current_user.id == chatbot.user_id
-            return Api::V2::Result.forbidden(message: "No permission")
+            return Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.no_permission"))
           end
 
           ActiveRecord::Base.transaction do
             UserChatbot.where(chatbot_id: @params[:id]).destroy_all
             chatbot.destroy!
           end
-          Api::V2::Result.ok(message: "Success")
+          Api::V2::Result.ok(message: I18n.t("api.v2.messages.success"))
         rescue StandardError => error
           log_error("destroy", error)
           Api::V2::Result.unprocessable(message: error.message)
@@ -105,12 +105,12 @@ module Api
 
         def scenario_selected
           chatbot = Chatbot.find_by(id: @params[:id])
-          return Api::V2::Result.not_found(message: "Chatbot not found") if chatbot.blank?
+          return Api::V2::Result.not_found(message: I18n.t("api.v2.messages.chatbot_not_found")) if chatbot.blank?
           unless @current_user.admin_deel? || @current_user.id == chatbot.user_id
-            return Api::V2::Result.forbidden(message: "No permission")
+            return Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.no_permission"))
           end
           if Scenario.find_by(id: @params[:scenario_selected]).blank?
-            return Api::V2::Result.not_found(message: "Scenario not found")
+            return Api::V2::Result.not_found(message: I18n.t("api.v2.messages.scenario_not_found"))
           end
 
           ActiveRecord::Base.transaction do
@@ -123,7 +123,7 @@ module Api
         end
 
         def list_by_client
-          return Api::V2::Result.forbidden(message: "No permission") unless @current_user.admin_deel?
+          return Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.no_permission")) unless @current_user.admin_deel?
 
           user_ids = User.admin_client.where(client_id: @params[:client_id]).pluck(:id)
           chatbots = Chatbot.select(:id, :bot_name).where(user_id: user_ids)
@@ -132,7 +132,7 @@ module Api
 
         def chat_body_version
           chatbot = Chatbot.select(:id, :chat_body_version).find_by(id: @params[:id])
-          return Api::V2::Result.not_found(message: "Chatbot not found") if chatbot.blank?
+          return Api::V2::Result.not_found(message: I18n.t("api.v2.messages.chatbot_not_found")) if chatbot.blank?
 
           Api::V2::Result.ok(data: { chat_body_version: chatbot.chat_body_version })
         end

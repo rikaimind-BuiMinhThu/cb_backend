@@ -24,7 +24,7 @@ module Api
           return error if error
 
           if chatbot.update(@attributes)
-            Api::V2::Result.ok(message: "Success")
+            Api::V2::Result.ok(message: I18n.t("api.v2.messages.success"))
           else
             Api::V2::Result.unprocessable(
               message: chatbot.errors.full_messages.join(", "),
@@ -72,7 +72,7 @@ module Api
             chatbot.np_value_settlements.each(&:destroy!)
             chatbot.update!(@attributes)
           end
-          Api::V2::Result.ok(message: "Success")
+          Api::V2::Result.ok(message: I18n.t("api.v2.messages.success"))
         rescue StandardError => error
           log_error("update_np_deferred_payment", error)
           Api::V2::Result.unprocessable(message: error.to_s)
@@ -93,7 +93,7 @@ module Api
               row.save!
             end
           end
-          Api::V2::Result.ok(message: "success")
+          Api::V2::Result.ok(message: I18n.t("api.v2.messages.success_3"))
         rescue StandardError => error
           log_error(association.to_s, error)
           Api::V2::Result.unprocessable(message: error.to_s)
@@ -101,7 +101,7 @@ module Api
 
         def find_chatbot(editor_permission)
           unless @current_user.admin_deel? || @current_user.admin_client?
-            return [nil, Api::V2::Result.forbidden(message: "No permission")]
+            return [nil, Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.no_permission"))]
           end
 
           chatbot = Chatbot.includes(
@@ -113,12 +113,12 @@ module Api
             :shipping_fee_variables,
             :np_value_settlements
           ).find_by(id: @params[:id])
-          return [nil, Api::V2::Result.not_found(message: "Cannot find chatbot")] if chatbot.blank?
+          return [nil, Api::V2::Result.not_found(message: I18n.t("api.v2.messages.cannot_find_chatbot"))] if chatbot.blank?
 
           chatbot_roles = [:bot_admin, :editor]
           chatbot_roles.push(:reader) if editor_permission.blank?
           if @current_user.admin_client? && chatbot.user_chatbots.where(role: chatbot_roles).pluck(:user_id).exclude?(@current_user.id)
-            return [nil, Api::V2::Result.forbidden(message: "No permission")]
+            return [nil, Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.no_permission"))]
           end
 
           [chatbot, nil]

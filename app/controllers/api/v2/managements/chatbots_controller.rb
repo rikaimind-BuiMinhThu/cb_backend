@@ -21,7 +21,7 @@ class Api::V2::Managements::ChatbotsController < ApplicationController
     end
 
     @chatbot = Chatbot.joins({ user_chatbots: :user }).select("chatbots.*, users.full_name as owner_name").find_by(id: params[:id])
-    return render_result(Api::V2::Result.not_found(message: "Cannot find chatbot")) if @chatbot.blank?
+    return render_result(Api::V2::Result.not_found(message: I18n.t("api.v2.messages.cannot_find_chatbot"))) if @chatbot.blank?
   end
 
   def create
@@ -32,7 +32,7 @@ class Api::V2::Managements::ChatbotsController < ApplicationController
 
   def update
     chatbot = Chatbot.find_by(id: params[:id])
-    return render_result(Api::V2::Result.not_found(message: "Chatbot not found")) if chatbot.blank?
+    return render_result(Api::V2::Result.not_found(message: I18n.t("api.v2.messages.chatbot_not_found"))) if chatbot.blank?
     return render_result(Api::V2::Result.forbidden) unless can_update_chatbot?(chatbot)
 
     render_result(Api::V2::Chatbots::Save.update(chatbot: chatbot, chatbot_attributes: chatbot_params))
@@ -40,7 +40,7 @@ class Api::V2::Managements::ChatbotsController < ApplicationController
 
   def destroy
     chatbot = Chatbot.find_by(id: params[:id])
-    return render_result(Api::V2::Result.not_found(message: "Chatbot not found")) if chatbot.blank?
+    return render_result(Api::V2::Result.not_found(message: I18n.t("api.v2.messages.chatbot_not_found"))) if chatbot.blank?
     unless current_user.admin_deel? || current_user.id == chatbot.user_id
       return render_result(Api::V2::Result.forbidden)
     end
@@ -50,7 +50,7 @@ class Api::V2::Managements::ChatbotsController < ApplicationController
 
   def duplicate
     chatbot = Chatbot.find_by(id: params[:id])
-    return render_result(Api::V2::Result.not_found(message: "Chatbot not found")) if chatbot.blank?
+    return render_result(Api::V2::Result.not_found(message: I18n.t("api.v2.messages.chatbot_not_found"))) if chatbot.blank?
     unless current_user.admin_deel? || current_user.id == chatbot.user_id
       return render_result(Api::V2::Result.forbidden)
     end
@@ -60,12 +60,12 @@ class Api::V2::Managements::ChatbotsController < ApplicationController
 
   def scenario_selected
     chatbot = Chatbot.find_by(id: params[:id])
-    return render_result(Api::V2::Result.not_found(message: "Chatbot not found")) if chatbot.blank?
+    return render_result(Api::V2::Result.not_found(message: I18n.t("api.v2.messages.chatbot_not_found"))) if chatbot.blank?
     unless current_user.admin_deel? || current_user.id == chatbot.user_id
       return render_result(Api::V2::Result.forbidden)
     end
     if Scenario.find_by(id: params[:scenario_selected]).blank?
-      return render_result(Api::V2::Result.not_found(message: "Scenario not found"))
+      return render_result(Api::V2::Result.not_found(message: I18n.t("api.v2.messages.scenario_not_found")))
     end
 
     render_result(Api::V2::Chatbots::Save.select_scenario(chatbot: chatbot, scenario_selected: params[:scenario_selected]))
@@ -94,7 +94,7 @@ class Api::V2::Managements::ChatbotsController < ApplicationController
 
   def chat_body_version
     chatbot = Chatbot.select(:id, :chat_body_version).find_by(id: params[:id])
-    return render_result(Api::V2::Result.not_found(message: "Chatbot not found")) if chatbot.blank?
+    return render_result(Api::V2::Result.not_found(message: I18n.t("api.v2.messages.chatbot_not_found"))) if chatbot.blank?
 
     render_result(Api::V2::Result.ok(data: { chat_body_version: chatbot.chat_body_version }))
   end

@@ -16,7 +16,7 @@ module Api
           when :webhook_callback
             svc.webhook_callback
           else
-            Api::V2::Result.bad_request(message: "Unknown action")
+            Api::V2::Result.bad_request(message: I18n.t("api.v2.messages.unknown_action"))
           end
         end
 

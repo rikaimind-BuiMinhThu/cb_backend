@@ -33,7 +33,7 @@ module Api
         end
 
         def create
-          return Api::V2::Result.forbidden(message: "No permission") unless admin_role?
+          return Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.no_permission")) unless admin_role?
 
           payment = PaymentGateway.new(@payment_params)
           payment.user = @current_user
@@ -82,11 +82,11 @@ module Api
         private
 
         def find_payment
-          return Api::V2::Result.forbidden(message: "No permission") unless admin_role?
+          return Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.no_permission")) unless admin_role?
 
           payment = PaymentGateway.select(RETURN_FIELDS).find_by(id: @params[:id])
           if payment.blank? || payment.user != @current_user
-            return Api::V2::Result.forbidden(message: "No permission")
+            return Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.no_permission"))
           end
 
           payment

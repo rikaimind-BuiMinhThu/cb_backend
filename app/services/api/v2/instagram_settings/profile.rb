@@ -12,10 +12,10 @@ module Api
 
         def call
           if @instagram_account.blank?
-            return Api::V2::Result.unprocessable(message: "You need connect instagram account first")
+            return Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.you_need_connect_instagram_account_first"))
           end
           if @instagram_account.page_access_token.blank?
-            return Api::V2::Result.unprocessable(message: "Missing page access token")
+            return Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.missing_page_access_token"))
           end
 
           result = FacebookManager::GraphApiClient.new(@instagram_account.page_access_token).get(

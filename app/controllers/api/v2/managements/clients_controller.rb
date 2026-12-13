@@ -6,7 +6,7 @@ class Api::V2::Managements::ClientsController < ApplicationController
   def create
     return render_result(Api::V2::Result.forbidden) unless current_user.admin_deel?
     if Client.find_by_name(client_params[:name])
-      return render_result(Api::V2::Result.unprocessable(message: "Client name has unique."))
+      return render_result(Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.client_name_has_unique")))
     end
 
     render_result(
@@ -49,7 +49,7 @@ class Api::V2::Managements::ClientsController < ApplicationController
   def show
     client = Client.find_by(id: params[:id])
     unless current_user.admin_deel? || (current_user.admin_client? && client&.id == current_user.client_id)
-      return render_result(Api::V2::Result.forbidden(message: "Not have permission"))
+      return render_result(Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.not_have_permission")))
     end
     return render_result(Api::V2::Result.not_found) if client.blank?
 
@@ -65,9 +65,9 @@ class Api::V2::Managements::ClientsController < ApplicationController
   def update
     client = Client.find_by(id: params[:id])
     unless current_user.admin_deel? || (current_user.admin_client? && client&.id == current_user.client_id)
-      return render_result(Api::V2::Result.forbidden(message: "Not have permission"))
+      return render_result(Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.not_have_permission")))
     end
-    return render_result(Api::V2::Result.not_found(message: "Data not found")) if client.blank?
+    return render_result(Api::V2::Result.not_found(message: I18n.t("api.v2.messages.data_not_found"))) if client.blank?
 
     params[:client][:subscription_start_at] = params[:client][:subscription_start_at].to_time if params[:client][:subscription_start_at].present?
     params[:client][:subscription_end_at] = params[:client][:subscription_end_at].to_time if params[:client][:subscription_end_at].present?
@@ -90,14 +90,14 @@ class Api::V2::Managements::ClientsController < ApplicationController
     return render_result(Api::V2::Result.not_found) if client.blank?
 
     if client.destroy
-      render_result(Api::V2::Result.ok(message: "Success"))
+      render_result(Api::V2::Result.ok(message: I18n.t("api.v2.messages.success")))
     else
-      render_result(Api::V2::Result.unprocessable(message: "Fail"))
+      render_result(Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.fail")))
     end
   end
 
   def get_client_with_name
-    return render_result(Api::V2::Result.forbidden(message: "Not have permission")) unless current_user.admin_deel?
+    return render_result(Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.not_have_permission"))) unless current_user.admin_deel?
 
     clients = Client.select(:id, :name)
     render_result(Api::V2::Result.ok(data: clients))

@@ -12,13 +12,13 @@ module Api
           when :webchat_sdk
             svc.webchat_sdk(chatbot_id: chatbot_id)
           else
-            Api::V2::Result.bad_request(message: "Unknown action")
+            Api::V2::Result.bad_request(message: I18n.t("api.v2.messages.unknown_action"))
           end
         end
 
         def get_design_settings(chatbot_id:)
           chatbot = Chatbot.find_by(id: chatbot_id)
-          return Api::V2::Result.not_found(message: "Chatbot not found") if chatbot.blank?
+          return Api::V2::Result.not_found(message: I18n.t("api.v2.messages.chatbot_not_found")) if chatbot.blank?
 
           design_settings = chatbot.design_settings ? JSON.parse(chatbot.design_settings) : ""
           Api::V2::Result.ok({
@@ -34,12 +34,12 @@ module Api
 
         def update_design_settings(chatbot_id:, design_settings:)
           chatbot = Chatbot.find_by(id: chatbot_id)
-          return Api::V2::Result.not_found(message: "Chatbot not found") if chatbot.blank?
+          return Api::V2::Result.not_found(message: I18n.t("api.v2.messages.chatbot_not_found")) if chatbot.blank?
 
           ActiveRecord::Base.transaction do
             chatbot.update!(design_settings: JSON.generate(design_settings.as_json)) if design_settings.present?
           end
-          Api::V2::Result.ok(message: "Success")
+          Api::V2::Result.ok(message: I18n.t("api.v2.messages.success"))
         rescue StandardError => error
           Rails.logger.error("[Api::V2::Chatbots::Sdk#update_design_settings] #{error.class}: #{error.message}")
           Api::V2::Result.unprocessable(message: error.message)
@@ -47,10 +47,10 @@ module Api
 
         def webchat_sdk(chatbot_id:)
           chatbot = Chatbot.find_by(id: chatbot_id)
-          return Api::V2::Result.not_found(message: "Chatbot not found") if chatbot.blank?
+          return Api::V2::Result.not_found(message: I18n.t("api.v2.messages.chatbot_not_found")) if chatbot.blank?
 
           scenario = Scenario.find_by(id: chatbot.scenario_selected)
-          return Api::V2::Result.not_found(message: "Scenario not found") if scenario.blank?
+          return Api::V2::Result.not_found(message: I18n.t("api.v2.messages.scenario_not_found")) if scenario.blank?
 
           scenario_conversation = scenario.conversation
 

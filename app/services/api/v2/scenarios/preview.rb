@@ -10,7 +10,7 @@ module Api
 
         def call(scenario_id:)
           scenario = Scenario.find_by(id: scenario_id)
-          return Api::V2::Result.not_found(message: "Scenario not found") if scenario.blank?
+          return Api::V2::Result.not_found(message: I18n.t("api.v2.messages.scenario_not_found")) if scenario.blank?
 
           scenario_conversation = scenario.conversation
           variables = Variable.select(:variable_name, :default_value)
