@@ -138,9 +138,9 @@ RSpec.describe "Api::V2 remaining controller branches", type: :request do
     Api::V2::SubscStore::ListOrders.call(action: :index, chatbot: world.chatbot, params: { start_date: Date.today.to_s, end_date: Date.today.to_s, page: 1, success: "true", offer_kind: "base" })
     Api::V2::SubscStore::ListOrders.call(action: :show, chatbot: world.chatbot, params: { id: order.id })
     Api::V2::SubscStore::ListOrders.call(action: :show, chatbot: world.chatbot, params: { id: 0 })
-    Api::V2::SubscStoreOrders::Query.index(chatbot: world.chatbot, filters: { start_date: Date.today.to_s, end_date: Date.today.to_s, page: 1, success: "false", offer_kind: "upsell" })
-    Api::V2::SubscStoreOrders::Query.show(chatbot: world.chatbot, order_id: order.id)
-    Api::V2::SubscStoreOrders::Query.show(chatbot: world.chatbot, order_id: 0)
+    Api::V2::SubscStore::Orders::Query.index(chatbot: world.chatbot, filters: { start_date: Date.today.to_s, end_date: Date.today.to_s, page: 1, success: "false", offer_kind: "upsell" })
+    Api::V2::SubscStore::Orders::Query.show(chatbot: world.chatbot, order_id: order.id)
+    Api::V2::SubscStore::Orders::Query.show(chatbot: world.chatbot, order_id: 0)
 
     allow(world.scenario).to receive(:subsc_store_api_credentials).and_return(nil)
     Api::V2::Orders::PaymentConfig.call(scenario: world.scenario)

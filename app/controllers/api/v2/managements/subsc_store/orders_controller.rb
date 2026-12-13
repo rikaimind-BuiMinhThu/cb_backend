@@ -1,4 +1,4 @@
-class Api::V2::Managements::SubscStoreOrdersController < ApplicationController
+class Api::V2::Managements::SubscStore::OrdersController < ApplicationController
   include Api::V2::RendersResult
 
   skip_before_action :verify_authenticity_token
@@ -10,7 +10,7 @@ class Api::V2::Managements::SubscStoreOrdersController < ApplicationController
     return render_result(Api::V2::Result.not_found(message: "Chatbot not found")) if chatbot.blank?
 
     render_result(
-      Api::V2::SubscStoreOrders::Query.index(
+      Api::V2::SubscStore::Orders::Query.index(
         chatbot: chatbot,
         filters: {
           start_date: params[:start_date],
@@ -29,7 +29,7 @@ class Api::V2::Managements::SubscStoreOrdersController < ApplicationController
     chatbot = find_authorized_chatbot
     return render_result(Api::V2::Result.not_found(message: "Chatbot not found")) if chatbot.blank?
 
-    render_result(Api::V2::SubscStoreOrders::Query.show(chatbot: chatbot, order_id: params[:id]))
+    render_result(Api::V2::SubscStore::Orders::Query.show(chatbot: chatbot, order_id: params[:id]))
   end
 
   private

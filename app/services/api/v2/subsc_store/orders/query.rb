@@ -1,6 +1,7 @@
 module Api
   module V2
-    module SubscStoreOrders
+    module SubscStore
+      module Orders
       class Query
         def self.index(chatbot:, filters:)
           new(chatbot: chatbot, filters: filters).index
@@ -126,6 +127,7 @@ module Api
             response_body: log.response_json
           }
         end
+      end
       end
     end
   end

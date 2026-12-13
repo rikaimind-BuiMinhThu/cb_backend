@@ -154,7 +154,7 @@ Rails.application.routes.draw do
       namespace :managements do
         resources :users, except: [:new, :edit]
         resources :clients, except: [:new, :edit] do
-          resources :subsc_store_api_configurations, only: [] do
+          resources :subsc_store_api_configurations, only: [], controller: "subsc_store/api_configurations" do
             member do
               post :test_connection
               get :catalog
@@ -167,7 +167,7 @@ Rails.application.routes.draw do
           end
         end
         post "subsc_store_api_configurations/test_connection",
-             to: "subsc_store_api_configurations#test_connection_payload"
+             to: "subsc_store/api_configurations#test_connection_payload"
         get "/get_client_with_name" => "clients#get_client_with_name"
         resources :instagram_users, only: [:index, :show, :update]
         resources :chatbots, except: [:new, :edit] do
@@ -218,8 +218,8 @@ Rails.application.routes.draw do
             get :step_screenshot
           end
         end
-        resources :subsc_store_api_logs, only: [:index, :show]
-        resources :subsc_store_orders, only: [:index, :show]
+        resources :subsc_store_api_logs, only: [:index, :show], controller: "subsc_store/api_logs"
+        resources :subsc_store_orders, only: [:index, :show], controller: "subsc_store/orders"
         resource :system_settings, only: [:show, :update]
       end
       namespace :message_managements do
@@ -306,11 +306,11 @@ Rails.application.routes.draw do
         post "entry", to: "scenario_users#entry"
         post "tracking", to: "scenario_users#tracking"
       end
-      get '/shopify/product_variants', to: 'shopify#product_variants'
-      get '/shopify/product_variant', to: 'shopify#product_variant'
-      post '/shopify/cart_create', to: 'shopify#cart_create'
-      post '/shopify/cart_lines_add', to: 'shopify#cart_lines_add'
-      post '/shopify/webhook', to: 'shopify#webhook'
+      get '/shopify/product_variants', to: 'shopify/carts#product_variants'
+      get '/shopify/product_variant', to: 'shopify/carts#product_variant'
+      post '/shopify/cart_create', to: 'shopify/carts#cart_create'
+      post '/shopify/cart_lines_add', to: 'shopify/carts#cart_lines_add'
+      post '/shopify/webhook', to: 'shopify/carts#webhook'
     end
   end
 end

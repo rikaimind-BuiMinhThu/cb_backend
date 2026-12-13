@@ -1,4 +1,4 @@
-class Api::V2::Managements::SubscStoreApiConfigurationsController < ApplicationController
+class Api::V2::Managements::SubscStore::ApiConfigurationsController < ApplicationController
   include Api::V2::RendersResult
 
   skip_before_action :verify_authenticity_token

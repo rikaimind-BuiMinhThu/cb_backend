@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe Api::V2::SubscStoreOrders::Query do
+RSpec.describe Api::V2::SubscStore::ApiLogs::Query do
   describe ".index" do
     it "returns an Api::V2::Result without a code key" do
       allow(described_class).to receive(:index).and_return(

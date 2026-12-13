@@ -581,11 +581,11 @@ RSpec.describe "Api::V2 coverage gap branches", type: :request do
     Api::V2::SubscStore::ListOrders.call(action: :index, chatbot: world.chatbot, params: { page: 1 })
     Api::V2::SubscStore::ListOrders.call(action: :index, chatbot: world.chatbot, params: { success: "true", offer_kind: "base", page: 1 })
     Api::V2::SubscStore::ListOrders.call(action: :show, chatbot: world.chatbot, params: { id: order.id })
-    Api::V2::SubscStoreOrders::Query.index(chatbot: world.chatbot, filters: { page: 1 })
-    Api::V2::SubscStoreOrders::Query.index(chatbot: world.chatbot, filters: { offer_kind: "upsell", page: 1 })
-    Api::V2::SubscStoreOrders::Query.show(chatbot: world.chatbot, order_id: order.id)
+    Api::V2::SubscStore::Orders::Query.index(chatbot: world.chatbot, filters: { page: 1 })
+    Api::V2::SubscStore::Orders::Query.index(chatbot: world.chatbot, filters: { offer_kind: "upsell", page: 1 })
+    Api::V2::SubscStore::Orders::Query.show(chatbot: world.chatbot, order_id: order.id)
     Api::V2::SubscStore::ListLogs.call(action: :index, chatbot: world.chatbot, params: { success: "true", start_date: Date.today.to_s }) rescue nil
-    Api::V2::SubscStoreApiLogs::Query.index(chatbot: world.chatbot, filters: { success: "true", start_date: Date.today.to_s }) rescue nil
+    Api::V2::SubscStore::ApiLogs::Query.index(chatbot: world.chatbot, filters: { success: "true", start_date: Date.today.to_s }) rescue nil
 
     Api::V2::ChatLogs::Show.call(sc_id: nil, user_id: nil)
     Api::V2::ChatLogs::Show.call(sc_id: world.scenario.id, user_id: "gap-user")

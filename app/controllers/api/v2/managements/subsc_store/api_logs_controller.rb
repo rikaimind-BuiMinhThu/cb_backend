@@ -1,4 +1,4 @@
-class Api::V2::Managements::SubscStoreApiLogsController < ApplicationController
+class Api::V2::Managements::SubscStore::ApiLogsController < ApplicationController
   include Api::V2::RendersResult
 
   skip_before_action :verify_authenticity_token
@@ -10,7 +10,7 @@ class Api::V2::Managements::SubscStoreApiLogsController < ApplicationController
     return render_result(Api::V2::Result.not_found(message: "Chatbot not found")) if chatbot.blank?
 
     render_result(
-      Api::V2::SubscStoreApiLogs::Query.index(
+      Api::V2::SubscStore::ApiLogs::Query.index(
         chatbot: chatbot,
         filters: {
           api_action: params[:api_action],
@@ -30,7 +30,7 @@ class Api::V2::Managements::SubscStoreApiLogsController < ApplicationController
     chatbot = find_authorized_chatbot
     return render_result(Api::V2::Result.not_found(message: "Chatbot not found")) if chatbot.blank?
 
-    render_result(Api::V2::SubscStoreApiLogs::Query.show(chatbot: chatbot, id: params[:id]))
+    render_result(Api::V2::SubscStore::ApiLogs::Query.show(chatbot: chatbot, id: params[:id]))
   end
 
   private

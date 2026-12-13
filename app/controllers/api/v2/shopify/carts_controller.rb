@@ -1,4 +1,4 @@
-class Api::V2::ShopifyController < ApplicationController
+class Api::V2::Shopify::CartsController < ApplicationController
   include Api::V2::RendersResult
 
   skip_before_action :permision, only: [:cart_create, :cart_lines_add, :webhook]
