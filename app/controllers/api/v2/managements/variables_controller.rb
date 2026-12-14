@@ -44,6 +44,7 @@ class Api::V2::Managements::VariablesController < ApplicationController
 
   def check_chatbot_present
     return render_result(Api::V2::Result.not_found(message: I18n.t("api.v2.messages.chatbot_not_found"))) if Chatbot.find_by(id: params[:chatbot_id]).blank?
+    return if current_user.admin_deel?
 
     user_chatbot = UserChatbot.find_by(user_id: current_user.id, chatbot_id: params[:chatbot_id])
     return render_result(Api::V2::Result.forbidden) if user_chatbot.blank? || user_chatbot.reader?

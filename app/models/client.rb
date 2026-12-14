@@ -5,6 +5,7 @@ class Client < ApplicationRecord
 
   acts_as_paranoid
   has_many :users, dependent: :destroy
+  has_many :subsc_store_api_configurations, dependent: :destroy
   has_one :client_email, dependent: :destroy
 
   before_create :assign_v2_admin_version
@@ -25,7 +26,8 @@ class Client < ApplicationRecord
     subsc_store: 2,
     shopify: 3,
     ec_force: 4,
-    repeat_plus: 5
+    repeat_plus: 5,
+    lexica: 6
   }
 
   def reply_smtp_credentials

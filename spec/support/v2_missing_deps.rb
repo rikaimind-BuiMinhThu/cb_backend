@@ -1,4 +1,14 @@
 # Test-only stand-ins for constants referenced by Api::V2 but absent from this tree.
+# Autoload real implementations first so production files are not shadowed.
+%w[
+  Lexica::ScenarioAssigner
+  Lexica::UrlSafety
+].each do |constant_name|
+  constant_name.constantize
+rescue NameError, Zeitwerk::NameError
+  nil
+end
+
 unless defined?(Lexica)
   module Lexica
     class ScenarioOrder

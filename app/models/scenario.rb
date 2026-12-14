@@ -3,6 +3,7 @@ class Scenario < ApplicationRecord
   include ScenarioExecutionPolicy
 
   belongs_to :chatbot
+  belongs_to :subsc_store_api_configuration, optional: true
   has_many :analytic_scenarios, dependent: :destroy
   has_many :scenario_pages, dependent: :destroy
   has_many :scenario_user_responses
@@ -28,5 +29,34 @@ class Scenario < ApplicationRecord
     return nil unless shopify_payment_merchandise_context?
     return nil unless is_used_crosssell
     product_id_cross_sell
+  end
+
+  def owning_client
+    chatbot&.user&.client
+  end
+
+  def requires_subsc_store_api_configuration?
+    client = owning_client
+    return false unless client&.subsc_store?
+
+    execution_policy_api?
+  end
+
+  def scenario_subsc_store_config
+    hash = extra_config_hash
+    (hash["subsc_store"] || hash[:subsc_store] || {}).with_indifferent_access
+  end
+
+  def subsc_store_product_config_complete?
+    return true unless requires_subsc_store_api_configuration?
+
+    cfg = scenario_subsc_store_config
+    item_kind = (cfg["item_kind"].presence || cfg[:item_kind].presence || "products").to_s
+    merch_id = cfg["merchandise_id"].presence || cfg[:merchandise_id].presence || merchandise_id
+    course_id = cfg["course_id"].presence || cfg[:course_id].presence
+
+    return merch_id.present? if item_kind == "products"
+
+    course_id.present?
   end
 end
