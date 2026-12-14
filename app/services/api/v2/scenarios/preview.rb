@@ -85,7 +85,8 @@ module Api
                 opening_bot_icon: chatbot.opening_bot_icon,
                 closing_bot_icon: chatbot.closing_bot_icon,
                 use_fullwidth_chatbot_mobile: scenario.use_fullwidth_chatbot_mobile,
-                tag_firing: scenario.extra_config_hash["tag_firing"] || {}
+                tag_firing: scenario.extra_config_hash["tag_firing"] || {},
+                param_security: ParamSecurity.config_for(scenario)
               },
               all_variables: all_variables,
               design_settings: chatbot.design_settings ? JSON.parse(chatbot.design_settings) : ""

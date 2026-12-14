@@ -177,6 +177,11 @@ module Api
             @scenario.save!
           end
           Api::V2::Result.ok(message: I18n.t("api.v2.messages.success"), data: conversation_payload)
+        rescue ParamSecurity::Error => error
+          Rails.logger.error(
+            "[Scenarios#conversation] scenario_id=#{@scenario&.id} error=#{error.code}: #{error.message}"
+          )
+          Api::V2::Result.unprocessable(message: error.message)
         rescue ActiveRecord::RecordInvalid => error
           Rails.logger.error(
             "[Scenarios#conversation] scenario_id=#{@scenario&.id} validation=#{error.record.errors.full_messages.join(', ')}"

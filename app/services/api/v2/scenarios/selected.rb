@@ -31,7 +31,8 @@ module Api
               allowed_lp_domains: extra["allowed_lp_domains"] || [],
               lp_integration_mode: extra["lp_integration_mode"],
               amazon_pay_config: extra["amazon_pay_config"] || {},
-              tag_firing: extra["tag_firing"] || {}
+              tag_firing: extra["tag_firing"] || {},
+              param_security: ParamSecurity.normalize(extra["param_security"])
             },
             cart_system: client&.cart_system
           )
