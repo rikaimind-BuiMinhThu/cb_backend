@@ -42,7 +42,7 @@ module Api
         private
 
         def single_scenario_statistic
-          statistic_instance = ScenarioUserResponses::Statistic.new(
+          statistic_instance = ::ScenarioUserResponses::Statistic.new(
             scenario_id: @params[:sc_id],
             start_date: @params[:start_date],
             end_date: @params[:end_date]
@@ -78,7 +78,7 @@ module Api
           total_impression_count = 0
 
           scenarios.each do |scenario|
-            statistic_instance = ScenarioUserResponses::Statistic.new(
+            statistic_instance = ::ScenarioUserResponses::Statistic.new(
               scenario_id: scenario.id,
               start_date: @params[:start_date],
               end_date: @params[:end_date]
