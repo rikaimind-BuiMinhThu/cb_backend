@@ -1,4 +1,3 @@
-json.code 1
 json.data do
   json.live_instagram_user_count @live_instagram_user_count
   json.story_instagram_user_count @story_instagram_user_count

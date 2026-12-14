@@ -4,14 +4,30 @@ module Api
       class Inbound
         VERIFY_TOKEN = Settings.webhook.verify_token.freeze
 
+        def self.call(action:, params:, hub_mode: nil, hub_verify_token: nil, hub_challenge: nil)
+          svc = new(params: params)
+          case action.to_sym
+          when :verify_webhook
+            svc.verify_webhook(
+              hub_mode: hub_mode,
+              hub_verify_token: hub_verify_token,
+              hub_challenge: hub_challenge
+            )
+          when :webhook_callback
+            svc.webhook_callback
+          else
+            Api::V2::Result.bad_request(message: I18n.t("api.v2.messages.unknown_action"))
+          end
+        end
+
         def initialize(params:)
           @params = params
         end
 
         def verify_webhook(hub_mode:, hub_verify_token:, hub_challenge:)
-          return Api::V2::Result.forbidden(nil) unless hub_mode && hub_verify_token
+          return Api::V2::Result.forbidden unless hub_mode && hub_verify_token
 
-          return Api::V2::Result.forbidden(nil) unless hub_mode === 'subscribe' && hub_verify_token === VERIFY_TOKEN
+          return Api::V2::Result.forbidden unless hub_mode === 'subscribe' && hub_verify_token === VERIFY_TOKEN
 
           Api::V2::Result.ok(hub_challenge)
         end

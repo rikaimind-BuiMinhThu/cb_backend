@@ -1,4 +1,3 @@
-json.code 1
 json.data @keywords.each do |keyword|
   json.merge! keyword.as_json
   json.message_group_id keyword.message_bag&.message_group_id

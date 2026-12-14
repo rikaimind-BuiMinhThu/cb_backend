@@ -1,4 +1,6 @@
 class Api::V2::PaymentManagements::PaymentManagementsController < ApplicationController
+  include Api::V2::RendersResult
+
   def show
     @chatbot = find_chatbot
     return if @chatbot.blank?
@@ -7,89 +9,63 @@ class Api::V2::PaymentManagements::PaymentManagementsController < ApplicationCon
   def update_consumption_tax
     @chatbot = find_chatbot(true)
     return if @chatbot.blank?
-    return render json: {code: 1, message: "Success"} if @chatbot.update(consumption_tax_params)
-    render json: {code: 2, data: @chatbot.errors.full_messages}
+
+    if @chatbot.update(consumption_tax_params)
+      return render_result(Api::V2::Result.ok(message: I18n.t("api.v2.messages.success")))
+    end
+
+    render_result(Api::V2::Result.unprocessable(errors: @chatbot.errors.full_messages, message: @chatbot.errors.full_messages.join(", ")))
   end
 
   def update_specify_payment_gateway
     @chatbot = find_chatbot(true)
     return if @chatbot.blank?
-    ActiveRecord::Base.transaction do
-      @chatbot.specify_payment_variables.each { |specify_payment_variable| specify_payment_variable.destroy! }
-      @chatbot.update!(specify_payment_gateway_params)
-      params[:specify_payment_gateway][:variables].each do |variable|
-        specify_payment = SpecifyPaymentVariable.new(specify_payment_variable(variable))
-        specify_payment.chatbot = @chatbot
-        specify_payment.save!
-      end
-      render json: {code: 1, message: "success"}
-    rescue StandardError => error
-      Rails.logger.error(error)
-      error.backtrace.each do |line|
-        Rails.logger.error(line)
-      end
-      render json: {code: 2, message: error}
-    end
+
+    render_result(
+      Api::V2::PaymentSettings::Update.specify_gateway(
+        chatbot: @chatbot,
+        gateway_attributes: specify_payment_gateway_params,
+        variables: params[:specify_payment_gateway][:variables]
+      )
+    )
   end
 
   def update_settlement_fee
     @chatbot = find_chatbot(true)
     return if @chatbot.blank?
-    ActiveRecord::Base.transaction do
-      @chatbot.settlement_fee_variables.each { |settlement_fee_variable| settlement_fee_variable.destroy! }
-      @chatbot.update!(settlement_fee_params)
-      params[:settlement_fee][:variables].each do |variable|
-        settlement_fee = SettlementFeeVariable.new(settlement_fee_variable(variable))
-        settlement_fee.chatbot = @chatbot
-        settlement_fee.save!
-      end
-      render json: {code: 1, message: "success"}
-    rescue StandardError => error
-      Rails.logger.error(error)
-      error.backtrace.each do |line|
-        Rails.logger.error(line)
-      end
-      render json: {code: 2, message: error}
-    end
+
+    render_result(
+      Api::V2::PaymentSettings::Update.settlement_fee(
+        chatbot: @chatbot,
+        fee_attributes: settlement_fee_params,
+        variables: params[:settlement_fee][:variables]
+      )
+    )
   end
 
   def update_shipping_fee
     @chatbot = find_chatbot(true)
     return if @chatbot.blank?
-    ActiveRecord::Base.transaction do
-      @chatbot.shipping_fee_variables.each { |shipping_fee_variable| shipping_fee_variable.destroy! }
-      @chatbot.update!(shipping_fee_params)
-      params[:shipping_fee][:variables].each do |variable|
-        shipping_fee = ShippingFeeVariable.new(shipping_fee_variable(variable))
-        shipping_fee.chatbot = @chatbot
-        shipping_fee.save!
-      end
-      render json: {code: 1, message: "success"}
-    rescue StandardError => error
-      Rails.logger.error(error)
-      error.backtrace.each do |line|
-        Rails.logger.error(line)
-      end
-      render json: {code: 2, message: error}
-    end
+
+    render_result(
+      Api::V2::PaymentSettings::Update.shipping_fee(
+        chatbot: @chatbot,
+        fee_attributes: shipping_fee_params,
+        variables: params[:shipping_fee][:variables]
+      )
+    )
   end
 
   def update_np_deferred_payment
     @chatbot = find_chatbot(true)
     return if @chatbot.blank?
-    ActiveRecord::Base.transaction do
-      @chatbot.np_value_settlements.each do |np_value_settlement|
-        np_value_settlement.destroy!
-      end
-      @chatbot.update!(np_deferred_payment_params)
-      render json: {code: 1, message: "Success"}
-    rescue StandardError => error
-      Rails.logger.error(error)
-      error.backtrace.each do |line|
-        Rails.logger.error(line)
-      end
-      render json: {code: 2, message: error}
-    end
+
+    render_result(
+      Api::V2::PaymentSettings::Update.np_deferred(
+        chatbot: @chatbot,
+        payment_attributes: np_deferred_payment_params
+      )
+    )
   end
 
   private
@@ -102,37 +78,40 @@ class Api::V2::PaymentManagements::PaymentManagementsController < ApplicationCon
     params.require(:specify_payment_gateway).permit(:can_specify_payment, :specify_payment_variable_id)
   end
 
-  def specify_payment_variable(variable)
-    variable.permit(:variable_value, :payment_gateway_id)
-  end
-
   def settlement_fee_params
     params.require(:settlement_fee).permit(:need_paid_settlement_fee, :settlement_fee_variable_id)
-  end
-
-  def settlement_fee_variable(variable)
-    variable.permit(:variable_value, :commission)
   end
 
   def shipping_fee_params
     params.require(:shipping_fee).permit(:need_paid_shipping_fee, :shipping_fee_variable_id)
   end
 
-  def shipping_fee_variable(variable)
-    variable.permit(:prefecture_id, :amount)
-  end
-
   def np_deferred_payment_params
-    params.require(:np_deferred_payment).permit(:need_np_deferred_payment, :np_invoice_included, :np_maximum_amount, np_value_settlements_attributes: [:np_settlement_min_value, :np_settlement_max_value, :np_settlement_fee_value])
+    params.require(:np_deferred_payment).permit(
+      :need_np_deferred_payment, :np_invoice_included, :np_maximum_amount,
+      np_value_settlements_attributes: [:np_settlement_min_value, :np_settlement_max_value, :np_settlement_fee_value]
+    )
   end
 
   def find_chatbot(editor_permission = false)
-    render json: {code: 2, message: "No permission"} and return unless current_user.admin_deel? || current_user.admin_client?
+    unless current_user.admin_deel? || current_user.admin_client?
+      render_result(Api::V2::Result.forbidden)
+      return
+    end
+
     chatbot = Chatbot.find_by(id: params[:id])
-    render json: {code: 2, message: "Cannot find chatbot"} and return if chatbot.blank?
+    if chatbot.blank?
+      render_result(Api::V2::Result.not_found(message: I18n.t("api.v2.messages.cannot_find_chatbot")))
+      return
+    end
+
     chatbot_roles = [:bot_admin, :editor]
     chatbot_roles.push(:reader) if editor_permission.blank?
-    render json: {code: 2, message: "No permission"} and return if current_user.admin_client? && chatbot.user_chatbots.where(role: chatbot_roles).pluck(:user_id).exclude?(current_user.id)
+    if current_user.admin_client? && chatbot.user_chatbots.where(role: chatbot_roles).pluck(:user_id).exclude?(current_user.id)
+      render_result(Api::V2::Result.forbidden)
+      return
+    end
+
     chatbot
   end
 end

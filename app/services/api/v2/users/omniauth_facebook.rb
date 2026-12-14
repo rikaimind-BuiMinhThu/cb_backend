@@ -2,13 +2,17 @@ module Api
   module V2
     module Users
       class OmniauthFacebook
+        def self.call(access_token:)
+          new(access_token: access_token).call
+        end
+
         def initialize(access_token:)
           @access_token = access_token
         end
 
         def call
           auth_params = fetch_auth_params
-          return Api::V2::Result.ok({ code: 2, message: "Fail to login." }) if auth_params.blank?
+          return Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.fail_to_login")) if auth_params.blank?
 
           auth_struct = build_auth_struct(auth_params)
           user = User.from_omniauth(auth_struct)
@@ -24,18 +28,17 @@ module Api
           user.identities.create(identity_hash(auth_struct))
           auth_token = JsonWebToken.encode(user_id: user.id)
           refresh_token = JsonWebToken.encode_refresh(user_id: user.id)
-          Api::V2::Result.ok({
-            code: 1,
-            message: "Success",
+          Api::V2::Result.ok(
+            message: I18n.t("api.v2.messages.success"),
             user: user,
             token: auth_token,
             refresh_token: refresh_token
-          })
+          )
         rescue StandardError => e
           Rails.logger.error(
             "Api::V2::Users::OmniauthFacebook failed error=#{e.class}: #{e.message}"
           )
-          Api::V2::Result.ok({ code: 2, message: "Fail to login." })
+          Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.fail_to_login"))
         end
 
         private

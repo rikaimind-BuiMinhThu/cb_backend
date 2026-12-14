@@ -1,4 +1,3 @@
-json.code 1
 json.message "Success"
 json.users @users do |user|
   json.extract! user, :id, :email, :full_name, :phone_number, :role, :client_id,

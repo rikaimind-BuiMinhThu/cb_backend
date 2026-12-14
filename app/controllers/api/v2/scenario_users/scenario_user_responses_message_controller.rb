@@ -1,31 +1,20 @@
 class Api::V2::ScenarioUsers::ScenarioUserResponsesMessageController < ApplicationController
+  include Api::V2::RendersResult
+
   skip_before_action :permision
   skip_before_action :verify_authenticity_token
   before_action :set_scenario
 
   rescue_from ActionController::ParameterMissing, with: :handle_missing_param
-  
+
   def create
-    msgs = params[:msgs] || []
-    scenario_id = params[:scenario_id]
-    user_id     = params[:user_id]
-
-    records = msgs.map do |msg|
-      ScenarioUserResponseMessage.new(
-        scenario_id: scenario_id,
-        user_id: user_id,
-        message_id: msg[:id],
-        submit_type: msg[:type]
+    render_result(
+      Api::V2::ScenarioUserResponses::CreateMessages.call(
+        scenario_id: params[:scenario_id],
+        user_id: params[:user_id],
+        msgs: params[:msgs]
       )
-    end
-
-    if records.all?(&:valid?)
-      records.each(&:save)
-      render json: { code: 1, data: records }, status: :created
-    else
-      errors = records.map { |r| r.errors.full_messages }.flatten
-      render json: { code: 2, message: "Save failed", errors: errors }, status: :unprocessable_entity
-    end
+    )
   end
 
   private
@@ -37,8 +26,11 @@ class Api::V2::ScenarioUsers::ScenarioUserResponsesMessageController < Applicati
   end
 
   def handle_missing_param(exception)
-    Rails.logger.error("Api::V2::ScenarioUsers::ScenarioUserResponsesMessageController failed scenario_id=#{params[:scenario_id]} error=#{exception.class}: #{exception.message}")
-    render json: { code: 2, message: "Missing parameter: #{exception.param}" }, status: :bad_request
+    Rails.logger.error(
+      "Api::V2::ScenarioUsers::ScenarioUserResponsesMessageController failed " \
+      "scenario_id=#{params[:scenario_id]} error=#{exception.class}: #{exception.message}"
+    )
+    render_result(Api::V2::Result.bad_request(message: I18n.t("api.v2.messages.missing_parameter", param: exception.param)))
   end
 
   def set_scenario

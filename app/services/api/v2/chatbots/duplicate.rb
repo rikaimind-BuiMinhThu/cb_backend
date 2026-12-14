@@ -2,6 +2,10 @@ module Api
   module V2
     module Chatbots
       class Duplicate
+        def self.call(current_user:, chatbot:)
+          new(current_user: current_user).call(chatbot: chatbot)
+        end
+
         def initialize(current_user:)
           @current_user = current_user
         end
@@ -24,11 +28,11 @@ module Api
             UserChatbot.create!(user_id: @current_user.id,
                                 chatbot_id: chatbot_dup.id,
                                 role: 'bot_admin')
-            Api::V2::Result.ok({ code: 1, data: chatbot_dup })
+            Api::V2::Result.ok(data: chatbot_dup)
           end
         rescue StandardError => error
           Rails.logger.error("[Api::V2::Chatbots::Duplicate] #{error.class}: #{error.message}")
-          Api::V2::Result.new(body: { code: 2, message: error.message }, status: :ok)
+          Api::V2::Result.unprocessable(message: error.message)
         end
       end
     end

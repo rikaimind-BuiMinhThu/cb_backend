@@ -1,62 +1,64 @@
 class Api::V2::Managements::SeleniumResultsController < ApplicationController
+  include Api::V2::RendersResult
+
   skip_before_action :verify_authenticity_token
   before_action :require_lexica_staff
 
   def index
-    outcome = Lexica::BotOrders.list(
-      chatbot_id: requested_chatbot_id,
-      client_id: listing_client_id,
-      result: list_params[:result],
-      path: list_params[:path],
-      start_date: list_params[:start_date],
-      end_date: list_params[:end_date],
-      page: list_params[:page]
+    render_result(
+      Api::V2::SeleniumResults::List.call(
+        chatbot_id: requested_chatbot_id,
+        client_id: listing_client_id,
+        filters: list_params
+      )
     )
-    return render json: outcome[:error], status: :unprocessable_entity if outcome[:error]
-
-    render json: { code: 1, data: outcome[:data], total: outcome[:total] }
   end
 
   def show
-    row = find_row
-    return render json: { code: 2, message: "not found" } if row.blank?
-
-    render json: { code: 1, data: Lexica::BotOrders.detail_json(row) }
+    render_result(
+      Api::V2::SeleniumResults::Show.call(
+        chatbot_id: requested_chatbot_id,
+        client_id: listing_client_id,
+        id: list_params[:id]
+      )
+    )
   end
 
   def screenshot
-    row = find_row
-    return render json: { code: 2, message: "not found" }, status: :not_found if row.blank? || !Lexica::BotOrders.screenshot_available?(row)
+    result = Api::V2::SeleniumResults::Screenshot.call(
+      chatbot_id: requested_chatbot_id,
+      client_id: listing_client_id,
+      id: list_params[:id],
+      mode: :main
+    )
+    return render_result(result) unless result.success?
 
-    send_data AmazonWebServices::RpaScreenshotS3.read(row.screenshot_path), type: "image/png", disposition: "inline"
+    send_data result.body[:bytes], type: result.body[:content_type], disposition: "inline"
   end
 
   def step_screenshot
-    row = find_row
-    key = Lexica::BotOrders.step_screenshot_key(row, list_params[:screenshot_path])
-    return render json: { code: 2, message: "not found" }, status: :not_found if row.blank? || key.blank?
+    result = Api::V2::SeleniumResults::Screenshot.call(
+      chatbot_id: requested_chatbot_id,
+      client_id: listing_client_id,
+      id: list_params[:id],
+      screenshot_path: list_params[:screenshot_path],
+      mode: :step
+    )
+    return render_result(result) unless result.success?
 
-    send_data AmazonWebServices::RpaScreenshotS3.read(key), type: "image/png", disposition: "inline"
+    send_data result.body[:bytes], type: result.body[:content_type], disposition: "inline"
   end
 
   private
 
   def require_lexica_staff
     unless current_user&.admin_deel? || current_user&.admin_client?
-      render json: { code: 2, message: "No permission" }
+      render_result(Api::V2::Result.forbidden)
       return
     end
     return if lexica_client?
 
-    render json: { code: 2, message: "not lexica" }, status: 403
-  end
-
-  def find_row
-    Lexica::BotOrders.find_row(
-      chatbot_id: requested_chatbot_id,
-      client_id: listing_client_id,
-      id: list_params[:id]
-    )
+    render_result(Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.not_lexica")))
   end
 
   def list_params
@@ -69,8 +71,7 @@ class Api::V2::Managements::SeleniumResultsController < ApplicationController
 
   def client
     @client ||= if current_user.admin_deel?
-      Chatbot.find_by(id: requested_chatbot_id)&.user&.client ||
-        current_user.client
+      Chatbot.find_by(id: requested_chatbot_id)&.user&.client || current_user.client
     else
       current_user.client
     end

@@ -4,9 +4,13 @@ module Api
       class Preview
         SCAN_REGEX = /\{\{(.*?)\}\}/
 
+        def self.call(scenario_id:)
+          new.call(scenario_id: scenario_id)
+        end
+
         def call(scenario_id:)
           scenario = Scenario.find_by(id: scenario_id)
-          return Api::V2::Result.new(body: { code: 2, message: "Scenario not found" }, status: :ok) if scenario.blank?
+          return Api::V2::Result.not_found(message: I18n.t("api.v2.messages.scenario_not_found")) if scenario.blank?
 
           scenario_conversation = scenario.conversation
           variables = Variable.select(:variable_name, :default_value)
@@ -27,7 +31,6 @@ module Api
 
           Api::V2::Result.ok(
             {
-              code: 1,
               data: {
                 id: scenario.id,
                 name: scenario.name,
@@ -82,7 +85,8 @@ module Api
                 opening_bot_icon: chatbot.opening_bot_icon,
                 closing_bot_icon: chatbot.closing_bot_icon,
                 use_fullwidth_chatbot_mobile: scenario.use_fullwidth_chatbot_mobile,
-                tag_firing: scenario.extra_config_hash["tag_firing"] || {}
+                tag_firing: scenario.extra_config_hash["tag_firing"] || {},
+                param_security: ParamSecurity.config_for(scenario)
               },
               all_variables: all_variables,
               design_settings: chatbot.design_settings ? JSON.parse(chatbot.design_settings) : ""

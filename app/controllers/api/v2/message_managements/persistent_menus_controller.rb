@@ -1,77 +1,78 @@
 class Api::V2::MessageManagements::PersistentMenusController < ApplicationController
+  include Api::V2::RendersResult
+
   skip_before_action :verify_authenticity_token
   before_action :check_instagram_connect
 
   def index
-    @persistent_menus = PersistentMenu.where(instagram_account_id: current_user.instagram_account.id)
-                                      .includes(:message_bag)
+    @persistent_menus = PersistentMenu.where(instagram_account_id: current_user.instagram_account.id).includes(:message_bag)
   end
 
   def create
     persistent_menu = PersistentMenu.new(normalized_persistent_menu_params)
     persistent_menu.instagram_account_id = current_user.instagram_account.id
-    return render json: {code: 2, message: "Cannot create more"} unless PersistentMenu.validate_size!(persistent_menu.instagram_account_id)
-    return render json: {code: 1, data: persistent_menu} if persistent_menu.save
-    render json: {code: 2, message: persistent_menu.errors.full_messages}
+    unless PersistentMenu.validate_size!(persistent_menu.instagram_account_id)
+      return render_result(Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.cannot_create_more")))
+    end
+    return render_result(Api::V2::Result.ok(data: persistent_menu)) if persistent_menu.save
+
+    render_result(Api::V2::Result.unprocessable(message: persistent_menu.errors.full_messages.join(", "), errors: persistent_menu.errors.full_messages))
   end
 
   def show
     persistent_menu = PersistentMenu.find_by(id: params[:id])
-    return render json: {code: 2, message: "Cannot find persistent menu"} if persistent_menu.blank?
-    return render json: {code: 2, message: "User can't permission"} if persistent_menu.instagram_account_id != current_user.instagram_account.id
-    render json: {code: 1, data: persistent_menu}
+    return render_result(Api::V2::Result.not_found(message: I18n.t("api.v2.messages.cannot_find_persistent_menu"))) if persistent_menu.blank?
+    if persistent_menu.instagram_account_id != current_user.instagram_account.id
+      return render_result(Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.user_cant_permission")))
+    end
+
+    render_result(Api::V2::Result.ok(data: persistent_menu))
   end
 
   def update
     persistent_menu = PersistentMenu.find_by(id: params[:id])
-    return render json: {code: 2, message: "Cannot find persistent menu"} if persistent_menu.blank?
-    return render json: {code: 2, message: "User can't permission"} if persistent_menu.instagram_account_id != current_user.instagram_account.id
-    if persistent_menu.update normalized_persistent_menu_params
-      render json: {code: 1, data: persistent_menu}
+    return render_result(Api::V2::Result.not_found(message: I18n.t("api.v2.messages.cannot_find_persistent_menu"))) if persistent_menu.blank?
+    if persistent_menu.instagram_account_id != current_user.instagram_account.id
+      return render_result(Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.user_cant_permission")))
+    end
+
+    if persistent_menu.update(normalized_persistent_menu_params)
+      render_result(Api::V2::Result.ok(data: persistent_menu))
     else
-      render json: {code: 2, message: persistent_menu.errors.full_messages}
+      render_result(Api::V2::Result.unprocessable(message: persistent_menu.errors.full_messages.join(", "), errors: persistent_menu.errors.full_messages))
     end
   end
 
   def destroy
     persistent_menu = PersistentMenu.find_by(id: params[:id])
-    return render json: {code: 2, message: "Cannot find persistent menu"} if persistent_menu.blank?
-    return render json: {code: 2, message: "User can't permission"} if persistent_menu.instagram_account_id != current_user.instagram_account.id
+    return render_result(Api::V2::Result.not_found(message: I18n.t("api.v2.messages.cannot_find_persistent_menu"))) if persistent_menu.blank?
+    if persistent_menu.instagram_account_id != current_user.instagram_account.id
+      return render_result(Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.user_cant_permission")))
+    end
+
     if persistent_menu.destroy
-      render json: {code: 1, message: "Success!"}
+      render_result(Api::V2::Result.ok(message: I18n.t("api.v2.messages.success_2")))
     else
-      render json: {code: 2, message: "Something went wrong!"}
+      render_result(Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.something_went_wrong_2")))
     end
   end
 
   def status
-    return render json: {code: 2, message: "User can't permission"} unless authorized_for_ig?(params[:ig_id])
+    return render_result(Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.user_cant_permission"))) unless authorized_for_ig?(params[:ig_id])
 
-    result = messenger_profile_service(params[:ig_id]).persistent_menu_status
-    return render_meta_error(result) unless result[:success]
-
-    render json: {code: 1, instagram_persistent_menus: result[:data]}
+    render_result(Api::V2::PersistentMenus::Publish.status(instagram_account: current_user.instagram_account, ig_id: params[:ig_id]))
   end
 
   def turn_on
-    return render json: {code: 2, message: "User can't permission"} unless authorized_for_ig?(params[:ig_id])
+    return render_result(Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.user_cant_permission"))) unless authorized_for_ig?(params[:ig_id])
 
-    call_to_actions = build_persistent_menu_actions
-    return render json: {code: 2, instagram_persistent_menu: "persistent_menu is blank"} if call_to_actions.blank?
-
-    result = messenger_profile_service(params[:ig_id]).publish_persistent_menu(call_to_actions)
-    return render_meta_error(result) unless result[:success]
-
-    render json: {code: 1, instagram_persistent_menu: result[:data]}
+    render_result(Api::V2::PersistentMenus::Publish.turn_on(instagram_account: current_user.instagram_account, ig_id: params[:ig_id]))
   end
 
   def turn_off
-    return render json: {code: 2, message: "User can't permission"} unless authorized_for_ig?(params[:ig_id])
+    return render_result(Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.user_cant_permission"))) unless authorized_for_ig?(params[:ig_id])
 
-    result = messenger_profile_service(params[:ig_id]).remove_persistent_menu
-    return render_meta_error(result) unless result[:success]
-
-    render json: {code: 1, instagram_persistent_menu: result[:data]}
+    render_result(Api::V2::PersistentMenus::Publish.turn_off(instagram_account: current_user.instagram_account, ig_id: params[:ig_id]))
   end
 
   private
@@ -82,41 +83,17 @@ class Api::V2::MessageManagements::PersistentMenusController < ApplicationContro
 
   def normalized_persistent_menu_params
     attrs = persistent_menu_params.to_h
-    attrs['message_bag_id'] = attrs['message_bag_id'].presence if attrs.key?('message_bag_id')
+    attrs["message_bag_id"] = attrs["message_bag_id"].presence if attrs.key?("message_bag_id")
     attrs
   end
 
   def check_instagram_connect
-    return render json: {code: 2, message: "You need connect instagram account first"} if current_user.instagram_account.blank?
+    return if current_user.instagram_account.present?
+
+    render_result(Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.you_need_connect_instagram_account_first")))
   end
 
   def authorized_for_ig?(ig_id)
     current_user.instagram_account.ig_id == ig_id
-  end
-
-  def messenger_profile_service(ig_id)
-    access_token = InstagramAccount.find_by(ig_id: ig_id).page_access_token
-    FacebookManager::MessengerProfileService.new(access_token)
-  end
-
-  def build_persistent_menu_actions
-    PersistentMenu.where(instagram_account: current_user.instagram_account).flat_map do |persistent_menu|
-      actions = []
-      if persistent_menu.url.present?
-        actions << { type: 'web_url', title: persistent_menu.title, url: persistent_menu.url }
-      elsif persistent_menu.message_bag_id.present?
-        payload_hash = { message_bag_id: persistent_menu.message_bag_id, is_support: persistent_menu.is_support }
-        actions << { type: 'postback', title: persistent_menu.title, payload: payload_hash.to_json }
-      end
-      actions
-    end
-  end
-
-  def render_meta_error(result)
-    render json: {
-      code: 2,
-      message: result.dig(:error, :message) || 'Meta API request failed',
-      meta_error: result[:error]
-    }
   end
 end

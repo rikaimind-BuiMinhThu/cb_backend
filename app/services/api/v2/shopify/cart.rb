@@ -2,6 +2,18 @@ module Api
   module V2
     module Shopify
       class Cart
+        def self.call(action:, current_user:, params:)
+          svc = new(current_user: current_user, params: params)
+          case action.to_sym
+          when :product_variants then svc.product_variants
+          when :product_variant then svc.product_variant
+          when :cart_create then svc.cart_create
+          when :cart_lines_add then svc.cart_lines_add
+          else
+            Api::V2::Result.bad_request(message: I18n.t("api.v2.messages.unknown_action"))
+          end
+        end
+
         def initialize(current_user:, params:)
           @current_user = current_user
           @params = params
@@ -79,7 +91,7 @@ module Api
               handle_response(response)
             end
           else
-            Api::V2::Result.unprocessable({ success: false, error: 'Missing parameter: id' })
+            Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.missing_parameter_id"))
           end
         end
 
@@ -207,10 +219,10 @@ module Api
           end
         rescue ShopifyAPI::Errors::HttpResponseError => e
           shopify_logger.error "[CartCreate] FATAL. Status: #{e.code}, Msg: #{e.message}"
-          Api::V2::Result.new(body: { success: false, error: e.message }, status: e.code || 500)
-        rescue => e
+          Api::V2::Result.new(body: { message: e.message }, status: e.code || 500)
+        rescue StandardError => e
           shopify_logger.error "[CartCreate] ERROR. Msg: #{e.message}"
-          Api::V2::Result.new(body: { success: false, error: e.message }, status: 500)
+          Api::V2::Result.new(body: { message: e.message }, status: :internal_server_error)
         end
 
         def cart_lines_add
@@ -305,9 +317,9 @@ module Api
           shop_name = client.shop_url.presence || Rails.application.secrets.shop_name
           begin
             access_token = Shopify::AuthService.fetch_access_token(client, force_refresh: force_refresh)
-          rescue => e
+          rescue StandardError => e
             shopify_logger.error "[AdminClient] FATAL. Msg: #{e.message}"
-            return Api::V2::Result.new(body: { success: false, error: e.message }, status: :unauthorized)
+            return Api::V2::Result.new(body: { message: e.message }, status: :unauthorized)
           end
 
           session = ShopifyAPI::Auth::Session.new(
@@ -326,9 +338,9 @@ module Api
 
           begin
             storefront_access_token = Shopify::AuthService.fetch_storefront_token(client, force_refresh: force_refresh)
-          rescue => e
+          rescue StandardError => e
             shopify_logger.error "[StorefrontClient] FATAL. Msg: #{e.message}"
-            return Api::V2::Result.new(body: { success: false, error: e.message }, status: :unauthorized)
+            return Api::V2::Result.new(body: { message: e.message }, status: :unauthorized)
           end
 
           @client = ShopifyAPI::Clients::Graphql::Storefront.new(
@@ -340,14 +352,13 @@ module Api
 
         def handle_response(response)
           if response.code == 200
-            if response.body['data']
-              return Api::V2::Result.ok({ success: true, message: 'Successfully',
-                                        data: response.body['data'] })
+            if response.body["data"]
+              return Api::V2::Result.ok(message: I18n.t("api.v2.messages.successfully"), data: response.body["data"])
             end
 
-            Api::V2::Result.ok({ success: false, message: 'Error', data: response.body['errors'] })
+            Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.error"), errors: response.body["errors"])
           else
-            Api::V2::Result.ok({ success: false, message: 'Failed' })
+            Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.failed"))
           end
         end
 

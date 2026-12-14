@@ -1,4 +1,3 @@
-json.code 1
 json.data @client_emails.each do |client_email|
   json.id client_email.id
   json.email client_email.email

@@ -1,46 +1,32 @@
 class Api::V2::ScenarioUsers::ScenarioUserResponsesStatusController < ApplicationController
+  include Api::V2::RendersResult
+
   skip_before_action :permision
   skip_before_action :verify_authenticity_token
   before_action :set_scenario
 
   rescue_from ActionController::ParameterMissing, with: :handle_missing_param
-  
+
   def create
-    exist_record = ScenarioUserResponseStatus.find_by(
-      scenario_id: response_params[:scenario_id],
-      user_input_id: response_params[:user_input_id]
+    render_result(
+      Api::V2::ScenarioUserResponses::UpsertStatus.call(
+        scenario_id: response_params[:scenario_id],
+        user_input_id: response_params[:user_input_id],
+        status: response_params[:status],
+        mode: :create
+      )
     )
-    
-    if exist_record.present?
-      render json: { code: 1, data: exist_record }, status: :ok
-      return
-    end
-
-    status_record = ScenarioUserResponseStatus.new(response_params)
-
-    if status_record.save
-      render json: { code: 1, data: status_record }, status: :created
-    else
-      render json: { code: 2, message: "Save failed", errors: response.errors.full_messages }, status: :unprocessable_entity
-    end
   end
 
   def update
-    status_record = ScenarioUserResponseStatus.find_by(
-      scenario_id: response_params[:scenario_id],
-      user_input_id: response_params[:user_input_id]
+    render_result(
+      Api::V2::ScenarioUserResponses::UpsertStatus.call(
+        scenario_id: response_params[:scenario_id],
+        user_input_id: response_params[:user_input_id],
+        status: response_params[:status],
+        mode: :update
+      )
     )
-
-    if status_record.nil?
-      render json: { code: 2, message: "Record not found" }, status: :not_found
-      return
-    end
-
-    if status_record.update(status: response_params[:status])
-      render json: { code: 1, data: status_record }, status: :ok
-    else
-      render json: { code: 2, message: "Update failed", errors: status_record.errors.full_messages }, status: :unprocessable_entity
-    end
   end
 
   private
@@ -53,8 +39,11 @@ class Api::V2::ScenarioUsers::ScenarioUserResponsesStatusController < Applicatio
   end
 
   def handle_missing_param(exception)
-    Rails.logger.error("Api::V2::ScenarioUsers::ScenarioUserResponsesStatusController failed scenario_id=#{params[:scenario_id]} error=#{exception.class}: #{exception.message}")
-    render json: { code: 2, message: "Missing parameter: #{exception.param}" }, status: :bad_request
+    Rails.logger.error(
+      "Api::V2::ScenarioUsers::ScenarioUserResponsesStatusController failed " \
+      "scenario_id=#{params[:scenario_id]} error=#{exception.class}: #{exception.message}"
+    )
+    render_result(Api::V2::Result.bad_request(message: I18n.t("api.v2.messages.missing_parameter", param: exception.param)))
   end
 
   def set_scenario

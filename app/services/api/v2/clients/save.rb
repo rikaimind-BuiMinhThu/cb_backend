@@ -2,6 +2,14 @@ module Api
   module V2
     module Clients
       class Save
+        def self.call(params:, current_user:, action:, **opts)
+          svc = new(params: params, current_user: current_user)
+          case action.to_sym
+          when :create then svc.create(client_params: opts[:client_params], user_params: opts[:user_params])
+          when :update then svc.update(client: opts[:client], client_params: opts[:client_params])
+          end
+        end
+
         def initialize(params:, current_user:)
           @params = params
           @current_user = current_user
@@ -27,13 +35,16 @@ module Api
               end
             end
           end
-          Api::V2::Result.ok({ code: 1, message: "Success", data: { id: client.id } })
+          Api::V2::Result.ok(message: I18n.t("api.v2.messages.success"), data: { id: client.id })
         rescue ActiveRecord::RecordInvalid => e
           Rails.logger.error("[Api::V2::Clients::Save#create] #{e.class}: #{e.message}")
-          Api::V2::Result.ok({ code: 2, message: e.record.errors.full_messages })
-        rescue Exception => e
+          Api::V2::Result.unprocessable(
+            message: e.record.errors.full_messages.join(", "),
+            errors: e.record.errors.full_messages
+          )
+        rescue StandardError => e
           Rails.logger.error("[Api::V2::Clients::Save#create] #{e.class}: #{e.message}")
-          Api::V2::Result.ok({ code: 2, message: e })
+          Api::V2::Result.unprocessable(message: e.to_s)
         end
 
         def update(client:, client_params:)
@@ -43,10 +54,11 @@ module Api
               raise ActiveRecord::RecordInvalid, client
             end
           end
-          Api::V2::Result.ok({ code: 1, message: "Success" })
+          Api::V2::Result.ok(message: I18n.t("api.v2.messages.success"))
         rescue ActiveRecord::RecordInvalid => e
           Rails.logger.error("[Api::V2::Clients::Save#update] #{e.class}: #{e.message}")
-          Api::V2::Result.ok({ code: 2, message: e.record.errors.full_messages.presence || "Fail" })
+          messages = e.record.errors.full_messages.presence || ["Fail"]
+          Api::V2::Result.unprocessable(message: messages.join(", "), errors: messages)
         end
 
         private

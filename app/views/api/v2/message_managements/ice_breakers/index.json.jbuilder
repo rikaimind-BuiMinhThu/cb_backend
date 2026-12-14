@@ -1,4 +1,3 @@
-json.code 1
 json.data @ice_breakers do |ice_breaker|
   json.extract! ice_breaker, :id, :question, :message_bag_id, :instagram_account_id, :created_at, :updated_at
   if ice_breaker.message_bag_id.present?

@@ -1,17 +1,17 @@
 class Api::V2::Managements::OrderConfirmMessageTemplatesController < ApplicationController
+  include Api::V2::RendersResult
+
   skip_before_action :verify_authenticity_token
   before_action :require_admin_deel!, except: [:index, :show]
   before_action :set_order_confirm_message_template, only: [:show, :update, :destroy]
 
   def index
-    templates = OrderConfirmMessageTemplate
-      .select(:id, :name, :updated_at)
-      .order(updated_at: :desc)
-    render json: { code: 1, data: templates }
+    templates = OrderConfirmMessageTemplate.select(:id, :name, :updated_at).order(updated_at: :desc)
+    render_result(Api::V2::Result.ok(data: templates))
   end
 
   def show
-    render json: { code: 1, data: serialize_template(@order_confirm_message_template) }
+    render_result(Api::V2::Result.ok(data: serialize_template(@order_confirm_message_template)))
   end
 
   def create
@@ -19,13 +19,15 @@ class Api::V2::Managements::OrderConfirmMessageTemplatesController < Application
     template.created_by_id = current_user.id
     template.config_hash = default_config_hash if template.config.blank?
     template.save!
-    render json: { code: 1, data: serialize_template(template) }
+    render_result(Api::V2::Result.ok(data: serialize_template(template)))
   rescue ActiveRecord::RecordInvalid => error
-    Rails.logger.error("Api::V2::Managements::OrderConfirmMessageTemplatesController#create failed error=#{error.class}: #{error.message}")
-    render json: { code: 2, message: error.record.errors.full_messages.join(", ") }
+    Rails.logger.error(
+      "Api::V2::Managements::OrderConfirmMessageTemplatesController#create failed error=#{error.class}: #{error.message}"
+    )
+    render_result(Api::V2::Result.unprocessable(message: error.record.errors.full_messages.join(", ")))
   rescue StandardError => error
     Rails.logger.error(error)
-    render json: { code: 2, message: error.message }, status: 500
+    render_result(Api::V2::Result.internal_error(message: error.message))
   end
 
   def update
@@ -34,21 +36,24 @@ class Api::V2::Managements::OrderConfirmMessageTemplatesController < Application
       @order_confirm_message_template.config_hash = params[:config].as_json
     end
     @order_confirm_message_template.save!
-    render json: { code: 1, data: serialize_template(@order_confirm_message_template) }
+    render_result(Api::V2::Result.ok(data: serialize_template(@order_confirm_message_template)))
   rescue ActiveRecord::RecordInvalid => error
-    Rails.logger.error("Api::V2::Managements::OrderConfirmMessageTemplatesController#update failed id=#{params[:id]} error=#{error.class}: #{error.message}")
-    render json: { code: 2, message: error.record.errors.full_messages.join(", ") }
+    Rails.logger.error(
+      "Api::V2::Managements::OrderConfirmMessageTemplatesController#update failed id=#{params[:id]} " \
+      "error=#{error.class}: #{error.message}"
+    )
+    render_result(Api::V2::Result.unprocessable(message: error.record.errors.full_messages.join(", ")))
   rescue StandardError => error
     Rails.logger.error(error)
-    render json: { code: 2, message: error.message }, status: 500
+    render_result(Api::V2::Result.internal_error(message: error.message))
   end
 
   def destroy
     @order_confirm_message_template.destroy!
-    render json: { code: 1, message: "Success" }
+    render_result(Api::V2::Result.ok(message: I18n.t("api.v2.messages.success")))
   rescue StandardError => error
     Rails.logger.error(error)
-    render json: { code: 2, message: error.message }, status: 500
+    render_result(Api::V2::Result.internal_error(message: error.message))
   end
 
   private
@@ -56,14 +61,14 @@ class Api::V2::Managements::OrderConfirmMessageTemplatesController < Application
   def require_admin_deel!
     return if current_user.admin_deel?
 
-    render json: { code: 2, message: "No permission" } and return
+    render_result(Api::V2::Result.forbidden)
   end
 
   def set_order_confirm_message_template
     @order_confirm_message_template = OrderConfirmMessageTemplate.find_by(id: params[:id])
     return if @order_confirm_message_template.present?
 
-    render json: { code: 2, message: "Template not found" }, status: 404 and return
+    render_result(Api::V2::Result.not_found(message: I18n.t("api.v2.messages.template_not_found")))
   end
 
   def order_confirm_message_template_params

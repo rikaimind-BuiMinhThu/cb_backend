@@ -1,4 +1,3 @@
-json.code 1
 json.data do
   json.extract! @scenario, :id
   json.pc_count @analytic_scenarios.pc.length

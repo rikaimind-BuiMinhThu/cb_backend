@@ -14,28 +14,28 @@ module Api
 
         def call
           unless @params[:user_id].present?
-            return Api::V2::Result.ok({ code: 0, message: "user_id is required" })
+            return Api::V2::Result.bad_request(message: I18n.t("api.v2.messages.user_id_is_required"))
           end
           unless @client&.subsc_store?
-            return Api::V2::Result.unprocessable({ code: 2, message: "change_order_items is only for subsc_store" })
+            return Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.change_order_items_is_only_for_subsc_store"))
           end
 
           order = Order.find_by(scenario_id: @scenario.id, user_input_id: @params[:user_id])
           if order.blank? || order.external_order_id.blank?
-            return Api::V2::Result.unprocessable({ code: 2, message: "external order id is missing" })
+            return Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.external_order_id_is_missing"))
           end
           if order.client_id.present? && @client && order.client_id != @client.id
-            return Api::V2::Result.forbidden({ code: 2, message: "order does not belong to this client" })
+            return Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.order_does_not_belong_to_this_client"))
           end
 
           quantity = @scenario.scenario_user_responses.find_by(user_input_id: @params[:user_id], data_input_name: "quantity")&.value
           credentials = @scenario.subsc_store_api_credentials
           if credentials.blank?
-            return Api::V2::Result.unprocessable({ code: 2, message: "サブスクストア API設定をシナリオで選択してください" })
+            return Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.subsc_store_api_setting_required"))
           end
-          changer = SubscStore::OrderChange.new(credentials)
+          changer = ::SubscStore::OrderChange.new(credentials)
           after_item = permitted_change_order_after_item
-          offer_kind = @params[:offer_kind].presence || SubscStore::OrderChange::OFFER_KIND_UPSELL
+          offer_kind = @params[:offer_kind].presence || ::SubscStore::OrderChange::OFFER_KIND_UPSELL
           payload = changer.build_payload(
             @scenario,
             quantity: (quantity.presence || 1).to_i,
@@ -53,8 +53,8 @@ module Api
             response_body: result,
             success: true
           )
-          Api::V2::Result.ok({ code: 1, data: result })
-        rescue SubscStore::Error => e
+          Api::V2::Result.ok(data: result)
+        rescue ::SubscStore::Error => e
           log_subsc_store_api_call(
             api_action: "change_order_items",
             offer_kind: defined?(offer_kind) ? offer_kind.to_s : "upsell",
@@ -66,7 +66,7 @@ module Api
             http_status: e.status,
             error_message: e.message
           )
-          Api::V2::Result.unprocessable({ code: 2, message: e.message, body: e.body })
+          Api::V2::Result.unprocessable(message: e.message.to_s, errors: e.body)
         end
 
         private
@@ -76,13 +76,13 @@ module Api
           return nil if raw.blank?
 
           if raw.respond_to?(:permit)
-            return raw.permit(*SubscStore::OrderChange::AFTER_ITEM_KEYS).to_h
+            return raw.permit(*::SubscStore::OrderChange::AFTER_ITEM_KEYS).to_h
           end
 
           raw = raw.to_unsafe_h if raw.respond_to?(:to_unsafe_h)
           return nil unless raw.is_a?(Hash)
 
-          raw.with_indifferent_access.slice(*SubscStore::OrderChange::AFTER_ITEM_KEYS.map(&:to_s), *SubscStore::OrderChange::AFTER_ITEM_KEYS)
+          raw.with_indifferent_access.slice(*::SubscStore::OrderChange::AFTER_ITEM_KEYS.map(&:to_s), *::SubscStore::OrderChange::AFTER_ITEM_KEYS)
         end
 
         def log_subsc_store_api_call(
@@ -96,7 +96,7 @@ module Api
           http_status: nil,
           error_message: nil
         )
-          SubscStore::ApiCallLogger.record!(
+          ::SubscStore::ApiCallLogger.record!(
             client: @client,
             scenario: @scenario,
             user_input_id: @params[:user_id],

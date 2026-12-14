@@ -2,6 +2,18 @@ module Api
   module V2
     module PushMessages
       class Schedule
+        def self.call(action:, push_message:)
+          case action.to_sym
+          when :subscribe then new.subscribe(push_message)
+          when :unsubscribe then new.unsubscribe(push_message)
+          when :run_schedule_job
+            run_schedule_job(push_message)
+            Api::V2::Result.ok(message: push_message.subscribe_status)
+          else
+            Api::V2::Result.bad_request(message: I18n.t("api.v2.messages.unknown_action"))
+          end
+        end
+
         def self.run_schedule_job(push_message)
           schedule = DynamicSchedule.find_by(reference_id: push_message.id, job_type: :push_message)
           if schedule.present?
@@ -44,10 +56,10 @@ module Api
             push_message.update!(subscribe_status: :subscribe)
             self.class.run_schedule_job(push_message)
           end
-          Api::V2::Result.ok({ code: 1, message: push_message.subscribe_status })
+          Api::V2::Result.ok(message: push_message.subscribe_status)
         rescue StandardError => e
           log_error(e)
-          Api::V2::Result.ok({ code: 2, message: e })
+          Api::V2::Result.unprocessable(message: e.to_s)
         end
 
         def unsubscribe(push_message)
@@ -55,10 +67,10 @@ module Api
             push_message.update!(subscribe_status: :unsubscribe)
             self.class.run_schedule_job(push_message)
           end
-          Api::V2::Result.ok({ code: 1, message: push_message.subscribe_status })
+          Api::V2::Result.ok(message: push_message.subscribe_status)
         rescue StandardError => e
           log_error(e)
-          Api::V2::Result.ok({ code: 2, message: e })
+          Api::V2::Result.unprocessable(message: e.to_s)
         end
 
         private

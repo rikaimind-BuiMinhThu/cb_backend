@@ -94,7 +94,7 @@ class Scenario < ApplicationRecord
 
     cfg = scenario_subsc_store_config
     item_kind = (cfg["item_kind"].presence || cfg[:item_kind].presence || "products").to_s
-    merch_id = cfg["merchandise_id"].presence || cfg[:merchandise_id].presence || self.merchandise_id
+    merch_id = cfg["merchandise_id"].presence || cfg[:merchandise_id].presence || merchandise_id
     course_id = cfg["course_id"].presence || cfg[:course_id].presence
 
     return merch_id.present? if item_kind == "products"
