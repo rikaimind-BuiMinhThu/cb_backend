@@ -13,6 +13,12 @@ module Api
         end
 
         def call
+          if @user_id.blank?
+            return Api::V2::Result.bad_request(
+              message: I18n.t("api.v2.messages.missing_parameter", param: "user_id")
+            )
+          end
+
           records = @msgs.map do |msg|
             ScenarioUserResponseMessage.new(
               scenario_id: @scenario_id,
