@@ -6,7 +6,7 @@ class Api::V2::Managements::UserChatbotsController < ApplicationController
   before_action :check_bot_admin, only: [:create, :update, :destroy]
 
   def index
-    unless UserChatbot.find_by(user_id: current_user.id, chatbot_id: params[:chatbot_id]).present?
+    unless current_user.admin_deel? || UserChatbot.find_by(user_id: current_user.id, chatbot_id: params[:chatbot_id]).present?
       return render_result(Api::V2::Result.forbidden)
     end
 
@@ -57,6 +57,8 @@ class Api::V2::Managements::UserChatbotsController < ApplicationController
   end
 
   def check_bot_admin
+    return if current_user.admin_deel?
+
     @current_user_chatbot = @user_chatbot.chatbot.user_chatbots.find_by(user_id: current_user.id) if @user_chatbot.present?
     @current_user_chatbot = @chatbot.user_chatbots.find_by(user_id: current_user.id) if @chatbot.present?
     if @current_user_chatbot.blank?
