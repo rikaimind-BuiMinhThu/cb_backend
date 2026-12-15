@@ -1,0 +1,699 @@
+{
+  "generated_from": "src/v2 scan",
+  "count": 77,
+  "endpoints": [
+    {
+      "method": "?",
+      "path": "/api/v2/analytics/chatbot_usages/message",
+      "fe_source": "src/v2/views/Dashboard/constants.js",
+      "be_route": "",
+      "be_action": "",
+      "status": "missing",
+      "be_matched": false
+    },
+    {
+      "method": "?",
+      "path": "/api/v2/analytics/chatbot_usages/user",
+      "fe_source": "src/v2/views/Dashboard/constants.js",
+      "be_route": "",
+      "be_action": "",
+      "status": "missing",
+      "be_matched": false
+    },
+    {
+      "method": "?",
+      "path": "/api/v2/analytics/scenario_counts",
+      "fe_source": "src/v2/views/Report/constants.js",
+      "be_route": "",
+      "be_action": "",
+      "status": "covered",
+      "be_matched": false
+    },
+    {
+      "method": "?",
+      "path": "/api/v2/analytics/scenario_counts/:param",
+      "fe_source": "src/v2/views/LpChat/chatWindow/Constants.jsx",
+      "be_route": "/api/v2/analytics/scenario_counts/:id",
+      "be_action": "api/v2/analytics/scenario_counts#show",
+      "status": "covered",
+      "be_matched": true
+    },
+    {
+      "method": "?",
+      "path": "/api/v2/analytics/users",
+      "fe_source": "src/v2/views/Dashboard/constants.js",
+      "be_route": "/api/v2/analytics/users",
+      "be_action": "api/v2/analytics/users#index",
+      "status": "covered",
+      "be_matched": true
+    },
+    {
+      "method": "?",
+      "path": "/api/v2/chatbot_settings/withdrawal_preventions",
+      "fe_source": "src/v2/views/AdvanceSetting/withdrawalPreventionConstants.js",
+      "be_route": "",
+      "be_action": "",
+      "status": "covered",
+      "be_matched": false
+    },
+    {
+      "method": "?",
+      "path": "/api/v2/chatbot_settings/withdrawal_preventions/:param",
+      "fe_source": "src/v2/views/LpChat/chatWindow/Constants.jsx",
+      "be_route": "/api/v2/chatbot_settings/withdrawal_preventions/:id",
+      "be_action": "api/v2/chatbot_settings/withdrawal_preventions#show",
+      "status": "covered",
+      "be_matched": true
+    },
+    {
+      "method": "?",
+      "path": "/api/v2/cities",
+      "fe_source": "src/v2/views/LpChat/chatWindow/Constants.jsx",
+      "be_route": "/api/v2/cities",
+      "be_action": "api/v2/prefectures#get_cities",
+      "status": "missing",
+      "be_matched": true
+    },
+    {
+      "method": "?",
+      "path": "/api/v2/get_address_from_zip_code",
+      "fe_source": "src/v2/views/ClientManagement/utils/fetchAddressFromZipCode.js",
+      "be_route": "/api/v2/get_address_from_zip_code",
+      "be_action": "api/v2/prefectures#get_address_from_zip_code",
+      "status": "covered",
+      "be_matched": true
+    },
+    {
+      "method": "?",
+      "path": "/api/v2/instagram_connect",
+      "fe_source": "src/v2/api/constants.js",
+      "be_route": "/api/v2/instagram_connect",
+      "be_action": "api/v2/instagram_settings#connect",
+      "status": "covered",
+      "be_matched": true
+    },
+    {
+      "method": "?",
+      "path": "/api/v2/jp_convert",
+      "fe_source": "src/v2/views/LpChat/chatWindow/Constants.jsx",
+      "be_route": "/api/v2/jp_convert",
+      "be_action": "api/v2/jp_convert#convert",
+      "status": "covered",
+      "be_matched": true
+    },
+    {
+      "method": "?",
+      "path": "/api/v2/logout_fb",
+      "fe_source": "src/v2/api/constants.js",
+      "be_route": "/api/v2/logout_fb",
+      "be_action": "api/v2/instagram_settings#logout_fb",
+      "status": "covered",
+      "be_matched": true
+    },
+    {
+      "method": "?",
+      "path": "/api/v2/managements/chat_log",
+      "fe_source": "src/v2/views/Report/constants.js",
+      "be_route": "",
+      "be_action": "",
+      "status": "covered",
+      "be_matched": false
+    },
+    {
+      "method": "?",
+      "path": "/api/v2/managements/chat_log/statistic",
+      "fe_source": "src/v2/views/Report/constants.js",
+      "be_route": "/api/v2/managements/chat_log/statistic",
+      "be_action": "api/v2/managements/chat_log#statistic",
+      "status": "covered",
+      "be_matched": true
+    },
+    {
+      "method": "?",
+      "path": "/api/v2/managements/chatbots",
+      "fe_source": "src/v2/views/BotManagement/botDemoConstants.js",
+      "be_route": "/api/v2/managements/chatbots",
+      "be_action": "api/v2/managements/chatbots#index",
+      "status": "covered",
+      "be_matched": true
+    },
+    {
+      "method": "?",
+      "path": "/api/v2/managements/chatbots/:param",
+      "fe_source": "src/v2/views/LpChat/chatWindow/Constants.jsx",
+      "be_route": "/api/v2/managements/chatbots/:id",
+      "be_action": "api/v2/managements/chatbots#show",
+      "status": "covered",
+      "be_matched": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/v2/managements/chatbots/:param",
+      "fe_source": "src/v2/views/BotOrdersGate.jsx",
+      "be_route": "/api/v2/managements/chatbots/:id",
+      "be_action": "api/v2/managements/chatbots#show",
+      "status": "covered",
+      "be_matched": true
+    },
+    {
+      "method": "?",
+      "path": "/api/v2/managements/chatbots/:param/scenarios/:param/conversation",
+      "fe_source": "src/v2/views/ScenarioSetting/hooks/useScenario.js",
+      "be_route": "/api/v2/managements/chatbots/:chatbot_id/scenarios/:id/conversation",
+      "be_action": "api/v2/managements/scenarios#detail_conversation",
+      "status": "missing",
+      "be_matched": true
+    },
+    {
+      "method": "?",
+      "path": "/api/v2/managements/chatbots/:param/scenarios/:param/preview",
+      "fe_source": "src/v2/views/LpChat/chatWindow/Constants.jsx",
+      "be_route": "/api/v2/managements/chatbots/:chatbot_id/scenarios/:id/preview",
+      "be_action": "api/v2/managements/scenarios#preview",
+      "status": "missing",
+      "be_matched": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/v2/managements/chatbots/:param/scenarios/:param/preview",
+      "fe_source": "src/v2/views/Report/ChatLog/BotChatLog.jsx",
+      "be_route": "/api/v2/managements/chatbots/:chatbot_id/scenarios/:id/preview",
+      "be_action": "api/v2/managements/scenarios#preview",
+      "status": "missing",
+      "be_matched": true
+    },
+    {
+      "method": "?",
+      "path": "/api/v2/managements/chatbots/:param/scenarios/:param/subsc_store_catalog",
+      "fe_source": "src/v2/views/ScenarioSetting/hooks/useScenario.js",
+      "be_route": "/api/v2/managements/chatbots/:chatbot_id/scenarios/:id/subsc_store_catalog",
+      "be_action": "api/v2/managements/scenarios#subsc_store_catalog",
+      "status": "missing",
+      "be_matched": true
+    },
+    {
+      "method": "?",
+      "path": "/api/v2/managements/chatbots/:param/variables",
+      "fe_source": "src/v2/views/VariableManagement/variableUtils.js",
+      "be_route": "/api/v2/managements/chatbots/:chatbot_id/variables",
+      "be_action": "api/v2/managements/variables#index",
+      "status": "missing",
+      "be_matched": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/v2/managements/chatbots/:param/variables",
+      "fe_source": "src/v2/views/PushMessage/SavePushMessageDialog.jsx",
+      "be_route": "/api/v2/managements/chatbots/:chatbot_id/variables",
+      "be_action": "api/v2/managements/variables#index",
+      "status": "missing",
+      "be_matched": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/v2/managements/chatbots/:param/variables",
+      "fe_source": "src/v2/views/ScenarioSetting/hooks/useScenarioMessageActions.js",
+      "be_route": "/api/v2/managements/chatbots/:chatbot_id/variables",
+      "be_action": "api/v2/managements/variables#create",
+      "status": "missing",
+      "be_matched": true
+    },
+    {
+      "method": "?",
+      "path": "/api/v2/managements/chatbots/:param/variables/:param",
+      "fe_source": "src/v2/views/VariableManagement/variableUtils.js",
+      "be_route": "/api/v2/managements/chatbots/:chatbot_id/variables/:id",
+      "be_action": "api/v2/managements/variables#show",
+      "status": "missing",
+      "be_matched": true
+    },
+    {
+      "method": "?",
+      "path": "/api/v2/managements/client_emails",
+      "fe_source": "src/v2/views/AccountSettings/replyMailConstants.js",
+      "be_route": "/api/v2/managements/client_emails",
+      "be_action": "api/v2/managements/client_emails#index",
+      "status": "covered",
+      "be_matched": true
+    },
+    {
+      "method": "?",
+      "path": "/api/v2/managements/clients",
+      "fe_source": "src/v2/views/AccountSettings/basicSettingConstants.js",
+      "be_route": "/api/v2/managements/clients",
+      "be_action": "api/v2/managements/clients#index",
+      "status": "covered",
+      "be_matched": true
+    },
+    {
+      "method": "?",
+      "path": "/api/v2/managements/contact_forms/send",
+      "fe_source": "src/v2/views/LpChat/chatWindow/Constants.jsx",
+      "be_route": "/api/v2/managements/contact_forms/send",
+      "be_action": "api/v2/managements/contact_forms#send_inquiry",
+      "status": "missing",
+      "be_matched": true
+    },
+    {
+      "method": "?",
+      "path": "/api/v2/managements/emails",
+      "fe_source": "src/v2/views/EmailSetting/constants.js",
+      "be_route": "/api/v2/managements/emails",
+      "be_action": "api/v2/managements/emails#index",
+      "status": "covered",
+      "be_matched": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/v2/managements/emails",
+      "fe_source": "src/v2/views/ScenarioSetting/hooks/useScenario.js",
+      "be_route": "/api/v2/managements/emails",
+      "be_action": "api/v2/managements/emails#index",
+      "status": "covered",
+      "be_matched": true
+    },
+    {
+      "method": "?",
+      "path": "/api/v2/managements/emails/:param/send_email",
+      "fe_source": "src/v2/views/LpChat/chatWindow/Constants.jsx",
+      "be_route": "/api/v2/managements/emails/:id/send_email",
+      "be_action": "api/v2/managements/emails#send_email",
+      "status": "missing",
+      "be_matched": true
+    },
+    {
+      "method": "?",
+      "path": "/api/v2/managements/file",
+      "fe_source": "src/v2/views/FileManagement/constants.js",
+      "be_route": "/api/v2/managements/file",
+      "be_action": "api/v2/managements/file#index",
+      "status": "covered",
+      "be_matched": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/v2/managements/file",
+      "fe_source": "src/v2/views/ScenarioSetting/FileReferencePopup.jsx",
+      "be_route": "/api/v2/managements/file",
+      "be_action": "api/v2/managements/file#index",
+      "status": "covered",
+      "be_matched": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/v2/managements/file",
+      "fe_source": "src/v2/views/ScenarioSetting/hooks/useScenarioMessageActions.js",
+      "be_route": "/api/v2/managements/file",
+      "be_action": "api/v2/managements/file#create",
+      "status": "covered",
+      "be_matched": true
+    },
+    {
+      "method": "?",
+      "path": "/api/v2/managements/file/upload",
+      "fe_source": "src/v2/views/FileManagement/constants.js",
+      "be_route": "/api/v2/managements/file/upload",
+      "be_action": "api/v2/managements/file#presinged_aws",
+      "status": "missing",
+      "be_matched": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/v2/managements/file/upload",
+      "fe_source": "src/v2/views/ScenarioSetting/hooks/useScenarioMessageActions.js",
+      "be_route": "/api/v2/managements/file/upload",
+      "be_action": "api/v2/managements/file#presinged_aws",
+      "status": "missing",
+      "be_matched": true
+    },
+    {
+      "method": "?",
+      "path": "/api/v2/managements/get_client_with_name",
+      "fe_source": "src/v2/views/AccountSettings/replyMailConstants.js",
+      "be_route": "/api/v2/managements/get_client_with_name",
+      "be_action": "api/v2/managements/clients#get_client_with_name",
+      "status": "covered",
+      "be_matched": true
+    },
+    {
+      "method": "?",
+      "path": "/api/v2/managements/get_list_chatbot_by_client",
+      "fe_source": "src/v2/views/Payment/paymentConstants.js",
+      "be_route": "/api/v2/managements/get_list_chatbot_by_client",
+      "be_action": "api/v2/managements/chatbots#get_list_chatbot_by_client",
+      "status": "missing",
+      "be_matched": true
+    },
+    {
+      "method": "?",
+      "path": "/api/v2/managements/get_list_scenario_by_client",
+      "fe_source": "src/v2/views/Report/constants.js",
+      "be_route": "/api/v2/managements/get_list_scenario_by_client",
+      "be_action": "api/v2/managements/scenarios#get_list_scenario_by_client",
+      "status": "missing",
+      "be_matched": true
+    },
+    {
+      "method": "?",
+      "path": "/api/v2/managements/history_click_urls",
+      "fe_source": "src/v2/views/LpChat/chatWindow/bubbles/UserMessage.jsx",
+      "be_route": "/api/v2/managements/history_click_urls",
+      "be_action": "api/v2/managements/history_click_urls#index",
+      "status": "covered",
+      "be_matched": true
+    },
+    {
+      "method": "?",
+      "path": "/api/v2/managements/order_confirm_message_templates",
+      "fe_source": "src/v2/views/OrderConfirmTemplate/constants.js",
+      "be_route": "/api/v2/managements/order_confirm_message_templates",
+      "be_action": "api/v2/managements/order_confirm_message_templates#index",
+      "status": "covered",
+      "be_matched": true
+    },
+    {
+      "method": "?",
+      "path": "/api/v2/managements/payment_histories",
+      "fe_source": "src/v2/views/clientPaymentDetailConstants.js",
+      "be_route": "/api/v2/managements/payment_histories",
+      "be_action": "api/v2/managements/payment_histories#create",
+      "status": "covered",
+      "be_matched": true
+    },
+    {
+      "method": "?",
+      "path": "/api/v2/managements/plans",
+      "fe_source": "src/v2/views/ClientManagement/constants.js",
+      "be_route": "/api/v2/managements/plans",
+      "be_action": "api/v2/managements/plans#index",
+      "status": "covered",
+      "be_matched": true
+    },
+    {
+      "method": "?",
+      "path": "/api/v2/managements/push_message_histories",
+      "fe_source": "src/v2/views/PushMessage/constants.js",
+      "be_route": "/api/v2/managements/push_message_histories",
+      "be_action": "api/v2/managements/push_message_histories#index",
+      "status": "covered",
+      "be_matched": true
+    },
+    {
+      "method": "?",
+      "path": "/api/v2/managements/push_messages",
+      "fe_source": "src/v2/views/PushMessage/constants.js",
+      "be_route": "/api/v2/managements/push_messages",
+      "be_action": "api/v2/managements/push_messages#index",
+      "status": "covered",
+      "be_matched": true
+    },
+    {
+      "method": "?",
+      "path": "/api/v2/managements/scenario_templates",
+      "fe_source": "src/v2/views/ScenarioSetting/constants.js",
+      "be_route": "/api/v2/managements/scenario_templates",
+      "be_action": "api/v2/managements/scenario_templates#index",
+      "status": "covered",
+      "be_matched": true
+    },
+    {
+      "method": "?",
+      "path": "/api/v2/managements/scenario_templates/:param/conversation",
+      "fe_source": "src/v2/views/ScenarioSetting/hooks/useScenario.js",
+      "be_route": "/api/v2/managements/scenario_templates/:id/conversation",
+      "be_action": "api/v2/managements/scenario_templates#detail_conversation",
+      "status": "missing",
+      "be_matched": true
+    },
+    {
+      "method": "?",
+      "path": "/api/v2/managements/selenium_results",
+      "fe_source": "src/v2/views/BotOrders/constants.js",
+      "be_route": "/api/v2/managements/selenium_results",
+      "be_action": "api/v2/managements/selenium_results#index",
+      "status": "covered",
+      "be_matched": true
+    },
+    {
+      "method": "?",
+      "path": "/api/v2/managements/sms_templates",
+      "fe_source": "src/v2/views/PushMessage/constants.js",
+      "be_route": "/api/v2/managements/sms_templates",
+      "be_action": "api/v2/managements/sms_templates#index",
+      "status": "covered",
+      "be_matched": true
+    },
+    {
+      "method": "?",
+      "path": "/api/v2/managements/subsc_store_api_configurations/test_connection",
+      "fe_source": "src/v2/views/ClientManagement/constants.js",
+      "be_route": "/api/v2/managements/subsc_store_api_configurations/test_connection",
+      "be_action": "api/v2/managements/subsc_store/api_configurations#test_connection_payload",
+      "status": "covered",
+      "be_matched": true
+    },
+    {
+      "method": "?",
+      "path": "/api/v2/managements/subsc_store_orders",
+      "fe_source": "src/v2/views/SubscStoreOrders/constants.js",
+      "be_route": "/api/v2/managements/subsc_store_orders",
+      "be_action": "api/v2/managements/subsc_store/orders#index",
+      "status": "missing",
+      "be_matched": true
+    },
+    {
+      "method": "?",
+      "path": "/api/v2/managements/system_settings",
+      "fe_source": "src/v2/views/ClientManagement/constants.js",
+      "be_route": "/api/v2/managements/system_settings",
+      "be_action": "api/v2/managements/system_settings#show",
+      "status": "missing",
+      "be_matched": true
+    },
+    {
+      "method": "?",
+      "path": "/api/v2/managements/user_chatbots",
+      "fe_source": "src/v2/views/AccountSettings/addSubUserConstants.js",
+      "be_route": "/api/v2/managements/user_chatbots",
+      "be_action": "api/v2/managements/user_chatbots#index",
+      "status": "covered",
+      "be_matched": true
+    },
+    {
+      "method": "?",
+      "path": "/api/v2/managements/users",
+      "fe_source": "src/v2/views/AccountSettings/basicSettingConstants.js",
+      "be_route": "/api/v2/managements/users",
+      "be_action": "api/v2/managements/users#index",
+      "status": "covered",
+      "be_matched": true
+    },
+    {
+      "method": "?",
+      "path": "/api/v2/payment_managements/payment_gateways",
+      "fe_source": "src/v2/views/Payment/gatewayFormConstants.js",
+      "be_route": "/api/v2/payment_managements/payment_gateways",
+      "be_action": "api/v2/payment_managements/payment_gateways#index",
+      "status": "covered",
+      "be_matched": true
+    },
+    {
+      "method": "?",
+      "path": "/api/v2/payment_managements/payment_managements",
+      "fe_source": "src/v2/views/Payment/paymentConstants.js",
+      "be_route": "",
+      "be_action": "",
+      "status": "covered",
+      "be_matched": false
+    },
+    {
+      "method": "?",
+      "path": "/api/v2/prefectures",
+      "fe_source": "src/v2/views/LpChat/chatWindow/Constants.jsx",
+      "be_route": "/api/v2/prefectures",
+      "be_action": "api/v2/prefectures#index",
+      "status": "covered",
+      "be_matched": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/v2/prefectures",
+      "fe_source": "src/v2/views/ScenarioSetting/hooks/useScenario.js",
+      "be_route": "/api/v2/prefectures",
+      "be_action": "api/v2/prefectures#index",
+      "status": "covered",
+      "be_matched": true
+    },
+    {
+      "method": "?",
+      "path": "/api/v2/refresh_token",
+      "fe_source": "src/v2/api/constants.js",
+      "be_route": "/api/v2/refresh_token",
+      "be_action": "api/v2/tokens#create",
+      "status": "covered",
+      "be_matched": true
+    },
+    {
+      "method": "?",
+      "path": "/api/v2/scenario_users/entry",
+      "fe_source": "src/v2/views/LpChat/chatWindow/Constants.jsx",
+      "be_route": "/api/v2/scenario_users/entry",
+      "be_action": "api/v2/scenario_users/scenario_users#entry",
+      "status": "covered",
+      "be_matched": true
+    },
+    {
+      "method": "?",
+      "path": "/api/v2/scenario_users/scenario_user_responses",
+      "fe_source": "src/v2/views/LpChat/chatWindow/Constants.jsx",
+      "be_route": "/api/v2/scenario_users/scenario_user_responses",
+      "be_action": "api/v2/scenario_users/scenario_user_responses#create",
+      "status": "covered",
+      "be_matched": true
+    },
+    {
+      "method": "?",
+      "path": "/api/v2/scenario_users/scenario_user_responses/change_order_items",
+      "fe_source": "src/v2/views/LpChat/chatWindow/Constants.jsx",
+      "be_route": "/api/v2/scenario_users/scenario_user_responses/change_order_items",
+      "be_action": "api/v2/scenario_users/scenario_user_responses#change_order_items",
+      "status": "covered",
+      "be_matched": true
+    },
+    {
+      "method": "?",
+      "path": "/api/v2/scenario_users/scenario_user_responses/confirm_order",
+      "fe_source": "src/v2/views/LpChat/chatWindow/Constants.jsx",
+      "be_route": "/api/v2/scenario_users/scenario_user_responses/confirm_order",
+      "be_action": "api/v2/scenario_users/scenario_user_responses#confirm_order",
+      "status": "covered",
+      "be_matched": true
+    },
+    {
+      "method": "?",
+      "path": "/api/v2/scenario_users/scenario_user_responses/create_order",
+      "fe_source": "src/v2/views/LpChat/chatWindow/Constants.jsx",
+      "be_route": "/api/v2/scenario_users/scenario_user_responses/create_order",
+      "be_action": "api/v2/scenario_users/scenario_user_responses#create_order",
+      "status": "covered",
+      "be_matched": true
+    },
+    {
+      "method": "?",
+      "path": "/api/v2/scenario_users/scenario_user_responses/payment_config",
+      "fe_source": "src/v2/views/LpChat/chatWindow/Constants.jsx",
+      "be_route": "/api/v2/scenario_users/scenario_user_responses/payment_config",
+      "be_action": "api/v2/scenario_users/scenario_user_responses#payment_config",
+      "status": "covered",
+      "be_matched": true
+    },
+    {
+      "method": "?",
+      "path": "/api/v2/scenario_users/scenario_user_responses/selenium_results",
+      "fe_source": "src/v2/views/LpChat/chatWindow/Constants.jsx",
+      "be_route": "/api/v2/scenario_users/scenario_user_responses/selenium_results",
+      "be_action": "api/v2/scenario_users/scenario_user_responses#selenium_results",
+      "status": "covered",
+      "be_matched": true
+    },
+    {
+      "method": "?",
+      "path": "/api/v2/scenario_users/scenario_user_responses/token_failures",
+      "fe_source": "src/v2/views/LpChat/chatWindow/Constants.jsx",
+      "be_route": "/api/v2/scenario_users/scenario_user_responses/token_failures",
+      "be_action": "api/v2/scenario_users/scenario_user_responses#token_failures",
+      "status": "covered",
+      "be_matched": true
+    },
+    {
+      "method": "?",
+      "path": "/api/v2/scenario_users/scenario_user_responses/zeus_config",
+      "fe_source": "src/v2/views/LpChat/chatWindow/Constants.jsx",
+      "be_route": "/api/v2/scenario_users/scenario_user_responses/zeus_config",
+      "be_action": "api/v2/scenario_users/scenario_user_responses#zeus_config",
+      "status": "covered",
+      "be_matched": true
+    },
+    {
+      "method": "?",
+      "path": "/api/v2/scenario_users/scenario_user_responses_message",
+      "fe_source": "src/v2/views/LpChat/chatWindow/Constants.jsx",
+      "be_route": "/api/v2/scenario_users/scenario_user_responses_message",
+      "be_action": "api/v2/scenario_users/scenario_user_responses_message#create",
+      "status": "covered",
+      "be_matched": true
+    },
+    {
+      "method": "?",
+      "path": "/api/v2/scenario_users/scenario_user_responses_status",
+      "fe_source": "src/v2/views/LpChat/chatWindow/Constants.jsx",
+      "be_route": "/api/v2/scenario_users/scenario_user_responses_status",
+      "be_action": "api/v2/scenario_users/scenario_user_responses_status#update",
+      "status": "covered",
+      "be_matched": true
+    },
+    {
+      "method": "?",
+      "path": "/api/v2/scenario_users/tracking",
+      "fe_source": "src/v2/views/LpChat/chatWindow/Constants.jsx",
+      "be_route": "/api/v2/scenario_users/tracking",
+      "be_action": "api/v2/scenario_users/scenario_users#tracking",
+      "status": "covered",
+      "be_matched": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/v2/shopify/cart_create",
+      "fe_source": "src/v2/views/LpChat/utils/ShopifyUtils.js",
+      "be_route": "/api/v2/shopify/cart_create",
+      "be_action": "api/v2/shopify/carts#cart_create",
+      "status": "missing",
+      "be_matched": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/v2/shopify/product_variants",
+      "fe_source": "src/v2/views/ScenarioSetting/ShopifyReferencePopup.jsx",
+      "be_route": "/api/v2/shopify/product_variants",
+      "be_action": "api/v2/shopify/carts#product_variants",
+      "status": "covered",
+      "be_matched": true
+    },
+    {
+      "method": "?",
+      "path": "/api/v2/sign_in",
+      "fe_source": "src/v2/api/constants.js",
+      "be_route": "/api/v2/sign_in",
+      "be_action": "api/v2/sessions#create",
+      "status": "covered",
+      "be_matched": true
+    },
+    {
+      "method": "?",
+      "path": "/api/v2/towns",
+      "fe_source": "src/v2/views/LpChat/chatWindow/Constants.jsx",
+      "be_route": "/api/v2/towns",
+      "be_action": "api/v2/prefectures#get_towns",
+      "status": "missing",
+      "be_matched": true
+    },
+    {
+      "method": "?",
+      "path": "/api/v2/users/registrations",
+      "fe_source": "src/v2/views/UserManagement/constants.js",
+      "be_route": "/api/v2/users/registrations",
+      "be_action": "api/v2/users/registrations#index",
+      "status": "missing",
+      "be_matched": true
+    },
+    {
+      "method": "PUT/POST",
+      "path": "api/v1/managements/chatbots/:id/design_settings",
+      "fe_source": "src/v2/views/DesignSetting/api.js",
+      "be_route": "",
+      "be_action": "",
+      "status": "v1-only",
+      "be_matched": false
+    }
+  ]
+}

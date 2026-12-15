@@ -1,0 +1,1390 @@
+{
+  "endpoints": [
+    {
+      "method": "GET",
+      "path": "/api/v2/analytics/chatbot_usages/message",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/Dashboard/constants.js",
+      "be_route": "",
+      "be_action": ""
+    },
+    {
+      "method": "GET",
+      "path": "/api/v2/analytics/chatbot_usages/user",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/Dashboard/constants.js",
+      "be_route": "",
+      "be_action": ""
+    },
+    {
+      "method": "GET",
+      "path": "/api/v2/analytics/scenario_counts",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/Report/constants.js",
+      "be_route": "",
+      "be_action": ""
+    },
+    {
+      "method": "GET",
+      "path": "/api/v2/analytics/scenario_counts/:id",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/LpChat/chatWindow/Constants.jsx",
+      "be_route": "/api/v2/analytics/scenario_counts/:id",
+      "be_action": "api/v2/analytics/scenario_counts#show"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v2/analytics/scenario_counts/:id",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/LpChat/chatWindow/Constants.jsx",
+      "be_route": "/api/v2/analytics/scenario_counts/:id",
+      "be_action": "api/v2/analytics/scenario_counts#update"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v2/analytics/scenario_counts/:id",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/LpChat/chatWindow/Constants.jsx",
+      "be_route": "/api/v2/analytics/scenario_counts/:id",
+      "be_action": "api/v2/analytics/scenario_counts#update"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v2/analytics/users",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/Dashboard/constants.js",
+      "be_route": "/api/v2/analytics/users",
+      "be_action": "api/v2/analytics/users#index"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v2/chatbot_settings/withdrawal_preventions",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/AdvanceSetting/withdrawalPreventionConstants.js",
+      "be_route": "",
+      "be_action": ""
+    },
+    {
+      "method": "GET",
+      "path": "/api/v2/chatbot_settings/withdrawal_preventions/:id",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/LpChat/chatWindow/Constants.jsx",
+      "be_route": "/api/v2/chatbot_settings/withdrawal_preventions/:id",
+      "be_action": "api/v2/chatbot_settings/withdrawal_preventions#show"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v2/chatbot_settings/withdrawal_preventions/:id",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/LpChat/chatWindow/Constants.jsx",
+      "be_route": "/api/v2/chatbot_settings/withdrawal_preventions/:id",
+      "be_action": "api/v2/chatbot_settings/withdrawal_preventions#update"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v2/chatbot_settings/withdrawal_preventions/:id",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/LpChat/chatWindow/Constants.jsx",
+      "be_route": "/api/v2/chatbot_settings/withdrawal_preventions/:id",
+      "be_action": "api/v2/chatbot_settings/withdrawal_preventions#update"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v2/cities",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/LpChat/chatWindow/Constants.jsx",
+      "be_route": "/api/v2/cities",
+      "be_action": "api/v2/prefectures#get_cities"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v2/get_address_from_zip_code",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/ClientManagement/utils/fetchAddressFromZipCode.js",
+      "be_route": "",
+      "be_action": ""
+    },
+    {
+      "method": "POST",
+      "path": "/api/v2/instagram_connect",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/api/constants.js",
+      "be_route": "/api/v2/instagram_connect",
+      "be_action": "api/v2/instagram_settings#connect"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v2/jp_convert",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/LpChat/utils/messages/japaneseConverter.js",
+      "be_route": "",
+      "be_action": ""
+    },
+    {
+      "method": "POST",
+      "path": "/api/v2/logout_fb",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/api/constants.js",
+      "be_route": "/api/v2/logout_fb",
+      "be_action": "api/v2/instagram_settings#logout_fb"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v2/managements/chat_log",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/Report/constants.js",
+      "be_route": "",
+      "be_action": ""
+    },
+    {
+      "method": "GET",
+      "path": "/api/v2/managements/chat_log/statistic",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/Report/constants.js",
+      "be_route": "/api/v2/managements/chat_log/statistic",
+      "be_action": "api/v2/managements/chat_log#statistic"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v2/managements/chatbots",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/BotManagement/botDemoConstants.js",
+      "be_route": "/api/v2/managements/chatbots",
+      "be_action": "api/v2/managements/chatbots#index"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v2/managements/chatbots",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/DesignSetting/api.js",
+      "be_route": "",
+      "be_action": ""
+    },
+    {
+      "method": "GET",
+      "path": "/api/v2/managements/chatbots/:chatbot_id/scenarios/:id/conversation",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/ScenarioSetting/hooks/useScenario.js",
+      "be_route": "/api/v2/managements/chatbots/:chatbot_id/scenarios/:id/conversation",
+      "be_action": "api/v2/managements/scenarios#detail_conversation"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v2/managements/chatbots/:chatbot_id/scenarios/:id/conversation",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/ScenarioSetting/hooks/useScenario.js",
+      "be_route": "/api/v2/managements/chatbots/:chatbot_id/scenarios/:id/conversation",
+      "be_action": "api/v2/managements/scenarios#conversation"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v2/managements/chatbots/:chatbot_id/scenarios/:id/preview",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/Report/ChatLog/BotChatLog.jsx",
+      "be_route": "/api/v2/managements/chatbots/:chatbot_id/scenarios/:id/preview",
+      "be_action": "api/v2/managements/scenarios#preview"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v2/managements/chatbots/:chatbot_id/scenarios/:id/subsc_store_catalog",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/ScenarioSetting/hooks/useScenario.js",
+      "be_route": "/api/v2/managements/chatbots/:chatbot_id/scenarios/:id/subsc_store_catalog",
+      "be_action": "api/v2/managements/scenarios#subsc_store_catalog"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v2/managements/chatbots/:chatbot_id/variables",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/PushMessage/SavePushMessageDialog.jsx",
+      "be_route": "/api/v2/managements/chatbots/:chatbot_id/variables",
+      "be_action": "api/v2/managements/variables#index"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v2/managements/chatbots/:chatbot_id/variables",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/ScenarioSetting/hooks/useScenarioMessageActions.js",
+      "be_route": "/api/v2/managements/chatbots/:chatbot_id/variables",
+      "be_action": "api/v2/managements/variables#create"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v2/managements/chatbots/:chatbot_id/variables/:id",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/VariableManagement/variableUtils.js",
+      "be_route": "/api/v2/managements/chatbots/:chatbot_id/variables/:id",
+      "be_action": "api/v2/managements/variables#destroy"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v2/managements/chatbots/:chatbot_id/variables/:id",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/VariableManagement/variableUtils.js",
+      "be_route": "/api/v2/managements/chatbots/:chatbot_id/variables/:id",
+      "be_action": "api/v2/managements/variables#show"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v2/managements/chatbots/:chatbot_id/variables/:id",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/VariableManagement/variableUtils.js",
+      "be_route": "/api/v2/managements/chatbots/:chatbot_id/variables/:id",
+      "be_action": "api/v2/managements/variables#update"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v2/managements/chatbots/:chatbot_id/variables/:id",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/VariableManagement/variableUtils.js",
+      "be_route": "/api/v2/managements/chatbots/:chatbot_id/variables/:id",
+      "be_action": "api/v2/managements/variables#update"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v2/managements/chatbots/:id",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/LpChat/chatWindow/Constants.jsx",
+      "be_route": "/api/v2/managements/chatbots/:id",
+      "be_action": "api/v2/managements/chatbots#destroy"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v2/managements/chatbots/:id",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/BotOrdersGate.jsx",
+      "be_route": "/api/v2/managements/chatbots/:id",
+      "be_action": "api/v2/managements/chatbots#show"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v2/managements/chatbots/:id",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/LpChat/chatWindow/Constants.jsx",
+      "be_route": "/api/v2/managements/chatbots/:id",
+      "be_action": "api/v2/managements/chatbots#update"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v2/managements/chatbots/:id",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/LpChat/chatWindow/Constants.jsx",
+      "be_route": "/api/v2/managements/chatbots/:id",
+      "be_action": "api/v2/managements/chatbots#update"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v2/managements/client_emails",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/AccountSettings/replyMailConstants.js",
+      "be_route": "/api/v2/managements/client_emails",
+      "be_action": "api/v2/managements/client_emails#index"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v2/managements/client_emails",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/AccountSettings/replyMailConstants.js",
+      "be_route": "/api/v2/managements/client_emails",
+      "be_action": "api/v2/managements/client_emails#create"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v2/managements/clients",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/AccountSettings/basicSettingConstants.js",
+      "be_route": "/api/v2/managements/clients",
+      "be_action": "api/v2/managements/clients#index"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v2/managements/clients",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/AccountSettings/basicSettingConstants.js",
+      "be_route": "/api/v2/managements/clients",
+      "be_action": "api/v2/managements/clients#create"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v2/managements/contact_forms/send",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/LpChat/chatWindow/Constants.jsx",
+      "be_route": "/api/v2/managements/contact_forms/send",
+      "be_action": "api/v2/managements/contact_forms#send_inquiry"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v2/managements/emails",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/ScenarioSetting/hooks/useScenario.js",
+      "be_route": "/api/v2/managements/emails",
+      "be_action": "api/v2/managements/emails#index"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v2/managements/emails",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/EmailSetting/constants.js",
+      "be_route": "/api/v2/managements/emails",
+      "be_action": "api/v2/managements/emails#create"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v2/managements/emails/:id/send_email",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/LpChat/chatWindow/Constants.jsx",
+      "be_route": "/api/v2/managements/emails/:id/send_email",
+      "be_action": "api/v2/managements/emails#send_email"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v2/managements/file",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/ScenarioSetting/FileReferencePopup.jsx",
+      "be_route": "/api/v2/managements/file",
+      "be_action": "api/v2/managements/file#index"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v2/managements/file",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/ScenarioSetting/hooks/useScenarioMessageActions.js",
+      "be_route": "/api/v2/managements/file",
+      "be_action": "api/v2/managements/file#create"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v2/managements/file/upload",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/ScenarioSetting/hooks/useScenarioMessageActions.js",
+      "be_route": "/api/v2/managements/file/upload",
+      "be_action": "api/v2/managements/file#presinged_aws"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v2/managements/get_client_with_name",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/AccountSettings/replyMailConstants.js",
+      "be_route": "/api/v2/managements/get_client_with_name",
+      "be_action": "api/v2/managements/clients#get_client_with_name"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v2/managements/get_list_chatbot_by_client",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/Payment/paymentConstants.js",
+      "be_route": "/api/v2/managements/get_list_chatbot_by_client",
+      "be_action": "api/v2/managements/chatbots#get_list_chatbot_by_client"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v2/managements/get_list_scenario_by_client",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/Report/constants.js",
+      "be_route": "/api/v2/managements/get_list_scenario_by_client",
+      "be_action": "api/v2/managements/scenarios#get_list_scenario_by_client"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v2/managements/history_click_urls",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/LpChat/chatWindow/bubbles/UserMessage.jsx",
+      "be_route": "/api/v2/managements/history_click_urls",
+      "be_action": "api/v2/managements/history_click_urls#index"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v2/managements/history_click_urls",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/LpChat/chatWindow/bubbles/UserMessage.jsx",
+      "be_route": "/api/v2/managements/history_click_urls",
+      "be_action": "api/v2/managements/history_click_urls#create"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v2/managements/order_confirm_message_templates",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/OrderConfirmTemplate/constants.js",
+      "be_route": "/api/v2/managements/order_confirm_message_templates",
+      "be_action": "api/v2/managements/order_confirm_message_templates#index"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v2/managements/order_confirm_message_templates",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/OrderConfirmTemplate/constants.js",
+      "be_route": "/api/v2/managements/order_confirm_message_templates",
+      "be_action": "api/v2/managements/order_confirm_message_templates#create"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v2/managements/payment_histories",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/clientPaymentDetailConstants.js",
+      "be_route": "/api/v2/managements/payment_histories",
+      "be_action": "api/v2/managements/payment_histories#create"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v2/managements/plans",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/ClientManagement/constants.js",
+      "be_route": "/api/v2/managements/plans",
+      "be_action": "api/v2/managements/plans#index"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v2/managements/plans",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/ClientManagement/constants.js",
+      "be_route": "/api/v2/managements/plans",
+      "be_action": "api/v2/managements/plans#create"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v2/managements/push_message_histories",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/PushMessage/constants.js",
+      "be_route": "/api/v2/managements/push_message_histories",
+      "be_action": "api/v2/managements/push_message_histories#index"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v2/managements/push_messages",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/PushMessage/constants.js",
+      "be_route": "/api/v2/managements/push_messages",
+      "be_action": "api/v2/managements/push_messages#index"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v2/managements/push_messages",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/PushMessage/constants.js",
+      "be_route": "/api/v2/managements/push_messages",
+      "be_action": "api/v2/managements/push_messages#create"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v2/managements/scenario_templates",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/ScenarioSetting/constants.js",
+      "be_route": "/api/v2/managements/scenario_templates",
+      "be_action": "api/v2/managements/scenario_templates#index"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v2/managements/scenario_templates",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/ScenarioSetting/constants.js",
+      "be_route": "/api/v2/managements/scenario_templates",
+      "be_action": "api/v2/managements/scenario_templates#create"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v2/managements/scenario_templates/:id/conversation",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/ScenarioSetting/hooks/useScenario.js",
+      "be_route": "/api/v2/managements/scenario_templates/:id/conversation",
+      "be_action": "api/v2/managements/scenario_templates#detail_conversation"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v2/managements/scenario_templates/:id/conversation",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/ScenarioSetting/hooks/useScenario.js",
+      "be_route": "/api/v2/managements/scenario_templates/:id/conversation",
+      "be_action": "api/v2/managements/scenario_templates#conversation"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v2/managements/selenium_results",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/BotOrders/constants.js",
+      "be_route": "/api/v2/managements/selenium_results",
+      "be_action": "api/v2/managements/selenium_results#index"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v2/managements/sms_templates",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/SmsTemplate/ListSmsTemplate.jsx",
+      "be_route": "",
+      "be_action": ""
+    },
+    {
+      "method": "POST",
+      "path": "/api/v2/managements/sms_templates",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/SmsTemplate/CreateSmsTemplateDialog.jsx",
+      "be_route": "",
+      "be_action": ""
+    },
+    {
+      "method": "POST",
+      "path": "/api/v2/managements/subsc_store_api_configurations/test_connection",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/ClientManagement/constants.js",
+      "be_route": "/api/v2/managements/subsc_store_api_configurations/test_connection",
+      "be_action": "api/v2/managements/subsc_store/api_configurations#test_connection_payload"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v2/managements/subsc_store_orders",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/SubscStoreOrders/api.js",
+      "be_route": "",
+      "be_action": ""
+    },
+    {
+      "method": "GET",
+      "path": "/api/v2/managements/system_settings",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/ClientManagement/constants.js",
+      "be_route": "/api/v2/managements/system_settings",
+      "be_action": "api/v2/managements/system_settings#show"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v2/managements/system_settings",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/ClientManagement/constants.js",
+      "be_route": "/api/v2/managements/system_settings",
+      "be_action": "api/v2/managements/system_settings#update"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v2/managements/system_settings",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/ClientManagement/constants.js",
+      "be_route": "/api/v2/managements/system_settings",
+      "be_action": "api/v2/managements/system_settings#update"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v2/managements/user_chatbots",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/AccountSettings/addSubUserConstants.js",
+      "be_route": "/api/v2/managements/user_chatbots",
+      "be_action": "api/v2/managements/user_chatbots#index"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v2/managements/user_chatbots",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/AccountSettings/addSubUserConstants.js",
+      "be_route": "/api/v2/managements/user_chatbots",
+      "be_action": "api/v2/managements/user_chatbots#create"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v2/managements/users",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/AccountSettings/basicSettingConstants.js",
+      "be_route": "/api/v2/managements/users",
+      "be_action": "api/v2/managements/users#index"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v2/managements/users",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/AccountSettings/basicSettingConstants.js",
+      "be_route": "/api/v2/managements/users",
+      "be_action": "api/v2/managements/users#create"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v2/payment_managements/payment_gateways",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/Payment/gatewayFormConstants.js",
+      "be_route": "/api/v2/payment_managements/payment_gateways",
+      "be_action": "api/v2/payment_managements/payment_gateways#index"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v2/payment_managements/payment_gateways",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/Payment/AddPaymentGateway.jsx",
+      "be_route": "",
+      "be_action": ""
+    },
+    {
+      "method": "GET",
+      "path": "/api/v2/payment_managements/payment_managements",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/Payment/paymentConstants.js",
+      "be_route": "",
+      "be_action": ""
+    },
+    {
+      "method": "GET",
+      "path": "/api/v2/prefectures",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/ScenarioSetting/hooks/useScenario.js",
+      "be_route": "/api/v2/prefectures",
+      "be_action": "api/v2/prefectures#index"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v2/refresh_token",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/api/constants.js",
+      "be_route": "/api/v2/refresh_token",
+      "be_action": "api/v2/tokens#create"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v2/scenario_users/entry",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/LpChat/chatWindow/Constants.jsx",
+      "be_route": "/api/v2/scenario_users/entry",
+      "be_action": "api/v2/scenario_users/scenario_users#entry"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v2/scenario_users/scenario_user_responses",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/LpChat/chatWindow/Constants.jsx",
+      "be_route": "/api/v2/scenario_users/scenario_user_responses",
+      "be_action": "api/v2/scenario_users/scenario_user_responses#create"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v2/scenario_users/scenario_user_responses/change_order_items",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/LpChat/chatWindow/Constants.jsx",
+      "be_route": "/api/v2/scenario_users/scenario_user_responses/change_order_items",
+      "be_action": "api/v2/scenario_users/scenario_user_responses#change_order_items"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v2/scenario_users/scenario_user_responses/confirm_order",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/LpChat/chatWindow/Constants.jsx",
+      "be_route": "/api/v2/scenario_users/scenario_user_responses/confirm_order",
+      "be_action": "api/v2/scenario_users/scenario_user_responses#confirm_order"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v2/scenario_users/scenario_user_responses/create_order",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/LpChat/chatWindow/Constants.jsx",
+      "be_route": "/api/v2/scenario_users/scenario_user_responses/create_order",
+      "be_action": "api/v2/scenario_users/scenario_user_responses#create_order"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v2/scenario_users/scenario_user_responses/payment_config",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/LpChat/chatWindow/Constants.jsx",
+      "be_route": "/api/v2/scenario_users/scenario_user_responses/payment_config",
+      "be_action": "api/v2/scenario_users/scenario_user_responses#payment_config"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v2/scenario_users/scenario_user_responses/selenium_results",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/LpChat/chatWindow/Constants.jsx",
+      "be_route": "/api/v2/scenario_users/scenario_user_responses/selenium_results",
+      "be_action": "api/v2/scenario_users/scenario_user_responses#selenium_results"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v2/scenario_users/scenario_user_responses/token_failures",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/LpChat/chatWindow/Constants.jsx",
+      "be_route": "/api/v2/scenario_users/scenario_user_responses/token_failures",
+      "be_action": "api/v2/scenario_users/scenario_user_responses#token_failures"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v2/scenario_users/scenario_user_responses/zeus_config",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/LpChat/chatWindow/Constants.jsx",
+      "be_route": "/api/v2/scenario_users/scenario_user_responses/zeus_config",
+      "be_action": "api/v2/scenario_users/scenario_user_responses#zeus_config"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v2/scenario_users/scenario_user_responses_message",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/LpChat/chatWindow/Constants.jsx",
+      "be_route": "/api/v2/scenario_users/scenario_user_responses_message",
+      "be_action": "api/v2/scenario_users/scenario_user_responses_message#create"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v2/scenario_users/scenario_user_responses_status",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/LpChat/chatWindow/Constants.jsx",
+      "be_route": "/api/v2/scenario_users/scenario_user_responses_status",
+      "be_action": "api/v2/scenario_users/scenario_user_responses_status#update"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v2/scenario_users/scenario_user_responses_status",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/LpChat/chatWindow/Constants.jsx",
+      "be_route": "/api/v2/scenario_users/scenario_user_responses_status",
+      "be_action": "api/v2/scenario_users/scenario_user_responses_status#create"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v2/scenario_users/tracking",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/LpChat/chatWindow/Constants.jsx",
+      "be_route": "/api/v2/scenario_users/tracking",
+      "be_action": "api/v2/scenario_users/scenario_users#tracking"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v2/shopify/cart_create",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/LpChat/utils/ShopifyUtils.js",
+      "be_route": "/api/v2/shopify/cart_create",
+      "be_action": "api/v2/shopify/carts#cart_create"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v2/shopify/product_variants",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/ScenarioSetting/ShopifyReferencePopup.jsx",
+      "be_route": "/api/v2/shopify/product_variants",
+      "be_action": "api/v2/shopify/carts#product_variants"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v2/sign_in",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/api/constants.js",
+      "be_route": "/api/v2/sign_in",
+      "be_action": "api/v2/sessions#create"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v2/towns",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/LpChat/chatWindow/Constants.jsx",
+      "be_route": "/api/v2/towns",
+      "be_action": "api/v2/prefectures#get_towns"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v2/users/registrations",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/UserManagement/constants.js",
+      "be_route": "/api/v2/users/registrations",
+      "be_action": "api/v2/users/registrations#index"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v2/users/registrations",
+      "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/UserManagement/constants.js",
+      "be_route": "/api/v2/users/registrations",
+      "be_action": "api/v2/users/registrations#create"
+    }
+  ],
+  "by_domain": {
+    "remaining": [
+      {
+        "method": "GET",
+        "path": "/api/v2/chatbot_settings/withdrawal_preventions",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/AdvanceSetting/withdrawalPreventionConstants.js",
+        "be_route": "",
+        "be_action": ""
+      },
+      {
+        "method": "GET",
+        "path": "/api/v2/chatbot_settings/withdrawal_preventions/:id",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/LpChat/chatWindow/Constants.jsx",
+        "be_route": "/api/v2/chatbot_settings/withdrawal_preventions/:id",
+        "be_action": "api/v2/chatbot_settings/withdrawal_preventions#show"
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/v2/chatbot_settings/withdrawal_preventions/:id",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/LpChat/chatWindow/Constants.jsx",
+        "be_route": "/api/v2/chatbot_settings/withdrawal_preventions/:id",
+        "be_action": "api/v2/chatbot_settings/withdrawal_preventions#update"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/v2/chatbot_settings/withdrawal_preventions/:id",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/LpChat/chatWindow/Constants.jsx",
+        "be_route": "/api/v2/chatbot_settings/withdrawal_preventions/:id",
+        "be_action": "api/v2/chatbot_settings/withdrawal_preventions#update"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v2/cities",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/LpChat/chatWindow/Constants.jsx",
+        "be_route": "/api/v2/cities",
+        "be_action": "api/v2/prefectures#get_cities"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v2/get_address_from_zip_code",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/ClientManagement/utils/fetchAddressFromZipCode.js",
+        "be_route": "",
+        "be_action": ""
+      },
+      {
+        "method": "POST",
+        "path": "/api/v2/jp_convert",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/LpChat/utils/messages/japaneseConverter.js",
+        "be_route": "",
+        "be_action": ""
+      },
+      {
+        "method": "GET",
+        "path": "/api/v2/managements/client_emails",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/AccountSettings/replyMailConstants.js",
+        "be_route": "/api/v2/managements/client_emails",
+        "be_action": "api/v2/managements/client_emails#index"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v2/managements/client_emails",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/AccountSettings/replyMailConstants.js",
+        "be_route": "/api/v2/managements/client_emails",
+        "be_action": "api/v2/managements/client_emails#create"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v2/managements/contact_forms/send",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/LpChat/chatWindow/Constants.jsx",
+        "be_route": "/api/v2/managements/contact_forms/send",
+        "be_action": "api/v2/managements/contact_forms#send_inquiry"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v2/managements/emails",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/ScenarioSetting/hooks/useScenario.js",
+        "be_route": "/api/v2/managements/emails",
+        "be_action": "api/v2/managements/emails#index"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v2/managements/emails",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/EmailSetting/constants.js",
+        "be_route": "/api/v2/managements/emails",
+        "be_action": "api/v2/managements/emails#create"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v2/managements/emails/:id/send_email",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/LpChat/chatWindow/Constants.jsx",
+        "be_route": "/api/v2/managements/emails/:id/send_email",
+        "be_action": "api/v2/managements/emails#send_email"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v2/managements/file",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/ScenarioSetting/FileReferencePopup.jsx",
+        "be_route": "/api/v2/managements/file",
+        "be_action": "api/v2/managements/file#index"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v2/managements/file",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/ScenarioSetting/hooks/useScenarioMessageActions.js",
+        "be_route": "/api/v2/managements/file",
+        "be_action": "api/v2/managements/file#create"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v2/managements/file/upload",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/ScenarioSetting/hooks/useScenarioMessageActions.js",
+        "be_route": "/api/v2/managements/file/upload",
+        "be_action": "api/v2/managements/file#presinged_aws"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v2/managements/get_client_with_name",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/AccountSettings/replyMailConstants.js",
+        "be_route": "/api/v2/managements/get_client_with_name",
+        "be_action": "api/v2/managements/clients#get_client_with_name"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v2/managements/get_list_chatbot_by_client",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/Payment/paymentConstants.js",
+        "be_route": "/api/v2/managements/get_list_chatbot_by_client",
+        "be_action": "api/v2/managements/chatbots#get_list_chatbot_by_client"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v2/managements/get_list_scenario_by_client",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/Report/constants.js",
+        "be_route": "/api/v2/managements/get_list_scenario_by_client",
+        "be_action": "api/v2/managements/scenarios#get_list_scenario_by_client"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v2/managements/history_click_urls",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/LpChat/chatWindow/bubbles/UserMessage.jsx",
+        "be_route": "/api/v2/managements/history_click_urls",
+        "be_action": "api/v2/managements/history_click_urls#index"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v2/managements/history_click_urls",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/LpChat/chatWindow/bubbles/UserMessage.jsx",
+        "be_route": "/api/v2/managements/history_click_urls",
+        "be_action": "api/v2/managements/history_click_urls#create"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v2/managements/order_confirm_message_templates",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/OrderConfirmTemplate/constants.js",
+        "be_route": "/api/v2/managements/order_confirm_message_templates",
+        "be_action": "api/v2/managements/order_confirm_message_templates#index"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v2/managements/order_confirm_message_templates",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/OrderConfirmTemplate/constants.js",
+        "be_route": "/api/v2/managements/order_confirm_message_templates",
+        "be_action": "api/v2/managements/order_confirm_message_templates#create"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v2/managements/payment_histories",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/clientPaymentDetailConstants.js",
+        "be_route": "/api/v2/managements/payment_histories",
+        "be_action": "api/v2/managements/payment_histories#create"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v2/managements/plans",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/ClientManagement/constants.js",
+        "be_route": "/api/v2/managements/plans",
+        "be_action": "api/v2/managements/plans#index"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v2/managements/plans",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/ClientManagement/constants.js",
+        "be_route": "/api/v2/managements/plans",
+        "be_action": "api/v2/managements/plans#create"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v2/managements/push_message_histories",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/PushMessage/constants.js",
+        "be_route": "/api/v2/managements/push_message_histories",
+        "be_action": "api/v2/managements/push_message_histories#index"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v2/managements/push_messages",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/PushMessage/constants.js",
+        "be_route": "/api/v2/managements/push_messages",
+        "be_action": "api/v2/managements/push_messages#index"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v2/managements/push_messages",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/PushMessage/constants.js",
+        "be_route": "/api/v2/managements/push_messages",
+        "be_action": "api/v2/managements/push_messages#create"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v2/managements/sms_templates",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/SmsTemplate/ListSmsTemplate.jsx",
+        "be_route": "",
+        "be_action": ""
+      },
+      {
+        "method": "POST",
+        "path": "/api/v2/managements/sms_templates",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/SmsTemplate/CreateSmsTemplateDialog.jsx",
+        "be_route": "",
+        "be_action": ""
+      },
+      {
+        "method": "GET",
+        "path": "/api/v2/managements/system_settings",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/ClientManagement/constants.js",
+        "be_route": "/api/v2/managements/system_settings",
+        "be_action": "api/v2/managements/system_settings#show"
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/v2/managements/system_settings",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/ClientManagement/constants.js",
+        "be_route": "/api/v2/managements/system_settings",
+        "be_action": "api/v2/managements/system_settings#update"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/v2/managements/system_settings",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/ClientManagement/constants.js",
+        "be_route": "/api/v2/managements/system_settings",
+        "be_action": "api/v2/managements/system_settings#update"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v2/managements/users",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/AccountSettings/basicSettingConstants.js",
+        "be_route": "/api/v2/managements/users",
+        "be_action": "api/v2/managements/users#index"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v2/managements/users",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/AccountSettings/basicSettingConstants.js",
+        "be_route": "/api/v2/managements/users",
+        "be_action": "api/v2/managements/users#create"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v2/payment_managements/payment_gateways",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/Payment/gatewayFormConstants.js",
+        "be_route": "/api/v2/payment_managements/payment_gateways",
+        "be_action": "api/v2/payment_managements/payment_gateways#index"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v2/payment_managements/payment_gateways",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/Payment/AddPaymentGateway.jsx",
+        "be_route": "",
+        "be_action": ""
+      },
+      {
+        "method": "GET",
+        "path": "/api/v2/payment_managements/payment_managements",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/Payment/paymentConstants.js",
+        "be_route": "",
+        "be_action": ""
+      },
+      {
+        "method": "GET",
+        "path": "/api/v2/prefectures",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/ScenarioSetting/hooks/useScenario.js",
+        "be_route": "/api/v2/prefectures",
+        "be_action": "api/v2/prefectures#index"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v2/shopify/cart_create",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/LpChat/utils/ShopifyUtils.js",
+        "be_route": "/api/v2/shopify/cart_create",
+        "be_action": "api/v2/shopify/carts#cart_create"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v2/shopify/product_variants",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/ScenarioSetting/ShopifyReferencePopup.jsx",
+        "be_route": "/api/v2/shopify/product_variants",
+        "be_action": "api/v2/shopify/carts#product_variants"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v2/towns",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/LpChat/chatWindow/Constants.jsx",
+        "be_route": "/api/v2/towns",
+        "be_action": "api/v2/prefectures#get_towns"
+      }
+    ],
+    "clients_subsc": [
+      {
+        "method": "GET",
+        "path": "/api/v2/managements/chatbots/:chatbot_id/scenarios/:id/subsc_store_catalog",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/ScenarioSetting/hooks/useScenario.js",
+        "be_route": "/api/v2/managements/chatbots/:chatbot_id/scenarios/:id/subsc_store_catalog",
+        "be_action": "api/v2/managements/scenarios#subsc_store_catalog"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v2/managements/clients",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/AccountSettings/basicSettingConstants.js",
+        "be_route": "/api/v2/managements/clients",
+        "be_action": "api/v2/managements/clients#index"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v2/managements/clients",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/AccountSettings/basicSettingConstants.js",
+        "be_route": "/api/v2/managements/clients",
+        "be_action": "api/v2/managements/clients#create"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v2/managements/subsc_store_api_configurations/test_connection",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/ClientManagement/constants.js",
+        "be_route": "/api/v2/managements/subsc_store_api_configurations/test_connection",
+        "be_action": "api/v2/managements/subsc_store/api_configurations#test_connection_payload"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v2/managements/subsc_store_orders",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/SubscStoreOrders/api.js",
+        "be_route": "",
+        "be_action": ""
+      }
+    ],
+    "chatbots_scenarios": [
+      {
+        "method": "GET",
+        "path": "/api/v2/managements/chatbots",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/BotManagement/botDemoConstants.js",
+        "be_route": "/api/v2/managements/chatbots",
+        "be_action": "api/v2/managements/chatbots#index"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v2/managements/chatbots",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/DesignSetting/api.js",
+        "be_route": "",
+        "be_action": ""
+      },
+      {
+        "method": "GET",
+        "path": "/api/v2/managements/chatbots/:chatbot_id/scenarios/:id/conversation",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/ScenarioSetting/hooks/useScenario.js",
+        "be_route": "/api/v2/managements/chatbots/:chatbot_id/scenarios/:id/conversation",
+        "be_action": "api/v2/managements/scenarios#detail_conversation"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v2/managements/chatbots/:chatbot_id/scenarios/:id/conversation",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/ScenarioSetting/hooks/useScenario.js",
+        "be_route": "/api/v2/managements/chatbots/:chatbot_id/scenarios/:id/conversation",
+        "be_action": "api/v2/managements/scenarios#conversation"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v2/managements/chatbots/:chatbot_id/scenarios/:id/preview",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/Report/ChatLog/BotChatLog.jsx",
+        "be_route": "/api/v2/managements/chatbots/:chatbot_id/scenarios/:id/preview",
+        "be_action": "api/v2/managements/scenarios#preview"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v2/managements/chatbots/:chatbot_id/variables",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/PushMessage/SavePushMessageDialog.jsx",
+        "be_route": "/api/v2/managements/chatbots/:chatbot_id/variables",
+        "be_action": "api/v2/managements/variables#index"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v2/managements/chatbots/:chatbot_id/variables",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/ScenarioSetting/hooks/useScenarioMessageActions.js",
+        "be_route": "/api/v2/managements/chatbots/:chatbot_id/variables",
+        "be_action": "api/v2/managements/variables#create"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/v2/managements/chatbots/:chatbot_id/variables/:id",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/VariableManagement/variableUtils.js",
+        "be_route": "/api/v2/managements/chatbots/:chatbot_id/variables/:id",
+        "be_action": "api/v2/managements/variables#destroy"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v2/managements/chatbots/:chatbot_id/variables/:id",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/VariableManagement/variableUtils.js",
+        "be_route": "/api/v2/managements/chatbots/:chatbot_id/variables/:id",
+        "be_action": "api/v2/managements/variables#show"
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/v2/managements/chatbots/:chatbot_id/variables/:id",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/VariableManagement/variableUtils.js",
+        "be_route": "/api/v2/managements/chatbots/:chatbot_id/variables/:id",
+        "be_action": "api/v2/managements/variables#update"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/v2/managements/chatbots/:chatbot_id/variables/:id",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/VariableManagement/variableUtils.js",
+        "be_route": "/api/v2/managements/chatbots/:chatbot_id/variables/:id",
+        "be_action": "api/v2/managements/variables#update"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/v2/managements/chatbots/:id",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/LpChat/chatWindow/Constants.jsx",
+        "be_route": "/api/v2/managements/chatbots/:id",
+        "be_action": "api/v2/managements/chatbots#destroy"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v2/managements/chatbots/:id",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/BotOrdersGate.jsx",
+        "be_route": "/api/v2/managements/chatbots/:id",
+        "be_action": "api/v2/managements/chatbots#show"
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/v2/managements/chatbots/:id",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/LpChat/chatWindow/Constants.jsx",
+        "be_route": "/api/v2/managements/chatbots/:id",
+        "be_action": "api/v2/managements/chatbots#update"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/v2/managements/chatbots/:id",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/LpChat/chatWindow/Constants.jsx",
+        "be_route": "/api/v2/managements/chatbots/:id",
+        "be_action": "api/v2/managements/chatbots#update"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v2/managements/scenario_templates",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/ScenarioSetting/constants.js",
+        "be_route": "/api/v2/managements/scenario_templates",
+        "be_action": "api/v2/managements/scenario_templates#index"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v2/managements/scenario_templates",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/ScenarioSetting/constants.js",
+        "be_route": "/api/v2/managements/scenario_templates",
+        "be_action": "api/v2/managements/scenario_templates#create"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v2/managements/scenario_templates/:id/conversation",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/ScenarioSetting/hooks/useScenario.js",
+        "be_route": "/api/v2/managements/scenario_templates/:id/conversation",
+        "be_action": "api/v2/managements/scenario_templates#detail_conversation"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v2/managements/scenario_templates/:id/conversation",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/ScenarioSetting/hooks/useScenario.js",
+        "be_route": "/api/v2/managements/scenario_templates/:id/conversation",
+        "be_action": "api/v2/managements/scenario_templates#conversation"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v2/managements/user_chatbots",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/AccountSettings/addSubUserConstants.js",
+        "be_route": "/api/v2/managements/user_chatbots",
+        "be_action": "api/v2/managements/user_chatbots#index"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v2/managements/user_chatbots",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/AccountSettings/addSubUserConstants.js",
+        "be_route": "/api/v2/managements/user_chatbots",
+        "be_action": "api/v2/managements/user_chatbots#create"
+      }
+    ],
+    "chat_log_analytics": [
+      {
+        "method": "GET",
+        "path": "/api/v2/analytics/chatbot_usages/message",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/Dashboard/constants.js",
+        "be_route": "",
+        "be_action": ""
+      },
+      {
+        "method": "GET",
+        "path": "/api/v2/analytics/chatbot_usages/user",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/Dashboard/constants.js",
+        "be_route": "",
+        "be_action": ""
+      },
+      {
+        "method": "GET",
+        "path": "/api/v2/analytics/scenario_counts",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/Report/constants.js",
+        "be_route": "",
+        "be_action": ""
+      },
+      {
+        "method": "GET",
+        "path": "/api/v2/analytics/scenario_counts/:id",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/LpChat/chatWindow/Constants.jsx",
+        "be_route": "/api/v2/analytics/scenario_counts/:id",
+        "be_action": "api/v2/analytics/scenario_counts#show"
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/v2/analytics/scenario_counts/:id",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/LpChat/chatWindow/Constants.jsx",
+        "be_route": "/api/v2/analytics/scenario_counts/:id",
+        "be_action": "api/v2/analytics/scenario_counts#update"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/v2/analytics/scenario_counts/:id",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/LpChat/chatWindow/Constants.jsx",
+        "be_route": "/api/v2/analytics/scenario_counts/:id",
+        "be_action": "api/v2/analytics/scenario_counts#update"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v2/analytics/users",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/Dashboard/constants.js",
+        "be_route": "/api/v2/analytics/users",
+        "be_action": "api/v2/analytics/users#index"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v2/managements/chat_log",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/Report/constants.js",
+        "be_route": "",
+        "be_action": ""
+      },
+      {
+        "method": "GET",
+        "path": "/api/v2/managements/chat_log/statistic",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/Report/constants.js",
+        "be_route": "/api/v2/managements/chat_log/statistic",
+        "be_action": "api/v2/managements/chat_log#statistic"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v2/managements/selenium_results",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/BotOrders/constants.js",
+        "be_route": "/api/v2/managements/selenium_results",
+        "be_action": "api/v2/managements/selenium_results#index"
+      }
+    ],
+    "auth": [
+      {
+        "method": "POST",
+        "path": "/api/v2/instagram_connect",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/api/constants.js",
+        "be_route": "/api/v2/instagram_connect",
+        "be_action": "api/v2/instagram_settings#connect"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v2/logout_fb",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/api/constants.js",
+        "be_route": "/api/v2/logout_fb",
+        "be_action": "api/v2/instagram_settings#logout_fb"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v2/refresh_token",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/api/constants.js",
+        "be_route": "/api/v2/refresh_token",
+        "be_action": "api/v2/tokens#create"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v2/sign_in",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/api/constants.js",
+        "be_route": "/api/v2/sign_in",
+        "be_action": "api/v2/sessions#create"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v2/users/registrations",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/UserManagement/constants.js",
+        "be_route": "/api/v2/users/registrations",
+        "be_action": "api/v2/users/registrations#index"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v2/users/registrations",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/UserManagement/constants.js",
+        "be_route": "/api/v2/users/registrations",
+        "be_action": "api/v2/users/registrations#create"
+      }
+    ],
+    "scenario_users": [
+      {
+        "method": "POST",
+        "path": "/api/v2/scenario_users/entry",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/LpChat/chatWindow/Constants.jsx",
+        "be_route": "/api/v2/scenario_users/entry",
+        "be_action": "api/v2/scenario_users/scenario_users#entry"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v2/scenario_users/scenario_user_responses",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/LpChat/chatWindow/Constants.jsx",
+        "be_route": "/api/v2/scenario_users/scenario_user_responses",
+        "be_action": "api/v2/scenario_users/scenario_user_responses#create"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v2/scenario_users/scenario_user_responses/change_order_items",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/LpChat/chatWindow/Constants.jsx",
+        "be_route": "/api/v2/scenario_users/scenario_user_responses/change_order_items",
+        "be_action": "api/v2/scenario_users/scenario_user_responses#change_order_items"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v2/scenario_users/scenario_user_responses/confirm_order",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/LpChat/chatWindow/Constants.jsx",
+        "be_route": "/api/v2/scenario_users/scenario_user_responses/confirm_order",
+        "be_action": "api/v2/scenario_users/scenario_user_responses#confirm_order"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v2/scenario_users/scenario_user_responses/create_order",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/LpChat/chatWindow/Constants.jsx",
+        "be_route": "/api/v2/scenario_users/scenario_user_responses/create_order",
+        "be_action": "api/v2/scenario_users/scenario_user_responses#create_order"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v2/scenario_users/scenario_user_responses/payment_config",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/LpChat/chatWindow/Constants.jsx",
+        "be_route": "/api/v2/scenario_users/scenario_user_responses/payment_config",
+        "be_action": "api/v2/scenario_users/scenario_user_responses#payment_config"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v2/scenario_users/scenario_user_responses/selenium_results",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/LpChat/chatWindow/Constants.jsx",
+        "be_route": "/api/v2/scenario_users/scenario_user_responses/selenium_results",
+        "be_action": "api/v2/scenario_users/scenario_user_responses#selenium_results"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v2/scenario_users/scenario_user_responses/token_failures",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/LpChat/chatWindow/Constants.jsx",
+        "be_route": "/api/v2/scenario_users/scenario_user_responses/token_failures",
+        "be_action": "api/v2/scenario_users/scenario_user_responses#token_failures"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v2/scenario_users/scenario_user_responses/zeus_config",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/LpChat/chatWindow/Constants.jsx",
+        "be_route": "/api/v2/scenario_users/scenario_user_responses/zeus_config",
+        "be_action": "api/v2/scenario_users/scenario_user_responses#zeus_config"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v2/scenario_users/scenario_user_responses_message",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/LpChat/chatWindow/Constants.jsx",
+        "be_route": "/api/v2/scenario_users/scenario_user_responses_message",
+        "be_action": "api/v2/scenario_users/scenario_user_responses_message#create"
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/v2/scenario_users/scenario_user_responses_status",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/LpChat/chatWindow/Constants.jsx",
+        "be_route": "/api/v2/scenario_users/scenario_user_responses_status",
+        "be_action": "api/v2/scenario_users/scenario_user_responses_status#update"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v2/scenario_users/scenario_user_responses_status",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/LpChat/chatWindow/Constants.jsx",
+        "be_route": "/api/v2/scenario_users/scenario_user_responses_status",
+        "be_action": "api/v2/scenario_users/scenario_user_responses_status#create"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v2/scenario_users/tracking",
+        "source": "EC-ChatBot-Frontend/Instagram_Chatbot/src/v2/views/LpChat/chatWindow/Constants.jsx",
+        "be_route": "/api/v2/scenario_users/tracking",
+        "be_action": "api/v2/scenario_users/scenario_users#tracking"
+      }
+    ]
+  }
+}
