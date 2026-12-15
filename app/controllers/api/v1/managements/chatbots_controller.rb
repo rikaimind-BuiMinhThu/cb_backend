@@ -3,20 +3,18 @@ class Api::V1::Managements::ChatbotsController < ApplicationController
   skip_before_action :verify_authenticity_token, only: [:webchat_sdk, :show, :chat_body_version]
 
   def index
-    chatbots = if current_user.admin_deel?
-      Chatbot.joins(:user)
-             .joins("LEFT JOIN clients ON clients.id = users.client_id")
-             .select("chatbots.*, users.full_name as owner_name, clients.name as client_name")
-    else
-      Chatbot.joins(:user, :user_chatbots)
-             .joins("LEFT JOIN clients ON clients.id = users.client_id")
-             .where(user_chatbots: { user_id: current_user.id })
-             .select("chatbots.*, user_chatbots.role as my_authority, users.full_name as owner_name, clients.name as client_name")
-    end
+    chatbots = Chatbot.joins(:user).select("chatbots.*, users.full_name as owner_name") if current_user.admin_deel?
+    chatbots = UserChatbot.joins(:chatbot, :user)
+                          .select("chatbots.*, user_chatbots.role as my_authority, users.full_name as owner_name")
+                          .where(user_id: current_user.id) unless current_user.admin_deel?
     q = {}
     q[:bot_name_cont] = params[:name] if params[:name].present?
     q[:status_eq] = (params[:status] == 'on') ? 1 : 0 if params[:status].present? && (params[:status] == 'on' || params[:status] == 'off')
-    chatbots = chatbots.ransack(q).result(distinct: true)
+    q_ac = {}
+    q_ac[:chatbot_bot_name_cont] = params[:name] if params[:name].present?
+    q_ac[:chatbot_status_eq] = (params[:status] == 'on') ? 1 : 0 if params[:status].present? && (params[:status] == 'on' || params[:status] == 'off')
+    chatbots = chatbots.ransack(q).result(distinct: true) if current_user.admin_deel?
+    chatbots = chatbots.ransack(q_ac).result(distinct: true) unless current_user.admin_deel?
     total = chatbots.length
     chatbots = chatbots.page(params[:page]).per(10)
     unless current_user.admin_deel?
@@ -43,8 +41,8 @@ class Api::V1::Managements::ChatbotsController < ApplicationController
       chatbot.save!
       UserChatbot.create!(user: current_user, chatbot: chatbot, role: :bot_admin)
     rescue StandardError => error
-      log_request_error(error)
-      return render json: {code: 2, message: error.message}
+      Rails.logger.debug(error)
+      return render json: {code: 2, message: error}
     end
     render json: {code: 1, data: chatbot}
   end
@@ -52,12 +50,12 @@ class Api::V1::Managements::ChatbotsController < ApplicationController
   def update
     chatbot = Chatbot.find_by(id: params[:id])
     return render json: {code: 2, message: "Chatbot not found"} if chatbot.blank?
-    return render json: {code: 2, message: "No permission"} unless can_update_chatbot?(chatbot)
+    return render json: {code: 2, message: "No permission"} unless current_user.admin_deel? || current_user.id == chatbot.user_id
     ActiveRecord::Base.transaction do
       chatbot.update!(chatbot_params)
     rescue StandardError => error
-      log_request_error(error)
-      return render json: {code: 2, message: error.message}
+      Rails.logger.debug(error)
+      return render json: {code: 2, message: error}
     end
     render json: {code: 1, data: chatbot}
   end
@@ -70,8 +68,8 @@ class Api::V1::Managements::ChatbotsController < ApplicationController
       user_chatbots = UserChatbot.where(chatbot_id: params[:id]).destroy_all
       chatbot.destroy!
     rescue StandardError => error
-      log_request_error(error)
-      return render json: {code: 2, message: error.message}
+      Rails.logger.debug(error)
+      return render json: {code: 2, message: error}
     end
     render json: {code: 1, message: "Success"}
   end
@@ -127,8 +125,11 @@ class Api::V1::Managements::ChatbotsController < ApplicationController
                           role: 'bot_admin')
       render json: {code: 1, data: chatbot_dup}
     rescue StandardError => error
-      log_request_error(error)
-      return render json: {code: 2, message: error.message}
+      Rails.logger.debug(error)
+      # error.backtrace.each do |line|
+      #   Rails.logger.debug(line)
+      # end
+      return render json: {code: 2, message: error}
     end
   end
 
@@ -140,8 +141,8 @@ class Api::V1::Managements::ChatbotsController < ApplicationController
     ActiveRecord::Base.transaction do
       chatbot.update! scenario_selected: params[:scenario_selected]
     rescue StandardError => error
-      log_request_error(error)
-      return render json: {code: 2, message: error.message}
+      Rails.logger.debug(error)
+      return render json: {code: 2, message: error}
     end
     render json: {code: 1, data: chatbot}
   end
@@ -172,8 +173,8 @@ class Api::V1::Managements::ChatbotsController < ApplicationController
     ActiveRecord::Base.transaction do
       chatbot.update!(design_settings: JSON.generate(params[:design_settings].as_json)) if params[:design_settings].present?
     rescue StandardError => error
-      log_request_error(error)
-      return render json: {code: 2, message: error.message}
+      Rails.logger.debug(error)
+      return render json: {code: 2, message: error}
     end
     return render json: {code: 1, message: "Success"}
   end
@@ -232,14 +233,6 @@ class Api::V1::Managements::ChatbotsController < ApplicationController
   end
 
   private
-
-  def can_update_chatbot?(chatbot)
-    return true if current_user.admin_deel?
-    return true if current_user.id == chatbot.user_id
-
-    user_chatbot = UserChatbot.find_by(user_id: current_user.id, chatbot_id: chatbot.id)
-    user_chatbot.present? && !user_chatbot.reader?
-  end
 
   def chatbot_params
     params.require(:chatbot).permit(:title, :subtitle, :design_type,

@@ -1,7 +1,6 @@
 class Api::V1::PaymentManagements::PaymentGatewaysController < ApplicationController
   RETURN_FIELDS = [:id, :gateway_name, :payment_agency, :mode, :shop_id,
-    :merchant_code, :sp_code, :terminal_id, :client_ip, :store_id, :user_id, :is_default,
-    :token_js_url, :ipcode]
+    :merchant_code, :sp_code, :terminal_id, :client_ip, :store_id, :user_id, :is_default]
   def index
     payment_gateways = PaymentGateway.select(RETURN_FIELDS)
                                      .where(user_id: current_user.id)
@@ -20,11 +19,7 @@ class Api::V1::PaymentManagements::PaymentGatewaysController < ApplicationContro
     return render json: {code: 2, message: "No permission"} unless current_user.admin_deel? || current_user.admin_client?
     payment = PaymentGateway.new(payment_create_params)
     payment.user = current_user
-    if payment.zeus?
-      payment.is_default = :no
-    elsif current_user.payment_gateways.charge_gateways.is_default_yes.blank?
-      payment.is_default = :yes
-    end
+    payment.is_default = :yes if current_user.payment_gateways.is_default_yes.blank?
     return render json: {code: 1, data: payment} if payment.save
     render json: {code: 2, messages: payment.errors.full_messages}
   end
@@ -40,9 +35,12 @@ class Api::V1::PaymentManagements::PaymentGatewaysController < ApplicationContro
       end
       payment.update!(payment_update_params)
       render json: {code: 1, data: payment}
-    rescue StandardError => error
-      log_request_error(error)
-      render json: {code: 2, message: error.message}
+    rescue
+      Rails.logger.error(error)
+      error.backtrace.each do |line|
+        Rails.logger.error(line)
+      end
+      render json: {code: 2, message: error}
     end
   end
 
@@ -51,11 +49,14 @@ class Api::V1::PaymentManagements::PaymentGatewaysController < ApplicationContro
     return if payment.blank?
     ActiveRecord::Base.transaction do
       payment.destroy!
-      current_user.payment_gateways.charge_gateways.first&.update(is_default: :yes)
+      current_user.payment_gateways.first&.update(is_default: :yes)
       render json: {code: 1, data: payment}
-    rescue StandardError => error
-      log_request_error(error)
-      render json: {code: 2, message: error.message}
+    rescue
+      Rails.logger.error(error)
+      error.backtrace.each do |line|
+        Rails.logger.error(line)
+      end
+      render json: {code: 2, message: error}
     end
   end
 
@@ -63,16 +64,12 @@ class Api::V1::PaymentManagements::PaymentGatewaysController < ApplicationContro
 
   def payment_create_params
     params.require(:payment).permit(:gateway_name, :payment_agency, :mode, :shop_id, :shop_pass,
-      :merchant_code, :sp_code, :terminal_id, :client_ip, :store_id, :token_js_url, :ipcode)
+      :merchant_code, :sp_code, :terminal_id, :client_ip, :store_id)
   end
 
   def payment_update_params
-    permitted = params.require(:payment).permit(:gateway_name, :payment_agency, :mode, :shop_id, :shop_pass,
-      :merchant_code, :sp_code, :terminal_id, :client_ip, :store_id, :is_default, :token_js_url, :ipcode)
-    if permitted[:payment_agency] == "zeus" || PaymentGateway.find_by(id: params[:id])&.zeus?
-      permitted = permitted.except(:is_default)
-    end
-    permitted
+    params.require(:payment).permit(:gateway_name, :payment_agency, :mode, :shop_id, :shop_pass,
+      :merchant_code, :sp_code, :terminal_id, :client_ip, :store_id, :is_default)
   end
 
   def find_payment

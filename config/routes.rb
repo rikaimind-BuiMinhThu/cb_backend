@@ -15,28 +15,13 @@ Rails.application.routes.draw do
       end
       namespace :managements do
         resources :users, except: [:new, :edit]
-        resources :clients, except: [:new, :edit] do
-          resources :subsc_store_api_configurations, only: [] do
-            member do
-              post :test_connection
-              get :catalog
-              post "catalog/refresh", action: :refresh_catalog
-              get :usage
-            end
-            collection do
-              post :test_connection
-            end
-          end
-        end
-        post "subsc_store_api_configurations/test_connection",
-             to: "subsc_store_api_configurations#test_connection_payload"
+        resources :clients, except: [:new, :edit]
         get "/get_client_with_name" => "clients#get_client_with_name"
         resources :instagram_users, only: [:index, :show, :update]
         resources :chatbots, except: [:new, :edit] do
           resources :variables, except: [:new, :edit]
           resources :scenarios, except: [:new, :edit]
           get "scenarios/:id/conversation", :to => 'scenarios#detail_conversation'
-          get "scenarios/:id/subsc_store_catalog", :to => 'scenarios#subsc_store_catalog'
           post "scenarios/:id/conversation", :to => 'scenarios#conversation'
           post "scenarios/:id/duplicate", :to => 'scenarios#duplicate'
           get "scenarios/:id/preview", :to => 'scenarios#preview'
@@ -63,7 +48,6 @@ Rails.application.routes.draw do
         resources :client_emails, only: [:index, :create, :update, :destroy]
         resources :file, only: [:index, :create, :destroy]
         post "/file/upload" => "file#presinged_aws"
-        resources :push_messages, only: [:index, :create, :show, :update, :destroy]
         resources :push_message_histories, only: [:index]
         patch "push_messages/:id/subscribe" => "push_messages#subscribe"
         patch "push_messages/:id/unsubscribe" => "push_messages#unsubscribe"
@@ -75,15 +59,6 @@ Rails.application.routes.draw do
         get "scenario_templates/:id/conversation", :to => "scenario_templates#detail_conversation"
         post "scenario_templates/:id/conversation", :to => "scenario_templates#conversation"
         resources :order_confirm_message_templates, only: [:index, :show, :create, :update, :destroy]
-        resources :selenium_results, only: [:index, :show] do
-          member do
-            get :screenshot
-            get :step_screenshot
-          end
-        end
-        resources :subsc_store_api_logs, only: [:index, :show]
-        resources :subsc_store_orders, only: [:index, :show]
-        resource :system_settings, only: [:show, :update]
       end
       namespace :message_managements do
         get "message_groups/data_analyst", :to => 'message_groups#data_analyst'
@@ -151,12 +126,6 @@ Rails.application.routes.draw do
         resources :scenario_user_responses, only: [:create] do
           collection do
             post :create_order
-            get :selenium_results
-            post :token_failures
-            get :zeus_config
-            post :confirm_order
-            post :change_order_items
-            get :payment_config
           end
         end
         resources :conversions, only: [:create]
@@ -167,7 +136,6 @@ Rails.application.routes.draw do
         end
         resources :scenario_user_responses_message, only: [:create]
         post "entry", to: "scenario_users#entry"
-        post "tracking", to: "scenario_users#tracking"
       end
       get '/shopify/product_variants', to: 'shopify#product_variants'
       get '/shopify/product_variant', to: 'shopify#product_variant'
