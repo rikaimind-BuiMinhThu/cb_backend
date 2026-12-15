@@ -94,7 +94,7 @@ class Api::V2::Managements::OrderConfirmMessageTemplatesController < Application
       "lp_preset" => "ecforce",
       "preview_root_selector" => "#preview-view",
       "retry" => { "maxRetry" => 20, "delay" => 500 },
-      "error_message" => "入力エラーが発生しています。修正の上、再度お試しください。",
+      "error_message" => I18n.t("api.v2.messages.order_confirm_input_error"),
       "scroll_auto" => false
     }
   end

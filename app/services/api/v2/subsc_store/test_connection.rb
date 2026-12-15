@@ -28,7 +28,7 @@ module Api
           Rails.logger.error(
             "[Api::V2::SubscStore::TestConnection] client_id=#{@client_id} error=#{error.class}: #{error.message}"
           )
-          Api::V2::Result.unprocessable(message: error.message.presence || "接続に失敗しました")
+          Api::V2::Result.unprocessable(message: error.message.presence || I18n.t("api.v2.messages.connection_failed"))
         rescue StandardError => error
           Rails.logger.error(
             "[Api::V2::SubscStore::TestConnection] client_id=#{@client_id} error=#{error.class}: #{error.message}"

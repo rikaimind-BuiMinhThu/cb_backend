@@ -19,7 +19,7 @@ module Api
             "[Api::V2::SubscStore::RefreshCatalog] client_id=#{@client_id} config_id=#{@configuration&.id} " \
             "error=#{error.class}: #{error.message}"
           )
-          Api::V2::Result.unprocessable(message: error.message.presence || "カタログの取得に失敗しました")
+          Api::V2::Result.unprocessable(message: error.message.presence || I18n.t("api.v2.messages.catalog_refresh_failed"))
         rescue StandardError => error
           Rails.logger.error(
             "[Api::V2::SubscStore::RefreshCatalog] client_id=#{@client_id} config_id=#{@configuration&.id} " \

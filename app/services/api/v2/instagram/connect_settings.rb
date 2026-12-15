@@ -50,7 +50,7 @@ module Api
         end
 
         def update
-          instagram_account, error = owned_account("Cannot find instagram account")
+          instagram_account, error = owned_account(I18n.t("api.v2.messages.cannot_find_instagram_account"))
           return error if error
 
           unless instagram_account.update(
@@ -66,7 +66,7 @@ module Api
         end
 
         def change_status
-          instagram_account, error = owned_account("Cannot find instagram account")
+          instagram_account, error = owned_account(I18n.t("api.v2.messages.cannot_find_instagram_account"))
           return error if error
 
           instagram_setting = @params[:instagram_setting]
@@ -137,7 +137,8 @@ module Api
 
         private
 
-        def owned_account(missing = "Cannot find instagram setting")
+        def owned_account(missing = nil)
+          missing ||= I18n.t("api.v2.messages.cannot_find_instagram_setting")
           instagram_account = InstagramAccount.find_by(id: @params[:id])
           return [nil, Api::V2::Result.not_found(message: missing)] if instagram_account.blank?
           if instagram_account.user_id != @current_user.id

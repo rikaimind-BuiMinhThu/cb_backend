@@ -62,7 +62,7 @@ module Api
         def meta_error(result)
           Api::V2::Result.new(
             body: {
-              message: result.dig(:error, :message) || "Meta API request failed",
+              message: result.dig(:error, :message) || I18n.t("api.v2.messages.meta_api_request_failed"),
               meta_error: result[:error]
             },
             status: :unprocessable_entity

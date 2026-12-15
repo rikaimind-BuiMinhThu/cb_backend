@@ -45,9 +45,13 @@ class SubscStoreApiConfiguration < ApplicationRecord
     return nil unless in_use?
 
     parts = []
-    parts << "シナリオ#{scenario_usage_count}件" if scenario_usage_count.positive?
-    parts << "注文#{order_usage_count}件" if order_usage_count.positive?
-    "このAPI設定は#{parts.join('・')}に紐づいているため削除できません"
+    if scenario_usage_count.positive?
+      parts << I18n.t("api.v2.messages.subsc_store_config_in_use_scenarios", count: scenario_usage_count)
+    end
+    if order_usage_count.positive?
+      parts << I18n.t("api.v2.messages.subsc_store_config_in_use_orders", count: order_usage_count)
+    end
+    I18n.t("api.v2.messages.subsc_store_config_in_use", parts: parts.join("・"))
   end
 
   def usage_summary
@@ -98,7 +102,7 @@ class SubscStoreApiConfiguration < ApplicationRecord
 
   def refresh_catalog!
     credentials = as_credentials
-    raise SubscStore::Error, "ショップURL / クライアントID / クライアントシークレット を入力してください" unless credentials.complete?
+    raise SubscStore::Error, I18n.t("api.v2.messages.subsc_store_credentials_required") unless credentials.complete?
 
     snapshot = SubscStore::Catalog.new(SubscStore::HttpClient.new(credentials)).as_json
     update!(

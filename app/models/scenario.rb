@@ -122,14 +122,14 @@ class Scenario < ApplicationRecord
     return if client.blank?
     return if subsc_store_api_configuration&.client_id == client.id
 
-    errors.add(:subsc_store_api_configuration_id, "は所属クライアントの設定を選択してください")
+    errors.add(:subsc_store_api_configuration_id, I18n.t("api.v2.messages.subsc_store_api_config_must_belong_to_client"))
   end
 
   def subsc_store_api_configuration_required_for_api_only
     return unless requires_subsc_store_api_configuration?
     return if subsc_store_api_ready?
 
-    errors.add(:subsc_store_api_configuration_id, "を選択してください（サブスクストア APIのみ）")
+    errors.add(:subsc_store_api_configuration_id, I18n.t("api.v2.messages.subsc_store_api_config_required_for_api"))
   end
 
   def stringify_config_hash(value)

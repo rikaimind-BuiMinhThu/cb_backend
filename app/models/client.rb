@@ -66,7 +66,7 @@ class Client < ApplicationRecord
   def subsc_store_api_credentials_present
     return if subsc_store_api_credentials?
 
-    errors.add(:base, "サブスクストア API設定を1件以上登録してください（設定名 / ショップURL / クライアントID / クライアントシークレット）")
+    errors.add(:base, I18n.t("api.v2.messages.subsc_store_api_configs_required"))
   end
 
   def reply_smtp_credentials

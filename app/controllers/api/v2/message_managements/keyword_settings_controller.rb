@@ -55,7 +55,7 @@ class Api::V2::MessageManagements::KeywordSettingsController < ApplicationContro
     end
 
     if keyword.destroy
-      render_result(Api::V2::Result.ok(keyword: "Success!"))
+      render_result(Api::V2::Result.ok(keyword: I18n.t("api.v2.messages.success_2")))
     else
       render_result(Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.something_went_wrong_2")))
     end

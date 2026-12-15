@@ -1,4 +1,4 @@
-json.message "Success"
+json.message I18n.t("api.v2.messages.success")
 json.data do
   json.scenario_name @scenario.name
   json.scenario_type @scenario.scenario_type || 'payment'

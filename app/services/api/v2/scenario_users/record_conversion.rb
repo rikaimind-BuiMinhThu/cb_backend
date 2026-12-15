@@ -15,7 +15,7 @@ module Api
         def call
           scenario = Scenario.find_by(id: @scenario_id)
           unless scenario&.chatbot&.user&.client_id
-            raise ActiveRecord::RecordNotFound, "Invalid scenario id"
+            raise ActiveRecord::RecordNotFound, I18n.t("api.v2.messages.invalid_scenario_id")
           end
 
           Order.create!(

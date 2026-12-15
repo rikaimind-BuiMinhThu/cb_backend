@@ -42,7 +42,7 @@ module Api
           catalog_payload(configuration)
         rescue ::SubscStore::Error => e
           log_error("refresh_catalog", e)
-          Api::V2::Result.unprocessable(message: e.message.presence || "カタログの取得に失敗しました")
+          Api::V2::Result.unprocessable(message: e.message.presence || I18n.t("api.v2.messages.catalog_refresh_failed"))
         rescue StandardError => e
           log_error("refresh_catalog", e)
           Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.catalog_refresh_failed"))
@@ -105,7 +105,7 @@ module Api
           end
         rescue ::SubscStore::Error => e
           log_error("test_connection", e)
-          Api::V2::Result.unprocessable(message: e.message.presence || "接続に失敗しました")
+          Api::V2::Result.unprocessable(message: e.message.presence || I18n.t("api.v2.messages.connection_failed"))
         rescue StandardError => e
           log_error("test_connection", e)
           Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.connection_failed"))

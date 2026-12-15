@@ -35,7 +35,7 @@ module Api
             payment_config: purchase.payment_config
           )
           unless mapper.success?
-            message = mapper.error_message.presence || "注文内容を確認できませんでした"
+            message = mapper.error_message.presence || I18n.t("api.v2.messages.confirm_order_failed")
             log_subsc_store_api_call(
               api_action: "confirm_order",
               offer_kind: "base",
@@ -112,7 +112,7 @@ module Api
         def build_subsc_store_purchase
           conversations = @scenario.scenario_user_responses.where(user_input_id: @params[:user_id])
           credentials = @scenario.subsc_store_api_credentials
-          raise ::SubscStore::Error, "サブスクストア API設定をシナリオで選択してください" if credentials.blank?
+          raise ::SubscStore::Error, I18n.t("api.v2.messages.subsc_store_api_setting_required") if credentials.blank?
 
           purchase = ::SubscStore::Purchase.new(credentials)
           payload = ::SubscStore::OrderPayloadBuilder.new(
