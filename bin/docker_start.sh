@@ -9,7 +9,8 @@ fi
 flock tmp/bundle.lock bundle install
 bundle exec rake db:create
 bundle exec rake db:migrate
-bundle exec rake db:seed
+# Seed may call external SubscStore HTTP; don't block API boot on network hangs/failures.
+timeout 90 bundle exec rake db:seed || echo "db:seed skipped/failed (continuing)"
 
 if [ "$RAILS_ENV" = "production" ]; then
     rake assets:precompile
