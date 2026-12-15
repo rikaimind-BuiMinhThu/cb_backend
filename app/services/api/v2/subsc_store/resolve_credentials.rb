@@ -3,7 +3,7 @@ module Api
     module SubscStore
       class ResolveCredentials
         def self.call(params:, client: nil)
-          from_params = ::SubscStore::Credentials.new(
+          from_params = ::Api::V2::SubscStore::Credentials.new(
             shop_url: params[:shop_url].presence || params.dig(:subsc_store_api_configuration, :shop_url),
             client_id: params[:api_client_id].presence || params.dig(:subsc_store_api_configuration, :api_client_id),
             client_secret: params[:api_client_secret].presence || params.dig(:subsc_store_api_configuration, :api_client_secret)

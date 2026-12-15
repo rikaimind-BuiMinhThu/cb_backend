@@ -71,7 +71,7 @@ module Api
             .order(Arel.sql("field(status, #{status_orders.join(',')})"), created_at: :desc)
             .page(@page)
 
-          Api::V2::Result.ok(clients: clients, total: total)
+          ::Api::V2::Result.ok(clients: clients, total: total)
         end
       end
     end

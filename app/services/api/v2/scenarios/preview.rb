@@ -10,7 +10,7 @@ module Api
 
         def call(scenario_id:)
           scenario = Scenario.find_by(id: scenario_id)
-          return Api::V2::Result.not_found(message: I18n.t("api.v2.messages.scenario_not_found")) if scenario.blank?
+          return ::Api::V2::Result.not_found(message: I18n.t("api.v2.messages.scenario_not_found")) if scenario.blank?
 
           scenario_conversation = scenario.conversation
           variables = Variable.select(:variable_name, :default_value)
@@ -29,7 +29,7 @@ module Api
           client = client_for_chatbot(chatbot)
           client_cart_system = client&.cart_system
 
-          Api::V2::Result.ok(
+          ::Api::V2::Result.ok(
             {
               data: {
                 id: scenario.id,
@@ -86,7 +86,7 @@ module Api
                 closing_bot_icon: chatbot.closing_bot_icon,
                 use_fullwidth_chatbot_mobile: scenario.use_fullwidth_chatbot_mobile,
                 tag_firing: scenario.extra_config_hash["tag_firing"] || {},
-                param_security: ParamSecurity.config_for(scenario)
+                param_security: ::Api::V2::ParamSecurity.config_for(scenario)
               },
               all_variables: all_variables,
               design_settings: chatbot.design_settings ? JSON.parse(chatbot.design_settings) : ""

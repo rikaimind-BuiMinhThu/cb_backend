@@ -14,12 +14,12 @@ module Api
         def call
           case @action.to_sym
           when :show
-            Api::V2::Result.ok(data: { lexica_max_chrome: Lexica::ClientChromeLimit.read_global })
+            ::Api::V2::Result.ok(data: { lexica_max_chrome: ::Api::V2::Lexica::ClientChromeLimit.read_global })
           when :update
-            written = Lexica::ClientChromeLimit.write_global(@value)
-            Api::V2::Result.ok(data: { lexica_max_chrome: written })
+            written = ::Api::V2::Lexica::ClientChromeLimit.write_global(@value)
+            ::Api::V2::Result.ok(data: { lexica_max_chrome: written })
           else
-            Api::V2::Result.bad_request(message: I18n.t("api.v2.messages.unknown_action"))
+            ::Api::V2::Result.bad_request(message: I18n.t("api.v2.messages.unknown_action"))
           end
         end
       end

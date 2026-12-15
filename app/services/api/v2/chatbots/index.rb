@@ -37,7 +37,7 @@ module Api
               chatbot.status = chatbot.status == 0 ? "off" : "on"
             end
           end
-          Api::V2::Result.ok(data: chatbots, total: total)
+          ::Api::V2::Result.ok(data: chatbots, total: total)
         end
       end
     end

@@ -2,7 +2,7 @@ module Api
   module V2
     module Scenarios
       class Save
-        include Api::V2::Concerns::ScenarioContentPersistence
+        include ::Api::V2::Concerns::ScenarioContentPersistence
 
         def self.call(action:, params:, chatbot: nil, scenario_attributes: nil, scenario_id: nil)
           svc = new(params: params, chatbot: chatbot)
@@ -16,7 +16,7 @@ module Api
           when :destroy
             svc.destroy(scenario_id: scenario_id)
           else
-            Api::V2::Result.bad_request(message: I18n.t("api.v2.messages.unknown_action"))
+            ::Api::V2::Result.bad_request(message: I18n.t("api.v2.messages.unknown_action"))
           end
         end
 
@@ -47,7 +47,7 @@ module Api
           template = nil
           if @params[:template_id].present?
             template = ScenarioTemplate.find_by(id: @params[:template_id])
-            return Api::V2::Result.not_found(message: I18n.t("api.v2.messages.template_not_found")) if template.blank?
+            return ::Api::V2::Result.not_found(message: I18n.t("api.v2.messages.template_not_found")) if template.blank?
 
             template.apply_to!(scenario)
           end
@@ -56,43 +56,43 @@ module Api
             scenario.save!
             template.provision_variables_for!(scenario) if template.present?
           end
-          Api::V2::Result.ok(data: scenario)
+          ::Api::V2::Result.ok(data: scenario)
         rescue StandardError => error
           Rails.logger.debug(error)
-          Api::V2::Result.new(body: { message: error.to_s }, status: :internal_server_error)
+          ::Api::V2::Result.new(body: { message: error.to_s }, status: :internal_server_error)
         end
 
         def update(scenario_id:, scenario_attributes:)
           scenario = Scenario.find_by(id: scenario_id)
-          return Api::V2::Result.not_found(message: I18n.t("api.v2.messages.scenario_not_found")) if scenario.blank?
+          return ::Api::V2::Result.not_found(message: I18n.t("api.v2.messages.scenario_not_found")) if scenario.blank?
 
           ActiveRecord::Base.transaction do
             scenario.update!(scenario_attributes)
           end
-          Api::V2::Result.ok(data: scenario)
+          ::Api::V2::Result.ok(data: scenario)
         rescue StandardError => error
           Rails.logger.debug(error)
-          Api::V2::Result.new(body: { message: error.to_s }, status: :internal_server_error)
+          ::Api::V2::Result.new(body: { message: error.to_s }, status: :internal_server_error)
         end
 
         def destroy(scenario_id:)
           scenario = Scenario.find_by(id: scenario_id)
-          return Api::V2::Result.not_found(message: I18n.t("api.v2.messages.scenario_not_found")) if scenario.blank?
+          return ::Api::V2::Result.not_found(message: I18n.t("api.v2.messages.scenario_not_found")) if scenario.blank?
 
           ActiveRecord::Base.transaction do
             scenario.destroy!
           end
-          Api::V2::Result.ok(message: I18n.t("api.v2.messages.success"))
+          ::Api::V2::Result.ok(message: I18n.t("api.v2.messages.success"))
         rescue StandardError => error
           Rails.logger.error(
-            "[Api::V2::Scenarios::Save#destroy] scenario_id=#{scenario_id} error=#{error.class}: #{error.message}"
+            "[::Api::V2::Scenarios::Save#destroy] scenario_id=#{scenario_id} error=#{error.class}: #{error.message}"
           )
-          Api::V2::Result.new(body: { message: error.to_s }, status: :internal_server_error)
+          ::Api::V2::Result.new(body: { message: error.to_s }, status: :internal_server_error)
         end
 
         def conversation(scenario_id:)
           @scenario = Scenario.find_by(id: scenario_id)
-          return Api::V2::Result.not_found(message: I18n.t("api.v2.messages.scenario_not_found")) if @scenario.blank?
+          return ::Api::V2::Result.not_found(message: I18n.t("api.v2.messages.scenario_not_found")) if @scenario.blank?
 
           client = @chatbot.user.client
           ActiveRecord::Base.transaction do
@@ -136,7 +136,7 @@ module Api
               @scenario.is_used_crosssell = false
               @scenario.product_id_cross_sell = nil
             end
-            Lexica::ScenarioAssigner.call(scenario: @scenario, client: client, params: @params)
+            ::Api::V2::Lexica::ScenarioAssigner.call(scenario: @scenario, client: client, params: @params)
             @scenario.is_use_only_regular_order = @params[:is_use_only_regular_order]
             apply_execution_policy!(@scenario)
             @scenario.is_used_custom_css = @params[:is_used_custom_css]
@@ -170,23 +170,23 @@ module Api
             end
             assign_subsc_store_extra_config
             unless @scenario.subsc_store_product_config_complete?
-              return Api::V2::Result.unprocessable(
+              return ::Api::V2::Result.unprocessable(
                 message: I18n.t("api.v2.messages.subsc_store_product_or_course_required")
               )
             end
             @scenario.save!
           end
-          Api::V2::Result.ok(message: I18n.t("api.v2.messages.success"), data: conversation_payload)
-        rescue ParamSecurity::Error => error
+          ::Api::V2::Result.ok(message: I18n.t("api.v2.messages.success"), data: conversation_payload)
+        rescue ::Api::V2::ParamSecurity::Error => error
           Rails.logger.error(
             "[Scenarios#conversation] scenario_id=#{@scenario&.id} error=#{error.code}: #{error.message}"
           )
-          Api::V2::Result.unprocessable(message: error.message)
+          ::Api::V2::Result.unprocessable(message: error.message)
         rescue ActiveRecord::RecordInvalid => error
           Rails.logger.error(
             "[Scenarios#conversation] scenario_id=#{@scenario&.id} validation=#{error.record.errors.full_messages.join(', ')}"
           )
-          Api::V2::Result.unprocessable(
+          ::Api::V2::Result.unprocessable(
             message: error.record.errors.full_messages.join(", "),
             errors: error.record.errors.full_messages
           )
@@ -194,7 +194,7 @@ module Api
           Rails.logger.error(
             "[Scenarios#conversation] scenario_id=#{@scenario&.id} error=#{error.class}: #{error.message}"
           )
-          Api::V2::Result.new(
+          ::Api::V2::Result.new(
             body: { message: error.message.presence || error.to_s },
             status: :internal_server_error
           )

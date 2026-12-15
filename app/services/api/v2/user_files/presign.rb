@@ -14,13 +14,13 @@ module Api
         end
 
         def call
-          presigned = AmazonWebServices::UploadFileS3.new(@file_type, @user_id, @size, @timeplay).call
+          presigned = ::Api::V2::AmazonWebServices::UploadFileS3.new(@file_type, @user_id, @size, @timeplay).call
           presigned_response = JSON.parse(presigned)
           if presigned_response["status"] == 500
-            return Api::V2::Result.internal_error(message: presigned_response["message"])
+            return ::Api::V2::Result.internal_error(message: presigned_response["message"])
           end
 
-          Api::V2::Result.ok(data: presigned_response["data"]) if presigned_response["status"] == 200
+          ::Api::V2::Result.ok(data: presigned_response["data"]) if presigned_response["status"] == 200
         end
       end
     end

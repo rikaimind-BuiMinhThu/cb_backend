@@ -251,25 +251,25 @@ RSpec.describe "Api::V2 coverage gap branches", type: :request do
     Api::V2::Orders::Create.call(scenario: world.scenario, client: world.client, params: { user_id: "running-user", scenario_id: world.scenario.id })
     world.scenario.update!(execution_policy: :rpa)
     Api::V2::Orders::Create.call(scenario: world.scenario, client: world.client.reload, params: { user_id: "rpa-user", scenario_id: world.scenario.id })
-    allow(TamagoScenarioJob).to receive(:perform_async).and_raise(SubscStore::Error.new("job", body: {}, status: 422))
+    allow(TamagoScenarioJob).to receive(:perform_async).and_raise(Api::V2::SubscStore::Error.new("job", body: {}, status: 422))
     world.client.update!(cart_system: :tamago_repeat)
     Api::V2::Orders::Create.call(scenario: world.scenario, client: world.client, params: { user_id: "subsc-err", scenario_id: world.scenario.id })
 
     allow(world.scenario).to receive(:subsc_store_api_ready?).and_return(true)
     allow(world.scenario).to receive(:execution_policy_api?).and_return(true)
-    allow(world.scenario).to receive(:subsc_store_api_credentials).and_return(SubscStore::Credentials.new(shop_url: "s", client_id: "i", client_secret: "c"))
+    allow(world.scenario).to receive(:subsc_store_api_credentials).and_return(Api::V2::SubscStore::Credentials.new(shop_url: "s", client_id: "i", client_secret: "c"))
     world.client.update!(cart_system: :subsc_store)
-    allow_any_instance_of(SubscStore::ConfirmDisplayMapper).to receive(:success?).and_return(true)
+    allow_any_instance_of(Api::V2::SubscStore::ConfirmDisplayMapper).to receive(:success?).and_return(true)
     Api::V2::Orders::Confirm.call(scenario: world.scenario, client: world.client, params: { user_id: "gap-user", credit_card_token: { "token_key" => "t" } })
-    allow_any_instance_of(SubscStore::ConfirmDisplayMapper).to receive(:success?).and_return(false)
-    allow_any_instance_of(SubscStore::ConfirmDisplayMapper).to receive(:error_message).and_return("")
+    allow_any_instance_of(Api::V2::SubscStore::ConfirmDisplayMapper).to receive(:success?).and_return(false)
+    allow_any_instance_of(Api::V2::SubscStore::ConfirmDisplayMapper).to receive(:error_message).and_return("")
     Api::V2::Orders::Confirm.call(scenario: world.scenario, client: world.client, params: { user_id: "gap-user" })
-    allow_any_instance_of(SubscStore::Purchase).to receive(:confirm).and_raise(SubscStore::Error.new("cfg", body: { "message" => "x" }, status: 400))
+    allow_any_instance_of(Api::V2::SubscStore::Purchase).to receive(:confirm).and_raise(Api::V2::SubscStore::Error.new("cfg", body: { "message" => "x" }, status: 400))
     Api::V2::Orders::Confirm.call(scenario: world.scenario, client: world.client, params: { user_id: "gap-user" })
-    allow_any_instance_of(SubscStore::Purchase).to receive(:confirm).and_raise(StandardError, "boom")
+    allow_any_instance_of(Api::V2::SubscStore::Purchase).to receive(:confirm).and_raise(StandardError, "boom")
     Api::V2::Orders::Confirm.call(scenario: world.scenario, client: world.client, params: { user_id: "gap-user" })
     Api::V2::ScenarioUserResponses::PaymentConfig.call(scenario: world.scenario)
-    allow(::SubscStore::PaymentConfig).to receive(:new).and_raise(SubscStore::Error.new("pay"))
+    allow(::Api::V2::SubscStore::PaymentConfig).to receive(:new).and_raise(Api::V2::SubscStore::Error.new("pay"))
     Api::V2::ScenarioUserResponses::PaymentConfig.call(scenario: world.scenario)
     Api::V2::Orders::PaymentConfig.call(scenario: world.scenario)
 
@@ -523,7 +523,7 @@ RSpec.describe "Api::V2 coverage gap branches", type: :request do
     )
     def config.refresh_catalog!; true; end
     def config.as_credentials
-      SubscStore::Credentials.new(shop_url: shop_url, client_id: "i", client_secret: "c")
+      Api::V2::SubscStore::Credentials.new(shop_url: shop_url, client_id: "i", client_secret: "c")
     end
     relation = Object.new
     relation.define_singleton_method(:find_by) { |*| config }
@@ -547,7 +547,7 @@ RSpec.describe "Api::V2 coverage gap branches", type: :request do
 
     Api::V2::SubscStore::SaveConfiguration.call(action: :catalog, current_user: world.admin, params: { client_id: world.client.id, id: 1 })
     Api::V2::SubscStore::SaveConfiguration.call(action: :refresh_catalog, current_user: world.admin, params: { client_id: world.client.id, id: 1 })
-    def config.refresh_catalog!; raise SubscStore::Error, "cat"; end
+    def config.refresh_catalog!; raise Api::V2::SubscStore::Error, "cat"; end
     Api::V2::SubscStore::SaveConfiguration.call(action: :refresh_catalog, current_user: world.admin, params: { client_id: world.client.id, id: 1 })
     def config.refresh_catalog!; raise StandardError, "cat2"; end
     Api::V2::SubscStore::SaveConfiguration.call(action: :refresh_catalog, current_user: world.admin, params: { client_id: world.client.id, id: 1 })
@@ -557,22 +557,22 @@ RSpec.describe "Api::V2 coverage gap branches", type: :request do
       action: :test_connection_payload, current_user: world.admin,
       params: { shop_url: "https://shop.example", api_client_id: "i", api_client_secret: "c" }
     )
-    allow_any_instance_of(SubscStore::Auth).to receive(:access_token).and_return(nil)
+    allow_any_instance_of(Api::V2::SubscStore::Auth).to receive(:access_token).and_return(nil)
     Api::V2::SubscStore::SaveConfiguration.call(
       action: :test_connection_payload, current_user: world.admin,
       params: { shop_url: "https://shop.example", api_client_id: "i", api_client_secret: "c" }
     )
-    allow_any_instance_of(SubscStore::Auth).to receive(:access_token).and_raise(SubscStore::Error, "auth")
+    allow_any_instance_of(Api::V2::SubscStore::Auth).to receive(:access_token).and_raise(Api::V2::SubscStore::Error, "auth")
     Api::V2::SubscStore::SaveConfiguration.call(
       action: :test_connection_payload, current_user: world.admin,
       params: { shop_url: "https://shop.example", api_client_id: "i", api_client_secret: "c" }
     )
-    allow_any_instance_of(SubscStore::Auth).to receive(:access_token).and_raise(StandardError, "auth2")
+    allow_any_instance_of(Api::V2::SubscStore::Auth).to receive(:access_token).and_raise(StandardError, "auth2")
     Api::V2::SubscStore::SaveConfiguration.call(
       action: :test_connection_payload, current_user: world.admin,
       params: { shop_url: "https://shop.example", api_client_id: "i", api_client_secret: "c" }
     )
-    allow_any_instance_of(SubscStore::Auth).to receive(:access_token).and_return("token")
+    allow_any_instance_of(Api::V2::SubscStore::Auth).to receive(:access_token).and_return("token")
 
     order = Order.create!(client_id: world.client.id, scenario_id: world.scenario.id, user_input_id: "list-1", bot_type: :web)
     fake = SubscStoreApiLog.for_chatbot(world.chatbot.id)
@@ -640,7 +640,7 @@ RSpec.describe "Api::V2 coverage gap branches", type: :request do
     Api::V2::ScenarioUserResponses::Create.call(scenario: world.scenario, client: world.client, params: { scenario_id: world.scenario.id, user_id: "c-1", message: { conditions: [], message_content: [{ text_input: { save_input_content: "x" } }] } })
     Api::V2::ScenarioUserResponses::CreateRecords.call(client: world.client, params: { scenario_id: world.scenario.id, user_id: "c-2", message: { conditions: [], message_content: [{ text_input: { save_input_content: "x" } }] } })
 
-    allow(world.scenario).to receive(:subsc_store_api_credentials).and_return(SubscStore::Credentials.new(shop_url: "s", client_id: "i", client_secret: "c"))
+    allow(world.scenario).to receive(:subsc_store_api_credentials).and_return(Api::V2::SubscStore::Credentials.new(shop_url: "s", client_id: "i", client_secret: "c"))
     allow(world.scenario).to receive(:subsc_store_api_ready?).and_return(true)
     allow(world.scenario).to receive(:execution_policy_api?).and_return(true)
     world.client.update!(cart_system: :subsc_store)
@@ -650,14 +650,14 @@ RSpec.describe "Api::V2 coverage gap branches", type: :request do
     allow(world.scenario).to receive(:subsc_store_api_ready?).and_return(false)
     Api::V2::Orders::ChangeItems.call(scenario: world.scenario, client: world.client, params: { user_id: "chg-1", items: [{ product_id: 1, quantity: 1 }] })
     allow(world.scenario).to receive(:subsc_store_api_ready?).and_return(true)
-    allow_any_instance_of(SubscStore::OrderChange).to receive(:confirm_and_execute).and_raise(SubscStore::Error.new("chg", body: { "e" => 1 }))
+    allow_any_instance_of(Api::V2::SubscStore::OrderChange).to receive(:confirm_and_execute).and_raise(Api::V2::SubscStore::Error.new("chg", body: { "e" => 1 }))
     Api::V2::Orders::ChangeItems.call(scenario: world.scenario, client: world.client, params: { user_id: "chg-1", after_items: [ActionController::Parameters.new(product_id: 1, quantity: 2)] })
 
-    allow(world.scenario).to receive(:subsc_store_api_credentials).and_return(SubscStore::Credentials.new(shop_url: "s", client_id: "i", client_secret: "c"))
+    allow(world.scenario).to receive(:subsc_store_api_credentials).and_return(Api::V2::SubscStore::Credentials.new(shop_url: "s", client_id: "i", client_secret: "c"))
     Api::V2::Scenarios::Catalog.call(action: :subsc_store_catalog, chatbot: world.chatbot, params: { id: world.scenario.id })
-    allow(::SubscStore::Catalog).to receive(:new).and_raise(SubscStore::Error, "cat")
+    allow(::Api::V2::SubscStore::Catalog).to receive(:new).and_raise(Api::V2::SubscStore::Error, "cat")
     Api::V2::Scenarios::Catalog.call(action: :subsc_store_catalog, chatbot: world.chatbot, params: { id: world.scenario.id })
-    allow(::SubscStore::Catalog).to receive(:new).and_call_original
+    allow(::Api::V2::SubscStore::Catalog).to receive(:new).and_call_original
     client_bot = Chatbot.create!(user: world.admin_client_user, bot_name: "CB#{SecureRandom.hex(2)}", title: "T", subtitle: "S", design_type: :pop, main_color: :pink, status: :off)
     Scenario.create!(chatbot: client_bot, name: "CS#{SecureRandom.hex(2)}", scenario_type: "faq")
     Api::V2::Scenarios::Catalog.call(action: :list_by_client, current_user: world.admin_client_user, params: { client_id: world.client.id })
@@ -745,9 +745,9 @@ RSpec.describe "Api::V2 coverage gap branches", type: :request do
     Api::V2::Analytics::ChatbotUsage.call(current_user: world.admin, kind: "live_comment_received", begin_date: Date.today, end_date: Date.today, page: 1, client_name: world.client.name)
 
     Api::V2::SeleniumResults::List.call(chatbot_id: world.chatbot.id, client_id: world.client.id, filters: {})
-    allow(Lexica::BotOrders).to receive(:list).and_return({ error: "bad" })
+    allow(Api::V2::Lexica::BotOrders).to receive(:list).and_return({ error: "bad" })
     Api::V2::SeleniumResults::List.call(chatbot_id: world.chatbot.id, client_id: world.client.id, filters: {})
-    allow(Lexica::BotOrders).to receive(:find_row).and_return({ id: 1 })
+    allow(Api::V2::Lexica::BotOrders).to receive(:find_row).and_return({ id: 1 })
     Api::V2::SeleniumResults::Show.call(chatbot_id: world.chatbot.id, client_id: world.client.id, id: 1)
     get "/api/v2/managements/selenium_results", headers: headers
     get "/api/v2/managements/selenium_results/1", headers: headers
@@ -758,7 +758,7 @@ RSpec.describe "Api::V2 coverage gap branches", type: :request do
     Api::V2::Orders::LexicaStatus.call(scenario: world.scenario, client: world.client, params: { user_id: "gap-user" }, action: :selenium_results)
     allow(world.client).to receive(:lexica?).and_return(true)
     Api::V2::Orders::LexicaStatus.call(scenario: world.scenario, client: world.client, params: { user_id: "gap-user" }, action: :zeus_config)
-    allow(Lexica::ClientChromeLimit).to receive(:write_global).and_return(3) if Lexica::ClientChromeLimit.respond_to?(:write_global)
+    allow(Api::V2::Lexica::ClientChromeLimit).to receive(:write_global).and_return(3) if Api::V2::Lexica::ClientChromeLimit.respond_to?(:write_global)
     Api::V2::SystemSettings::LexicaChromeLimit.call(action: :update, value: 3)
 
     Api::V2::Shopify::Cart.call(action: :cart_create, current_user: world.admin, params: { uuid: "u1", lines: [] })

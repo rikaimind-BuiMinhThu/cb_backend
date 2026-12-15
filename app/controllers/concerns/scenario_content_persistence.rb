@@ -96,7 +96,7 @@ module ScenarioContentPersistence
     }.compact
 
     if params.key?(:param_security) || params.key?("param_security")
-      incoming[:param_security] = ParamSecurity.validate_config!(params[:param_security])
+      incoming[:param_security] = Api::V2::ParamSecurity.validate_config!(params[:param_security])
     end
 
     extra = record.extra_config_hash.merge(incoming)

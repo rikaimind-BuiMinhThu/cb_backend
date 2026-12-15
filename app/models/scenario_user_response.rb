@@ -38,10 +38,10 @@ class ScenarioUserResponse < ApplicationRecord
     payload = {
       exp: (Time.current + 72.hours).to_i,
     }
-    security = ParamSecurity.config_for(scenario)
-    covered = ParamSecurity.covers?(security, data_input_name)
-    if covered && ParamSecurity.encrypt_mode?(security) && ParamSecurity.ciphertext?(value)
-      value = ParamSecurity.decrypt!(value, security)
+    security = Api::V2::ParamSecurity.config_for(scenario)
+    covered = Api::V2::ParamSecurity.covers?(security, data_input_name)
+    if covered && Api::V2::ParamSecurity.encrypt_mode?(security) && Api::V2::ParamSecurity.ciphertext?(value)
+      value = Api::V2::ParamSecurity.decrypt!(value, security)
     end
     skip_jwt = covered
 

@@ -13,7 +13,7 @@ module Api
         end
 
         def call
-          outcome = Lexica::BotOrders.list(
+          outcome = ::Api::V2::Lexica::BotOrders.list(
             chatbot_id: @chatbot_id,
             client_id: @client_id,
             result: @filters[:result],
@@ -24,10 +24,10 @@ module Api
           )
           if outcome[:error]
             error_body = outcome[:error].is_a?(Hash) ? outcome[:error] : { message: outcome[:error].to_s }
-            return Api::V2::Result.new(body: error_body, status: :unprocessable_entity)
+            return ::Api::V2::Result.new(body: error_body, status: :unprocessable_entity)
           end
 
-          Api::V2::Result.ok(data: outcome[:data], total: outcome[:total])
+          ::Api::V2::Result.ok(data: outcome[:data], total: outcome[:total])
         end
       end
     end

@@ -103,7 +103,7 @@ RSpec.describe "Api::V2 last coverage gaps", type: :request do
     get "/api/v2/managements/clients/#{world.client.id}", headers: headers
     get "/api/v2/managements/clients/#{world.client.id}/subsc_store_api_configurations/9/catalog", headers: json_headers_for(world.staff)
     Api::V2::SubscStore::RefreshCatalog.call(configuration: config, client_id: world.client.id)
-    def config.refresh_catalog!; raise SubscStore::Error, ""; end
+    def config.refresh_catalog!; raise Api::V2::SubscStore::Error, ""; end
     Api::V2::SubscStore::RefreshCatalog.call(configuration: config, client_id: world.client.id)
     allow_any_instance_of(Client).to receive(:subsc_store_api_configurations).and_call_original
 
@@ -344,17 +344,17 @@ RSpec.describe "Api::V2 last coverage gaps", type: :request do
     allow(ScenarioUserResponse).to receive(:where).and_raise(StandardError, "show")
     Api::V2::ChatLogs::Show.call(sc_id: world.scenario.id, user_id: "log-user")
     allow(ScenarioUserResponse).to receive(:where).and_call_original
-    allow(ChatLog).to receive(:new).and_raise(StandardError, "idx")
+    allow(Api::V2::ChatLog).to receive(:new).and_raise(StandardError, "idx")
     Api::V2::ChatLogs::Index.call(bot_id: world.chatbot.id, params: {}) rescue Api::V2::ChatLogs::Index.new(bot_id: world.chatbot.id).call
-    allow(ChatLog).to receive(:new).and_call_original
+    allow(Api::V2::ChatLog).to receive(:new).and_call_original
 
     world.client.update!(cart_system: :subsc_store)
-    allow(world.scenario).to receive(:subsc_store_api_credentials).and_return(SubscStore::Credentials.new(shop_url: "s", client_id: "i", client_secret: "c"))
-    allow_any_instance_of(Scenario).to receive(:subsc_store_api_credentials).and_return(SubscStore::Credentials.new(shop_url: "s", client_id: "i", client_secret: "c"))
+    allow(world.scenario).to receive(:subsc_store_api_credentials).and_return(Api::V2::SubscStore::Credentials.new(shop_url: "s", client_id: "i", client_secret: "c"))
+    allow_any_instance_of(Scenario).to receive(:subsc_store_api_credentials).and_return(Api::V2::SubscStore::Credentials.new(shop_url: "s", client_id: "i", client_secret: "c"))
     Api::V2::Scenarios::Catalog.call(action: :subsc_store_catalog, chatbot: world.chatbot, params: { id: world.scenario.id })
-    allow(SubscStore::Catalog).to receive(:new).and_raise(SubscStore::Error, "catalog")
+    allow(Api::V2::SubscStore::Catalog).to receive(:new).and_raise(Api::V2::SubscStore::Error, "catalog")
     Api::V2::Scenarios::Catalog.call(action: :subsc_store_catalog, chatbot: world.chatbot, params: { id: world.scenario.id })
-    allow(SubscStore::Catalog).to receive(:new).and_call_original
+    allow(Api::V2::SubscStore::Catalog).to receive(:new).and_call_original
     Api::V2::Scenarios::Catalog.call(action: :detail, chatbot: world.chatbot, params: { id: world.scenario.id })
     client_bot = Chatbot.find_by(user: world.admin_client_user) || Chatbot.create!(user: world.admin_client_user, bot_name: "AC#{SecureRandom.hex(2)}", title: "T", subtitle: "S", design_type: :pop, main_color: :pink, status: :on)
     Scenario.find_or_create_by!(chatbot: client_bot, name: "ACS") { |s| s.scenario_type = "faq" }
@@ -467,7 +467,7 @@ RSpec.describe "Api::V2 last coverage gaps", type: :request do
     allow(Shopify::AuthService).to receive(:fetch_storefront_token).and_raise(StandardError, "token") if defined?(Shopify::AuthService)
     Api::V2::Shopify::Cart.call(action: :cart_create, current_user: world.admin, params: { scenario_id: world.scenario.id, uuid: "uuid-3", lines: [] }.with_indifferent_access)
 
-    allow(Lexica::ScenarioOrder).to receive(:status).and_return({ ok: true })
+    allow(Api::V2::Lexica::ScenarioOrder).to receive(:status).and_return({ ok: true })
     Api::V2::Orders::LexicaStatus.call(scenario: world.scenario, client: world.client, params: {}, action: :selenium_results)
     Api::V2::ScenarioUserResponses::Create.zeus_config(scenario: world.scenario, client: world.client) rescue nil
 
@@ -514,7 +514,7 @@ RSpec.describe "Api::V2 last coverage gaps", type: :request do
       scenario: world.scenario, client: world.client,
       params: { user_id: "chg-gap", after_item: ActionController::Parameters.new(product_id: 1, quantity: 1) }
     )
-    allow(TamagoScenarioJob).to receive(:perform_async).and_raise(SubscStore::Error.new("create"))
+    allow(TamagoScenarioJob).to receive(:perform_async).and_raise(Api::V2::SubscStore::Error.new("create"))
     world.client.update!(cart_system: :tamago_repeat)
     Api::V2::Orders::Create.call(scenario: world.scenario, client: world.client, params: { user_id: "subsc-create", scenario_id: world.scenario.id })
     allow(TamagoScenarioJob).to receive(:perform_async).and_call_original
@@ -742,12 +742,12 @@ RSpec.describe "Api::V2 last coverage gaps", type: :request do
 
     ScenarioUserResponseSeleniumResult.where(user_input_id: "tamago-gap").delete_all if defined?(ScenarioUserResponseSeleniumResult)
     world.client.update!(cart_system: :tamago_repeat)
-    allow(TamagoScenarioJob).to receive(:perform_async).and_raise(SubscStore::Error.new("create"))
+    allow(TamagoScenarioJob).to receive(:perform_async).and_raise(Api::V2::SubscStore::Error.new("create"))
     Api::V2::Orders::Create.call(scenario: world.scenario, client: world.client, params: { user_id: "tamago-gap", scenario_id: world.scenario.id, bot_type: "web" })
     allow(TamagoScenarioJob).to receive(:perform_async).and_return(true)
 
     world.client.update!(cart_system: :subsc_store)
-    allow_any_instance_of(Scenario).to receive(:subsc_store_api_credentials).and_return(SubscStore::Credentials.new(shop_url: "s", client_id: "i", client_secret: "c"))
+    allow_any_instance_of(Scenario).to receive(:subsc_store_api_credentials).and_return(Api::V2::SubscStore::Credentials.new(shop_url: "s", client_id: "i", client_secret: "c"))
     Order.find_or_create_by!(client_id: world.client.id, scenario_id: world.scenario.id, user_input_id: "chg-gap2") { |row| row.bot_type = :web; row.external_order_id = "ext2" }
     Api::V2::Orders::ChangeItems.call(
       scenario: world.scenario, client: world.client,

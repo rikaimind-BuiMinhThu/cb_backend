@@ -1,8 +1,8 @@
 # Test-only stand-ins for constants referenced by Api::V2 but absent from this tree.
 # Autoload real implementations first so production files are not shadowed.
 %w[
-  Lexica::ScenarioAssigner
-  Lexica::UrlSafety
+  Api::V2::Lexica::ScenarioAssigner
+  Api::V2::Lexica::UrlSafety
 ].each do |constant_name|
   constant_name.constantize
 rescue NameError, Zeitwerk::NameError
@@ -36,7 +36,7 @@ unless defined?(Lexica)
   end
 end
 
-unless defined?(Lexica::ScenarioAssigner)
+unless defined?(Api::V2::Lexica::ScenarioAssigner)
   module Lexica
     class ScenarioAssigner
       def self.call(**); true; end
@@ -124,14 +124,14 @@ unless defined?(SubscStoreApiLog)
   end
 end
 
-unless defined?(::SubscStore::PaymentConfig)
-  class SubscStore::PaymentConfig
+unless defined?(::Api::V2::SubscStore::PaymentConfig)
+  class Api::V2::SubscStore::PaymentConfig
     def initialize(*); end
     def public_tokenize_config; { "ok" => true }; end
   end
 end
 
-unless defined?(Lexica::ClientChromeLimit)
+unless defined?(Api::V2::Lexica::ClientChromeLimit)
   module Lexica
     class ClientChromeLimit
       def self.clamp_permitted!(permitted)
@@ -149,7 +149,7 @@ unless defined?(Lexica::ClientChromeLimit)
   end
 end
 
-unless defined?(Lexica::ScenarioAssigner)
+unless defined?(Api::V2::Lexica::ScenarioAssigner)
   module Lexica
     class ScenarioAssigner
       def self.call(*)
@@ -159,14 +159,14 @@ unless defined?(Lexica::ScenarioAssigner)
   end
 end
 
-unless defined?(::SubscStore::HttpClient)
-  class SubscStore::HttpClient
+unless defined?(::Api::V2::SubscStore::HttpClient)
+  class Api::V2::SubscStore::HttpClient
     def initialize(_credentials); end
   end
 end
 
-unless defined?(::SubscStore::Catalog)
-  class SubscStore::Catalog
+unless defined?(::Api::V2::SubscStore::Catalog)
+  class Api::V2::SubscStore::Catalog
     def initialize(_client); end
     def as_json(*)
       { products: [] }
@@ -174,8 +174,8 @@ unless defined?(::SubscStore::Catalog)
   end
 end
 
-unless defined?(::SubscStore::ConfirmDisplayMapper)
-  class SubscStore::ConfirmDisplayMapper
+unless defined?(::Api::V2::SubscStore::ConfirmDisplayMapper)
+  class Api::V2::SubscStore::ConfirmDisplayMapper
     def initialize(**); end
     def success?; true; end
     def error_message; nil; end
@@ -184,23 +184,23 @@ unless defined?(::SubscStore::ConfirmDisplayMapper)
   end
 end
 
-unless defined?(::SubscStore::Purchase)
-  class SubscStore::Purchase
+unless defined?(::Api::V2::SubscStore::Purchase)
+  class Api::V2::SubscStore::Purchase
     def initialize(_credentials); end
     def payment_config; {}; end
     def confirm(_payload); { "ok" => true }; end
   end
 end
 
-unless defined?(::SubscStore::OrderPayloadBuilder)
-  class SubscStore::OrderPayloadBuilder
+unless defined?(::Api::V2::SubscStore::OrderPayloadBuilder)
+  class Api::V2::SubscStore::OrderPayloadBuilder
     def initialize(*, **); end
     def build; {}; end
   end
 end
 
-unless defined?(::SubscStore::OrderChange)
-  class SubscStore::OrderChange
+unless defined?(::Api::V2::SubscStore::OrderChange)
+  class Api::V2::SubscStore::OrderChange
     OFFER_KIND_UPSELL = "upsell"
     AFTER_ITEM_KEYS = %i[product_id quantity].freeze
     def initialize(_credentials); end
@@ -209,8 +209,8 @@ unless defined?(::SubscStore::OrderChange)
   end
 end
 
-unless defined?(::SubscStore::ApiCallLogger)
-  class SubscStore::ApiCallLogger
+unless defined?(::Api::V2::SubscStore::ApiCallLogger)
+  class Api::V2::SubscStore::ApiCallLogger
     def self.record!(**); true; end
   end
 end
@@ -236,9 +236,9 @@ unless defined?(Shopify::AuthService)
   end
 end
 
-if defined?(Api::V2::ScenarioUserResponses) && defined?(::ScenarioUserResponses::Statistic)
+if defined?(Api::V2::ScenarioUserResponses) && defined?(::Api::V2::ScenarioUserResponses::Statistic)
   unless Api::V2::ScenarioUserResponses.const_defined?(:Statistic)
-    Api::V2::ScenarioUserResponses.const_set(:Statistic, ::ScenarioUserResponses::Statistic)
+    Api::V2::ScenarioUserResponses.const_set(:Statistic, ::Api::V2::ScenarioUserResponses::Statistic)
   end
 end
 
@@ -275,8 +275,8 @@ end
   end
 end
 
-unless defined?(SubscStoreApiJob)
-  class SubscStoreApiJob
+unless defined?(Api::V2::SubscStoreApiJob)
+  class Api::V2::SubscStoreApiJob
     def perform(*); true; end
   end
 end

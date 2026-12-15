@@ -4,7 +4,7 @@ RSpec.describe Api::V2::ChatLogs::Statistic do
   it "covers missing ids, scenario, bot, aggregation keys, and rescue" do
     world = v2_world!
     string_stat = instance_double(
-      ScenarioUserResponses::Statistic,
+      Api::V2::ScenarioUserResponses::Statistic,
       stats: [
         { "msg_id" => 1, "appear_count" => 2, "error_count" => 1, "complete_count" => 1, "retry_count" => 0 },
         { "msg_id" => nil }
@@ -17,7 +17,7 @@ RSpec.describe Api::V2::ChatLogs::Statistic do
       }
     )
     symbol_stat = instance_double(
-      ScenarioUserResponses::Statistic,
+      Api::V2::ScenarioUserResponses::Statistic,
       stats: [
         { msg_id: 1, appear_count: 1, error_count: 0, complete_count: 1, retry_count: 1 }
       ],
@@ -32,8 +32,8 @@ RSpec.describe Api::V2::ChatLogs::Statistic do
     missing = described_class.call(params: {})
     expect(missing.status).to eq(:unprocessable_entity)
 
-    stub_const("Api::V2::ScenarioUserResponses::Statistic", ScenarioUserResponses::Statistic) if defined?(Api::V2::ScenarioUserResponses)
-    allow(ScenarioUserResponses::Statistic).to receive(:new).and_return(string_stat)
+    stub_const("Api::V2::ScenarioUserResponses::Statistic", Api::V2::ScenarioUserResponses::Statistic) if defined?(Api::V2::ScenarioUserResponses)
+    allow(Api::V2::ScenarioUserResponses::Statistic).to receive(:new).and_return(string_stat)
     allow(Api::V2::ScenarioUserResponses::Statistic).to receive(:new).and_return(string_stat) if defined?(Api::V2::ScenarioUserResponses::Statistic)
     scenario = described_class.call(params: { sc_id: world.scenario.id, start_date: Date.today, end_date: Date.today })
     expect(scenario).to be_a(Api::V2::Result)
@@ -41,7 +41,7 @@ RSpec.describe Api::V2::ChatLogs::Statistic do
     bot = described_class.call(params: { bot_id: world.chatbot.id, start_date: Date.today, end_date: Date.today })
     expect(bot).to be_a(Api::V2::Result)
 
-    allow(ScenarioUserResponses::Statistic).to receive(:new).and_return(symbol_stat)
+    allow(Api::V2::ScenarioUserResponses::Statistic).to receive(:new).and_return(symbol_stat)
     allow(Api::V2::ScenarioUserResponses::Statistic).to receive(:new).and_return(symbol_stat) if defined?(Api::V2::ScenarioUserResponses::Statistic)
     described_class.call(params: { bot_id: world.chatbot.id })
 
@@ -56,7 +56,7 @@ RSpec.describe Api::V2::ChatLogs::Statistic do
     empty = described_class.call(params: { bot_id: empty_bot.id })
     expect(empty.status).to eq(:ok)
 
-    allow(ScenarioUserResponses::Statistic).to receive(:new).and_raise(StandardError, "boom")
+    allow(Api::V2::ScenarioUserResponses::Statistic).to receive(:new).and_raise(StandardError, "boom")
     allow(Api::V2::ScenarioUserResponses::Statistic).to receive(:new).and_raise(StandardError, "boom") if defined?(Api::V2::ScenarioUserResponses::Statistic)
     rescued = described_class.call(params: { sc_id: world.scenario.id })
     expect(rescued.status).to eq(:unprocessable_entity)

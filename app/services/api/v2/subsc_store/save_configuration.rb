@@ -16,13 +16,13 @@ module Api
         def test_connection
           client, error = load_client
           return error if error
-          return Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.not_have_permission")) unless permitted_for_client?(client)
+          return ::Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.not_have_permission")) unless permitted_for_client?(client)
 
           run_connection_test(resolve_credentials_for_client(client))
         end
 
         def test_connection_payload
-          return Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.not_have_permission")) unless permitted_for_payload_test?
+          return ::Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.not_have_permission")) unless permitted_for_payload_test?
 
           run_connection_test(resolve_credentials_from_params)
         end
@@ -40,26 +40,26 @@ module Api
 
           configuration.refresh_catalog!
           catalog_payload(configuration)
-        rescue ::SubscStore::Error => e
+        rescue ::Api::V2::SubscStore::Error => e
           log_error("refresh_catalog", e)
-          Api::V2::Result.unprocessable(message: e.message.presence || I18n.t("api.v2.messages.catalog_refresh_failed"))
+          ::Api::V2::Result.unprocessable(message: e.message.presence || I18n.t("api.v2.messages.catalog_refresh_failed"))
         rescue StandardError => e
           log_error("refresh_catalog", e)
-          Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.catalog_refresh_failed"))
+          ::Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.catalog_refresh_failed"))
         end
 
         def usage
           configuration, error = load_configuration
           return error if error
 
-          Api::V2::Result.ok(data: configuration.usage_summary)
+          ::Api::V2::Result.ok(data: configuration.usage_summary)
         end
 
         private
 
         def load_client
           client = Client.find_by(id: @params[:client_id])
-          return [nil, Api::V2::Result.not_found(message: I18n.t("api.v2.messages.not_found"))] if client.blank?
+          return [nil, ::Api::V2::Result.not_found(message: I18n.t("api.v2.messages.not_found"))] if client.blank?
 
           @client = client
           [client, nil]
@@ -68,17 +68,17 @@ module Api
         def load_configuration
           client, error = load_client
           return [nil, error] if error
-          return [nil, Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.not_have_permission"))] unless permitted_for_client?(client)
+          return [nil, ::Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.not_have_permission"))] unless permitted_for_client?(client)
 
           configuration = client.subsc_store_api_configurations.find_by(id: @params[:id])
-          return [nil, Api::V2::Result.not_found(message: I18n.t("api.v2.messages.not_found"))] if configuration.blank?
+          return [nil, ::Api::V2::Result.not_found(message: I18n.t("api.v2.messages.not_found"))] if configuration.blank?
 
           @configuration = configuration
           [configuration, nil]
         end
 
         def catalog_payload(configuration)
-          Api::V2::Result.ok(
+          ::Api::V2::Result.ok(
             data: configuration.cached_catalog.merge(
               "configuration" => {
                 "id" => configuration.id,
@@ -92,23 +92,23 @@ module Api
 
         def run_connection_test(credentials)
           if credentials.blank? || !credentials.complete?
-            return Api::V2::Result.unprocessable(
+            return ::Api::V2::Result.unprocessable(
               message: I18n.t("api.v2.messages.subsc_store_credentials_required")
             )
           end
 
-          token = ::SubscStore::Auth.new(credentials).access_token
+          token = ::Api::V2::SubscStore::Auth.new(credentials).access_token
           if token.present?
-            Api::V2::Result.ok(message: I18n.t("api.v2.messages.connection_succeeded"))
+            ::Api::V2::Result.ok(message: I18n.t("api.v2.messages.connection_succeeded"))
           else
-            Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.connection_failed"))
+            ::Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.connection_failed"))
           end
-        rescue ::SubscStore::Error => e
+        rescue ::Api::V2::SubscStore::Error => e
           log_error("test_connection", e)
-          Api::V2::Result.unprocessable(message: e.message.presence || I18n.t("api.v2.messages.connection_failed"))
+          ::Api::V2::Result.unprocessable(message: e.message.presence || I18n.t("api.v2.messages.connection_failed"))
         rescue StandardError => e
           log_error("test_connection", e)
-          Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.connection_failed"))
+          ::Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.connection_failed"))
         end
 
         def permitted_for_client?(client)
@@ -135,7 +135,7 @@ module Api
         end
 
         def resolve_credentials_from_params
-          ::SubscStore::Credentials.new(
+          ::Api::V2::SubscStore::Credentials.new(
             shop_url: @params[:shop_url].presence || @params.dig(:subsc_store_api_configuration, :shop_url),
             client_id: @params[:api_client_id].presence || @params.dig(:subsc_store_api_configuration, :api_client_id),
             client_secret: @params[:api_client_secret].presence || @params.dig(:subsc_store_api_configuration, :api_client_secret)
@@ -144,7 +144,7 @@ module Api
 
         def log_error(action_name, error)
           Rails.logger.error(
-            "[Api::V2::SubscStore::SaveConfiguration##{action_name}] client_id=#{@client&.id} " \
+            "[::Api::V2::SubscStore::SaveConfiguration##{action_name}] client_id=#{@client&.id} " \
             "config_id=#{@configuration&.id} error=#{error.class}: #{error.message}"
           )
         end

@@ -19,7 +19,7 @@ module Api
           when :list_by_client
             new(current_user: kwargs[:current_user], params: kwargs[:params]).list_by_client
           else
-            Api::V2::Result.bad_request(message: I18n.t("api.v2.messages.unknown_action"))
+            ::Api::V2::Result.bad_request(message: I18n.t("api.v2.messages.unknown_action"))
           end
         end
 
@@ -33,7 +33,7 @@ module Api
           scenarios = Scenario.where(chatbot_id: @params[:chatbot_id])
           total = scenarios.length
           scenarios = scenarios.page(@params[:page])
-          Api::V2::Result.ok(
+          ::Api::V2::Result.ok(
             data: scenarios,
             total: total,
             scenario_selected: @chatbot.scenario_selected
@@ -42,35 +42,35 @@ module Api
 
         def show
           scenario = Scenario.find_by(id: @params[:id])
-          return Api::V2::Result.not_found(message: I18n.t("api.v2.messages.scenario_not_found")) if scenario.blank?
+          return ::Api::V2::Result.not_found(message: I18n.t("api.v2.messages.scenario_not_found")) if scenario.blank?
 
-          Api::V2::Result.ok(
+          ::Api::V2::Result.ok(
             data: scenario.as_json.merge("scenario_type" => scenario.scenario_type || "payment")
           )
         end
 
         def subsc_store_catalog
           scenario = Scenario.find_by(id: @params[:id], chatbot_id: @chatbot.id)
-          return Api::V2::Result.not_found(message: I18n.t("api.v2.messages.scenario_not_found")) if scenario.blank?
+          return ::Api::V2::Result.not_found(message: I18n.t("api.v2.messages.scenario_not_found")) if scenario.blank?
 
           client = client_for_chatbot(@chatbot)
           credentials = scenario.subsc_store_api_credentials
           unless client&.subsc_store? && credentials.present?
-            return Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.subsc_store_api_setting_required"))
+            return ::Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.subsc_store_api_setting_required"))
           end
 
-          catalog = ::SubscStore::Catalog.new(::SubscStore::HttpClient.new(credentials)).as_json
-          Api::V2::Result.ok(data: catalog)
-        rescue ::SubscStore::Error => error
+          catalog = ::Api::V2::SubscStore::Catalog.new(::Api::V2::SubscStore::HttpClient.new(credentials)).as_json
+          ::Api::V2::Result.ok(data: catalog)
+        rescue ::Api::V2::SubscStore::Error => error
           Rails.logger.error(
-            "Api::V2::Scenarios::Catalog#subsc_store_catalog failed id=#{@params[:id]} error=#{error.class}: #{error.message}"
+            "::Api::V2::Scenarios::Catalog#subsc_store_catalog failed id=#{@params[:id]} error=#{error.class}: #{error.message}"
           )
-          Api::V2::Result.unprocessable(message: error.message)
+          ::Api::V2::Result.unprocessable(message: error.message)
         end
 
         def detail
           scenario = Scenario.find_by(id: @params[:id])
-          return Api::V2::Result.not_found(message: I18n.t("api.v2.messages.scenario_not_found")) if scenario.blank?
+          return ::Api::V2::Result.not_found(message: I18n.t("api.v2.messages.scenario_not_found")) if scenario.blank?
 
           client = scenario.chatbot.user.client
           landing_page_product_url = if client.respond_to?(:tamago_repeat)
@@ -78,26 +78,26 @@ module Api
           else
             scenario.landing_page_product_url
           end
-          Api::V2::Result.ok(message: I18n.t("api.v2.messages.success"), data: detail_payload(scenario, client, landing_page_product_url))
+          ::Api::V2::Result.ok(message: I18n.t("api.v2.messages.success"), data: detail_payload(scenario, client, landing_page_product_url))
         end
 
         def get_all
           scenarios = Scenario.select(:id, :name).where(chatbot_id: @params[:chatbot_id])
-          Api::V2::Result.ok(data: scenarios)
+          ::Api::V2::Result.ok(data: scenarios)
         end
 
         def selected
           bot = Chatbot.find_by(id: @params[:chatbot_id])
-          return Api::V2::Result.not_found(message: I18n.t("api.v2.messages.chatbot_not_found")) if bot.blank?
+          return ::Api::V2::Result.not_found(message: I18n.t("api.v2.messages.chatbot_not_found")) if bot.blank?
 
           scenario = Scenario.find_by(id: bot.scenario_selected)
-          return Api::V2::Result.not_found(message: I18n.t("api.v2.messages.scenario_not_found")) if scenario.blank?
+          return ::Api::V2::Result.not_found(message: I18n.t("api.v2.messages.scenario_not_found")) if scenario.blank?
 
           extra = scenario.extra_config_hash
-          conversation = Api::V2::Scenarios::Save.parse_scenario_conversation(scenario.conversation)
+          conversation = ::Api::V2::Scenarios::Save.parse_scenario_conversation(scenario.conversation)
           messages = conversation.is_a?(Hash) ? (conversation["messages"] || []) : []
           client = bot.user&.client
-          Api::V2::Result.ok(
+          ::Api::V2::Result.ok(
             data: {
               id: scenario.id,
               name: scenario.name,
@@ -107,21 +107,21 @@ module Api
               lp_integration_mode: extra["lp_integration_mode"],
               amazon_pay_config: extra["amazon_pay_config"] || {},
               tag_firing: extra["tag_firing"] || {},
-              param_security: ParamSecurity.normalize(extra["param_security"])
+              param_security: ::Api::V2::ParamSecurity.normalize(extra["param_security"])
             },
             cart_system: client&.cart_system
           )
         end
 
         def list_by_client
-          return Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.no_permission")) unless @current_user.admin_deel?
+          return ::Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.no_permission")) unless @current_user.admin_deel?
 
           user_ids = User.admin_client.where(client_id: @params[:client_id]).pluck(:id)
           chatbot_ids = Chatbot.where(user_id: user_ids).pluck(:id)
-          return Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.no_data")) if chatbot_ids.empty?
+          return ::Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.no_data")) if chatbot_ids.empty?
 
           scenarios = Scenario.select(:id, :name).where(chatbot_id: chatbot_ids)
-          Api::V2::Result.ok(data: scenarios)
+          ::Api::V2::Result.ok(data: scenarios)
         end
 
         private
@@ -189,7 +189,7 @@ module Api
             lp_integration_mode: extra["lp_integration_mode"],
             amazon_pay_config: extra["amazon_pay_config"],
             tag_firing: extra["tag_firing"],
-            param_security: ParamSecurity.normalize(extra["param_security"])
+            param_security: ::Api::V2::ParamSecurity.normalize(extra["param_security"])
           }
           data[:timer_config] = JSON.parse(scenario.timer_config) if scenario.timer_config.present?
           data[:conversation] = JSON.parse(scenario.conversation) if scenario.conversation.present?

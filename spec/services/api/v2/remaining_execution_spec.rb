@@ -7,7 +7,7 @@ RSpec.describe "Api::V2 remaining service execution" do
     [TamagoScenarioJob, ShopifyJob, EcForceJob, RepeatPlusJob, SubscStoreJob].each do |job|
       allow(job).to receive(:perform_async) if defined?(job)
     end
-    allow(SubscStoreApiJob).to receive(:new).and_return(instance_double(SubscStoreApiJob, perform: true)) if defined?(SubscStoreApiJob)
+    allow(Api::V2::SubscStoreApiJob).to receive(:new).and_return(instance_double(Api::V2::SubscStoreApiJob, perform: true)) if defined?(Api::V2::SubscStoreApiJob)
   end
 
   it "covers scenario save, catalog, persistence, and related class helpers" do
@@ -94,7 +94,7 @@ RSpec.describe "Api::V2 remaining service execution" do
     end
     world.client.update!(cart_system: :subsc_store)
     allow(world.scenario).to receive(:subsc_store_api_credentials).and_return(
-      SubscStore::Credentials.new(shop_url: "https://shop.example", client_id: "id", client_secret: "secret")
+      Api::V2::SubscStore::Credentials.new(shop_url: "https://shop.example", client_id: "id", client_secret: "secret")
     )
     begin
       Api::V2::Scenarios::Catalog.call(

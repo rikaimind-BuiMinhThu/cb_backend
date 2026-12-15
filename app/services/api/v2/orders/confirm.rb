@@ -14,21 +14,21 @@ module Api
 
         def call
           unless @params[:user_id].present?
-            return Api::V2::Result.bad_request(message: I18n.t("api.v2.messages.user_id_is_required"))
+            return ::Api::V2::Result.bad_request(message: I18n.t("api.v2.messages.user_id_is_required"))
           end
           unless @client&.subsc_store?
-            return Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.confirm_order_is_only_for_subsc_store"))
+            return ::Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.confirm_order_is_only_for_subsc_store"))
           end
           unless @scenario.execution_policy_api?
-            return Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.confirm_order_is_only_for_api_mode"))
+            return ::Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.confirm_order_is_only_for_api_mode"))
           end
           unless @scenario.subsc_store_api_ready?
-            return Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.subsc_store_api_setting_required"))
+            return ::Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.subsc_store_api_setting_required"))
           end
 
           purchase, payload = build_subsc_store_purchase
           result = purchase.confirm(payload)
-          mapper = ::SubscStore::ConfirmDisplayMapper.new(
+          mapper = ::Api::V2::SubscStore::ConfirmDisplayMapper.new(
             confirm_result: result,
             payload: payload,
             scenario: @scenario,
@@ -46,7 +46,7 @@ module Api
               success: false,
               error_message: message
             )
-            return Api::V2::Result.new(
+            return ::Api::V2::Result.new(
               body: {
                 message: message,
                 errors: result["errors"],
@@ -65,10 +65,10 @@ module Api
             response_body: result,
             success: true
           )
-          Api::V2::Result.ok(display: mapper.build)
-        rescue ::SubscStore::Error => e
+          ::Api::V2::Result.ok(display: mapper.build)
+        rescue ::Api::V2::SubscStore::Error => e
           body = e.body.is_a?(Hash) ? e.body : {}
-          mapper = ::SubscStore::ConfirmDisplayMapper.new(
+          mapper = ::Api::V2::SubscStore::ConfirmDisplayMapper.new(
             confirm_result: body,
             payload: defined?(payload) ? payload : {},
             scenario: @scenario,
@@ -86,7 +86,7 @@ module Api
             http_status: e.status,
             error_message: message
           )
-          Api::V2::Result.new(
+          ::Api::V2::Result.new(
             body: {
               message: message,
               display: mapper.build
@@ -104,7 +104,7 @@ module Api
             success: false,
             error_message: e.message
           )
-          Api::V2::Result.unprocessable(message: e.message)
+          ::Api::V2::Result.unprocessable(message: e.message)
         end
 
         private
@@ -112,10 +112,10 @@ module Api
         def build_subsc_store_purchase
           conversations = @scenario.scenario_user_responses.where(user_input_id: @params[:user_id])
           credentials = @scenario.subsc_store_api_credentials
-          raise ::SubscStore::Error, I18n.t("api.v2.messages.subsc_store_api_setting_required") if credentials.blank?
+          raise ::Api::V2::SubscStore::Error, I18n.t("api.v2.messages.subsc_store_api_setting_required") if credentials.blank?
 
-          purchase = ::SubscStore::Purchase.new(credentials)
-          payload = ::SubscStore::OrderPayloadBuilder.new(
+          purchase = ::Api::V2::SubscStore::Purchase.new(credentials)
+          payload = ::Api::V2::SubscStore::OrderPayloadBuilder.new(
             @scenario,
             conversations,
             credit_card: credit_card_params,
@@ -142,7 +142,7 @@ module Api
           http_status: nil,
           error_message: nil
         )
-          ::SubscStore::ApiCallLogger.record!(
+          ::Api::V2::SubscStore::ApiCallLogger.record!(
             client: @client,
             scenario: @scenario,
             user_input_id: @params[:user_id],

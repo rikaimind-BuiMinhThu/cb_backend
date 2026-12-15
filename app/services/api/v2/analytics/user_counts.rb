@@ -14,10 +14,10 @@ module Api
 
         def call
           unless %w[admin_deel admin_client].include?(@current_user.role)
-            return Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.no_permission"))
+            return ::Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.no_permission"))
           end
-          return Api::V2::Result.bad_request(message: I18n.t("api.v2.messages.missing_begin_date")) if @begin_date.blank?
-          return Api::V2::Result.bad_request(message: I18n.t("api.v2.messages.missing_end_date")) if @end_date.blank?
+          return ::Api::V2::Result.bad_request(message: I18n.t("api.v2.messages.missing_begin_date")) if @begin_date.blank?
+          return ::Api::V2::Result.bad_request(message: I18n.t("api.v2.messages.missing_end_date")) if @end_date.blank?
 
           begin_date = @begin_date.to_date
           end_date = @end_date.to_date
@@ -30,7 +30,7 @@ module Api
           user_counts.each do |date_hash|
             date_arr.each { |row| row[:user_count] = date_hash.user_count if row[:log_date] == date_hash.log_date }
           end
-          Api::V2::Result.ok(user_counts: date_arr)
+          ::Api::V2::Result.ok(user_counts: date_arr)
         end
       end
     end

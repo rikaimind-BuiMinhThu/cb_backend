@@ -35,16 +35,16 @@ module Api
               end
             end
           end
-          Api::V2::Result.ok(message: I18n.t("api.v2.messages.success"), data: { id: client.id })
+          ::Api::V2::Result.ok(message: I18n.t("api.v2.messages.success"), data: { id: client.id })
         rescue ActiveRecord::RecordInvalid => e
-          Rails.logger.error("[Api::V2::Clients::Save#create] #{e.class}: #{e.message}")
-          Api::V2::Result.unprocessable(
+          Rails.logger.error("[::Api::V2::Clients::Save#create] #{e.class}: #{e.message}")
+          ::Api::V2::Result.unprocessable(
             message: e.record.errors.full_messages.join(", "),
             errors: e.record.errors.full_messages
           )
         rescue StandardError => e
-          Rails.logger.error("[Api::V2::Clients::Save#create] #{e.class}: #{e.message}")
-          Api::V2::Result.unprocessable(message: e.to_s)
+          Rails.logger.error("[::Api::V2::Clients::Save#create] #{e.class}: #{e.message}")
+          ::Api::V2::Result.unprocessable(message: e.to_s)
         end
 
         def update(client:, client_params:)
@@ -54,11 +54,11 @@ module Api
               raise ActiveRecord::RecordInvalid, client
             end
           end
-          Api::V2::Result.ok(message: I18n.t("api.v2.messages.success"))
+          ::Api::V2::Result.ok(message: I18n.t("api.v2.messages.success"))
         rescue ActiveRecord::RecordInvalid => e
-          Rails.logger.error("[Api::V2::Clients::Save#update] #{e.class}: #{e.message}")
+          Rails.logger.error("[::Api::V2::Clients::Save#update] #{e.class}: #{e.message}")
           messages = e.record.errors.full_messages.presence || [I18n.t("api.v2.messages.fail")]
-          Api::V2::Result.unprocessable(message: messages.join(", "), errors: messages)
+          ::Api::V2::Result.unprocessable(message: messages.join(", "), errors: messages)
         end
 
         private
@@ -147,7 +147,7 @@ module Api
         end
 
         def clamp_lexica_max_chrome(permitted)
-          Lexica::ClientChromeLimit.clamp_permitted!(permitted)
+          ::Api::V2::Lexica::ClientChromeLimit.clamp_permitted!(permitted)
         end
 
         def strip_blank_reply_smtp_password(permitted)

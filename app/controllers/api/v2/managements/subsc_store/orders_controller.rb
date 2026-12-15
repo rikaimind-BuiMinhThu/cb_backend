@@ -1,16 +1,16 @@
 class Api::V2::Managements::SubscStore::OrdersController < ApplicationController
-  include Api::V2::RendersResult
+  include ::Api::V2::RendersResult
 
   skip_before_action :verify_authenticity_token
 
   def index
-    return render_result(Api::V2::Result.forbidden) unless allowed_role?
+    return render_result(::Api::V2::Result.forbidden) unless allowed_role?
 
     chatbot = find_authorized_chatbot
-    return render_result(Api::V2::Result.not_found(message: I18n.t("api.v2.messages.chatbot_not_found"))) if chatbot.blank?
+    return render_result(::Api::V2::Result.not_found(message: I18n.t("api.v2.messages.chatbot_not_found"))) if chatbot.blank?
 
     render_result(
-      Api::V2::SubscStore::Orders::Query.index(
+      ::Api::V2::SubscStore::Orders::Query.index(
         chatbot: chatbot,
         filters: {
           start_date: params[:start_date],
@@ -24,12 +24,12 @@ class Api::V2::Managements::SubscStore::OrdersController < ApplicationController
   end
 
   def show
-    return render_result(Api::V2::Result.forbidden) unless allowed_role?
+    return render_result(::Api::V2::Result.forbidden) unless allowed_role?
 
     chatbot = find_authorized_chatbot
-    return render_result(Api::V2::Result.not_found(message: I18n.t("api.v2.messages.chatbot_not_found"))) if chatbot.blank?
+    return render_result(::Api::V2::Result.not_found(message: I18n.t("api.v2.messages.chatbot_not_found"))) if chatbot.blank?
 
-    render_result(Api::V2::SubscStore::Orders::Query.show(chatbot: chatbot, order_id: params[:id]))
+    render_result(::Api::V2::SubscStore::Orders::Query.show(chatbot: chatbot, order_id: params[:id]))
   end
 
   private

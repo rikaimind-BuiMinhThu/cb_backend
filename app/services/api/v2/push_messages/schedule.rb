@@ -8,9 +8,9 @@ module Api
           when :unsubscribe then new.unsubscribe(push_message)
           when :run_schedule_job
             run_schedule_job(push_message)
-            Api::V2::Result.ok(message: push_message.subscribe_status)
+            ::Api::V2::Result.ok(message: push_message.subscribe_status)
           else
-            Api::V2::Result.bad_request(message: I18n.t("api.v2.messages.unknown_action"))
+            ::Api::V2::Result.bad_request(message: I18n.t("api.v2.messages.unknown_action"))
           end
         end
 
@@ -56,10 +56,10 @@ module Api
             push_message.update!(subscribe_status: :subscribe)
             self.class.run_schedule_job(push_message)
           end
-          Api::V2::Result.ok(message: push_message.subscribe_status)
+          ::Api::V2::Result.ok(message: push_message.subscribe_status)
         rescue StandardError => e
           log_error(e)
-          Api::V2::Result.unprocessable(message: e.to_s)
+          ::Api::V2::Result.unprocessable(message: e.to_s)
         end
 
         def unsubscribe(push_message)
@@ -67,10 +67,10 @@ module Api
             push_message.update!(subscribe_status: :unsubscribe)
             self.class.run_schedule_job(push_message)
           end
-          Api::V2::Result.ok(message: push_message.subscribe_status)
+          ::Api::V2::Result.ok(message: push_message.subscribe_status)
         rescue StandardError => e
           log_error(e)
-          Api::V2::Result.unprocessable(message: e.to_s)
+          ::Api::V2::Result.unprocessable(message: e.to_s)
         end
 
         private

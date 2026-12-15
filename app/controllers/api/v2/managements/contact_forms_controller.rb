@@ -1,11 +1,11 @@
 class Api::V2::Managements::ContactFormsController < ApplicationController
-  include Api::V2::RendersResult
+  include ::Api::V2::RendersResult
 
   skip_before_action :permision, only: :send_inquiry
   skip_before_action :verify_authenticity_token, only: :send_inquiry
 
   def send_inquiry
-    render_result(Api::V2::ContactForms::SendInquiry.new(inquiry_params: inquiry_params).call)
+    render_result(::Api::V2::ContactForms::SendInquiry.new(inquiry_params: inquiry_params).call)
   end
 
   private

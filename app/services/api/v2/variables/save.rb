@@ -6,26 +6,26 @@ module Api
           variable = Variable.new(variable_attributes)
           variable.chatbot_id = chatbot_id
           persist { variable.save! }
-          Api::V2::Result.ok(data: variable)
+          ::Api::V2::Result.ok(data: variable)
         rescue StandardError => error
           log_error("create", error, chatbot_id: chatbot_id)
-          Api::V2::Result.unprocessable(message: error.to_s)
+          ::Api::V2::Result.unprocessable(message: error.to_s)
         end
 
         def self.update(variable:, variable_attributes:)
           persist { variable.update!(variable_attributes) }
-          Api::V2::Result.ok(data: variable)
+          ::Api::V2::Result.ok(data: variable)
         rescue StandardError => error
           log_error("update", error, variable_id: variable.id)
-          Api::V2::Result.unprocessable(message: error.to_s)
+          ::Api::V2::Result.unprocessable(message: error.to_s)
         end
 
         def self.destroy(variable:)
           persist { variable.destroy! }
-          Api::V2::Result.ok(message: I18n.t("api.v2.messages.success"))
+          ::Api::V2::Result.ok(message: I18n.t("api.v2.messages.success"))
         rescue StandardError => error
           log_error("destroy", error, variable_id: variable.id)
-          Api::V2::Result.unprocessable(message: error.to_s)
+          ::Api::V2::Result.unprocessable(message: error.to_s)
         end
 
         def self.persist
@@ -34,7 +34,7 @@ module Api
 
         def self.log_error(action, error, variable_id: nil, chatbot_id: nil)
           Rails.logger.error(
-            "[Api::V2::Variables::Save##{action}] variable_id=#{variable_id} chatbot_id=#{chatbot_id} " \
+            "[::Api::V2::Variables::Save##{action}] variable_id=#{variable_id} chatbot_id=#{chatbot_id} " \
             "error=#{error.class}: #{error.message}"
           )
         end

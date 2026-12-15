@@ -74,9 +74,9 @@ class Handler
     body = JSON.parse(record.fetch("body"))
     result_id = body.fetch("selenium_result_id")
     claim = claim_job(result_id)
-    case Lexica::RpaDispatch.action_for(claim)
+    case Api::V2::Lexica::RpaDispatch.action_for(claim)
     when :requeue
-      Lexica::RpaQueue.enqueue(result_id, delay_seconds: claim.fetch("retry_after", 30).to_i)
+      Api::V2::Lexica::RpaQueue.enqueue(result_id, delay_seconds: claim.fetch("retry_after", 30).to_i)
     when :run
       run_job(claim.fetch("job"))
     else
@@ -90,7 +90,7 @@ class Handler
     return if result_id.blank?
 
     job = body["job"] || {}
-    sink = SeleniumServices::Lexica::HttpResultSink.new(
+    sink = Api::V2::SeleniumServices::Lexica::HttpResultSink.new(
       base_url: callback_base,
       token: callback_token,
       result_id: result_id,
@@ -114,14 +114,14 @@ class Handler
   end
 
   def run_job(job)
-    scenario, conversations = SeleniumServices::Lexica::JobContext.from_job(job)
-    sink = SeleniumServices::Lexica::HttpResultSink.new(
+    scenario, conversations = Api::V2::SeleniumServices::Lexica::JobContext.from_job(job)
+    sink = Api::V2::SeleniumServices::Lexica::HttpResultSink.new(
       base_url: callback_base,
       token: callback_token,
       result_id: job.fetch("result_id"),
       client_id: job.fetch("client_id")
     )
-    service = SeleniumServices::Lexica.build(scenario, conversations, sink: sink)
+    service = Api::V2::SeleniumServices::Lexica.build(scenario, conversations, sink: sink)
     service.process
   end
 

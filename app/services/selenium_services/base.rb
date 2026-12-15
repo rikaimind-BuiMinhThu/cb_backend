@@ -39,7 +39,7 @@ module SeleniumServices
       @log_tab_level += 1
 
       Selenium::WebDriver.logger.output = File.join("#{Rails.root}/log", "selenium.log")
-      Selenium::WebDriver.logger.level = :warn
+      Selenium::WebDriver.logger.level = :debug
       Log.info "Init selenium driver for chrome", @log_tab_level
       options = Selenium::WebDriver::Chrome::Options.new(
         args: [
@@ -53,6 +53,7 @@ module SeleniumServices
           "--user-agent=#{user_agents.sample}",
         ],
       )
+
       @driver = Selenium::WebDriver.for(:chrome, options: options)
       Log.info @driver.execute_script("return navigator.userAgent"), @log_tab_level
       @driver.manage.timeouts.implicit_wait = 300
@@ -159,7 +160,7 @@ module SeleniumServices
       Log.info "Fill to text input #{css_selector}: #{description}", @log_tab_level
       Log.info "input_element = @driver.find_element(css: #{css_selector})", @log_tab_level + 1
       input_element = @driver.find_element(css: css_selector)
-      Log.info "input_element.send_keys([REDACTED]) description=#{description}", @log_tab_level + 1
+      Log.info "input_element.send_keys(#{value})", @log_tab_level + 1
       input_element.send_keys(value)
       capture
       @log_tab_level -= 1
@@ -168,14 +169,14 @@ module SeleniumServices
 
     def wait_page_load(sub_url)
       @log_tab_level += 1
-      wait = Selenium::WebDriver::Wait.new(:timeout => self.class::TIMEOUT)
+      wait = Selenium::WebDriver::Wait.new(:timeout => TIMEOUT)
       wait.until { @driver.current_url.include?(sub_url) }
       @log_tab_level -= 1
     end
 
     def wait_element_load(css_selector)
       @log_tab_level += 1
-      wait = Selenium::WebDriver::Wait.new(:timeout => self.class::TIMEOUT)
+      wait = Selenium::WebDriver::Wait.new(:timeout => TIMEOUT)
       wait.until { @driver.find_element(css: css_selector).displayed? }
       capture
       @log_tab_level -= 1
@@ -184,7 +185,7 @@ module SeleniumServices
     def wait_page_load_complete
       @log_tab_level += 1
       Log.info "wait_page_load_complete", @log_tab_level
-      wait = Selenium::WebDriver::Wait.new(:timeout => self.class::TIMEOUT)
+      wait = Selenium::WebDriver::Wait.new(:timeout => TIMEOUT)
       wait.until { @driver.execute_script('return document.readyState') == 'complete' }
       @log_tab_level -= 1
     end
@@ -246,19 +247,6 @@ module SeleniumServices
 
     def find_response_by_data_input_name(data_input_name)
       @conversations.detect { |c| c.data_input_name == data_input_name }&.value
-    end
-
-    def reveal_secured_value(stored_value)
-      ParamSecurity.reveal(stored_value, secret_key: SECRET_KEY)
-    end
-
-    def reveal_secured_json(stored_value)
-      revealed = reveal_secured_value(stored_value)
-      return nil if revealed.blank?
-
-      revealed.is_a?(String) ? JSON.parse(revealed) : revealed
-    rescue JSON::ParserError
-      revealed
     end
 
     def user_agents

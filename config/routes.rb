@@ -314,8 +314,8 @@ Rails.application.routes.draw do
       post '/shopify/webhook', to: 'shopify/carts#webhook'
     end
     namespace :internal do
-      post "rpa/jobs/:id/claim", to: "rpa_jobs#claim"
-      post "rpa/jobs/:id/events", to: "rpa_jobs#events"
+      post "rpa/jobs/:id/claim", to: "v2/internal/rpa_jobs#claim"
+      post "rpa/jobs/:id/events", to: "v2/internal/rpa_jobs#events"
     end
   end
 end

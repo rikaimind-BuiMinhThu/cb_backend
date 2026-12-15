@@ -28,7 +28,7 @@ class SubscStoreOrderChangeTest < ActiveSupport::TestCase
   end
 
   setup do
-    @changer = SubscStore::OrderChange.allocate
+    @changer = Api::V2::SubscStore::OrderChange.allocate
     @changer.instance_variable_set(:@payment_config, FakePaymentConfig.new)
   end
 
@@ -107,7 +107,7 @@ class SubscStoreOrderChangeTest < ActiveSupport::TestCase
       variant_id: "20"
     }
 
-    error = assert_raises(SubscStore::Error) do
+    error = assert_raises(Api::V2::SubscStore::Error) do
       @changer.build_payload(
         scenario,
         after_item: after_item,
@@ -125,7 +125,7 @@ class SubscStoreOrderChangeTest < ActiveSupport::TestCase
       }
     )
 
-    error = assert_raises(SubscStore::Error) do
+    error = assert_raises(Api::V2::SubscStore::Error) do
       @changer.build_payload(
         scenario,
         after_item: { item_kind: "products", merchandise_id: "200" },
@@ -166,7 +166,7 @@ class SubscStoreOrderChangeTest < ActiveSupport::TestCase
       }
     )
 
-    error = assert_raises(SubscStore::Error) do
+    error = assert_raises(Api::V2::SubscStore::Error) do
       @changer.build_payload(
         scenario,
         after_item: {

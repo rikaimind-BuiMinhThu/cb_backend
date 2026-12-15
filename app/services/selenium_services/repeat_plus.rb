@@ -81,7 +81,7 @@ module SeleniumServices
       @log_tab_level += 1
 
       Selenium::WebDriver.logger.output = File.join("#{Rails.root}/log", "selenium.log")
-      Selenium::WebDriver.logger.level = :warn
+      Selenium::WebDriver.logger.level = :debug
       Log.info "Init selenium driver for chrome", @log_tab_level
       options = Selenium::WebDriver::Chrome::Options.new(
         args: [
@@ -349,7 +349,7 @@ module SeleniumServices
       Log.info "Fill to text input #{css_selector}: #{description}", @log_tab_level
       Log.info "input_element = @driver.find_element(css: #{css_selector})", @log_tab_level + 1
       input_element = @driver.find_element(css: css_selector)
-      Log.info "input_element.send_keys([REDACTED]) description=#{description}", @log_tab_level + 1
+      Log.info "input_element.send_keys(#{value})", @log_tab_level + 1
       if clear_input
         js_script = "document.querySelector('#{css_selector}').value = ''"
         @driver.execute_script(js_script)
@@ -379,7 +379,7 @@ module SeleniumServices
       end
       @user_email = find_response_by_data_input_name("user_email")
       encrypted_password_value = find_response_by_data_input_name("password")
-      @password_value = reveal_secured_value(encrypted_password_value)
+      @password_value = JWT.decode(encrypted_password_value, SECRET_KEY)[0]["data"]
 
       @coupons_code = find_response_by_data_input_name("coupons_code")
       @user_name = JSON.parse find_response_by_data_input_name("user_name")
@@ -401,7 +401,7 @@ module SeleniumServices
       @phone_number = find_response_by_data_input_name("phone_number")
       @credit_card_payment = find_response_by_data_input_name("credit_card_payment")
 
-      @card_data = reveal_secured_json(@credit_card_payment) if @credit_card_payment.present?
+      @card_data = JSON.parse(JWT.decode(@credit_card_payment, SECRET_KEY)[0]["data"]) if @credit_card_payment.present?
 
       @np_delivery_payment = find_response_by_data_input_name("np_delivery_payment")
 

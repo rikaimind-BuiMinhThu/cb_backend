@@ -45,7 +45,7 @@ class LexicaOfferResolverTest < ActiveSupport::TestCase
 
   def test_raises_when_cross_sell_selected_and_sku_blank
     @scenario.lexica_cross_sell_sku = ""
-    error = assert_raises(SeleniumServices::Lexica::OfferError) do
+    error = assert_raises(Api::V2::SeleniumServices::Lexica::OfferError) do
       resolve!(row("cross_sell", "xs1"))
     end
     assert_equal "missing_cross_sell_product", error.error_kind
@@ -65,6 +65,6 @@ class LexicaOfferResolverTest < ActiveSupport::TestCase
   end
 
   def resolve!(*conversations)
-    SeleniumServices::Lexica::OfferResolver.new(@scenario, conversations).resolve!
+    Api::V2::SeleniumServices::Lexica::OfferResolver.new(@scenario, conversations).resolve!
   end
 end

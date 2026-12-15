@@ -15,12 +15,12 @@ module Api
           ActiveRecord::Base.transaction do
             CopyObject::MessageManager.new(@message_group, "group", @user_id).call
           end
-          Api::V2::Result.ok(message: I18n.t("api.v2.messages.success_2"))
+          ::Api::V2::Result.ok(message: I18n.t("api.v2.messages.success_2"))
         rescue StandardError => error
           Rails.logger.error(
-            "[Api::V2::MessageGroups::Copy] message_group_id=#{@message_group.id} error=#{error.class}: #{error.message}"
+            "[::Api::V2::MessageGroups::Copy] message_group_id=#{@message_group.id} error=#{error.class}: #{error.message}"
           )
-          Api::V2::Result.unprocessable(message: error.message)
+          ::Api::V2::Result.unprocessable(message: error.message)
         end
       end
     end

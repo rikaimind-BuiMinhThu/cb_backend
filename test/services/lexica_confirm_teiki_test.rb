@@ -4,10 +4,10 @@ require "json"
 
 class LexicaConfirmTeikiTest < ActiveSupport::TestCase
   # LexicaStop lives in checkout.rb; touch Checkout so Zeitwerk loads it.
-  SeleniumServices::Lexica::Checkout
+  Api::V2::SeleniumServices::Lexica::Checkout
 
   class Harness
-    include SeleniumServices::Lexica::CompleteOrder
+    include Api::V2::SeleniumServices::Lexica::CompleteOrder
 
     public :confirm_review_page
 
@@ -47,7 +47,7 @@ class LexicaConfirmTeikiTest < ActiveSupport::TestCase
       return unless @click_confirm_teiki
 
       unless @offer_flag
-        raise SeleniumServices::Lexica::LexicaStop.new(
+        raise Api::V2::SeleniumServices::Lexica::LexicaStop.new(
           "confirm_upsell_disabled",
           "チャットでアップセル選択済みですが confirm upsell が無効です"
         )
@@ -114,7 +114,7 @@ class LexicaConfirmTeikiTest < ActiveSupport::TestCase
     )
     harness.click_confirm_teiki = true
 
-    error = assert_raises(SeleniumServices::Lexica::LexicaStop) do
+    error = assert_raises(Api::V2::SeleniumServices::Lexica::LexicaStop) do
       harness.confirm_review_page
     end
     assert_equal "purchase_blocked", error.error_kind
@@ -146,7 +146,7 @@ class LexicaConfirmTeikiTest < ActiveSupport::TestCase
     )
     harness.click_confirm_teiki = true
 
-    error = assert_raises(SeleniumServices::Lexica::LexicaStop) do
+    error = assert_raises(Api::V2::SeleniumServices::Lexica::LexicaStop) do
       harness.confirm_review_page
     end
     assert_equal "confirm_upsell_disabled", error.error_kind

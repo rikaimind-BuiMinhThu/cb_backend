@@ -23,26 +23,26 @@ module Api
           result = messenger_profile_service.persistent_menu_status
           return meta_error(result) unless result[:success]
 
-          Api::V2::Result.ok(instagram_persistent_menus: result[:data])
+          ::Api::V2::Result.ok(instagram_persistent_menus: result[:data])
         end
 
         def turn_on
           call_to_actions = build_actions
           if call_to_actions.blank?
-            return Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.persistent_menu_is_blank"))
+            return ::Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.persistent_menu_is_blank"))
           end
 
           result = messenger_profile_service.publish_persistent_menu(call_to_actions)
           return meta_error(result) unless result[:success]
 
-          Api::V2::Result.ok(instagram_persistent_menu: result[:data])
+          ::Api::V2::Result.ok(instagram_persistent_menu: result[:data])
         end
 
         def turn_off
           result = messenger_profile_service.remove_persistent_menu
           return meta_error(result) unless result[:success]
 
-          Api::V2::Result.ok(instagram_persistent_menu: result[:data])
+          ::Api::V2::Result.ok(instagram_persistent_menu: result[:data])
         end
 
         private
@@ -66,7 +66,7 @@ module Api
         end
 
         def meta_error(result)
-          Api::V2::Result.new(
+          ::Api::V2::Result.new(
             body: {
               message: result.dig(:error, :message) || I18n.t("api.v2.messages.meta_api_request_failed"),
               meta_error: result[:error]

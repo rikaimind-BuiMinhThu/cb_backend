@@ -6,7 +6,7 @@ RSpec.describe Api::V2::SeleniumResults::Show do
       bot_orders = Class.new do
         def self.find_row(**); nil; end
       end
-      stub_const("Lexica::BotOrders", bot_orders)
+      stub_const("Api::V2::Lexica::BotOrders", bot_orders)
 
       result = described_class.call(chatbot_id: 1, client_id: 1, id: 1)
 

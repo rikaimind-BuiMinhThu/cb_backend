@@ -73,7 +73,7 @@ RSpec.describe "Api::V2 low coverage service execution" do
     world.scenario.update!(execution_policy: :api)
     allow(world.scenario).to receive(:subsc_store_api_ready?).and_return(true)
     allow(world.scenario).to receive(:subsc_store_api_credentials).and_return(
-      SubscStore::Credentials.new(shop_url: "https://shop.example", client_id: "id", client_secret: "secret")
+      Api::V2::SubscStore::Credentials.new(shop_url: "https://shop.example", client_id: "id", client_secret: "secret")
     )
     Api::V2::Orders::Confirm.call(scenario: world.scenario, client: world.client, params: { user_id: "u1", credit_card: { token_key: "t" } })
     Api::V2::Orders::Confirm.new(scenario: world.scenario, client: world.client, params: { credit_card_token: ActionController::Parameters.new(token_key: "t") }).send(:credit_card_params)
@@ -90,7 +90,7 @@ RSpec.describe "Api::V2 low coverage service execution" do
 
   it "covers statistic private aggregation and remaining save conversation rescue" do
     string_stat = instance_double(
-      ScenarioUserResponses::Statistic,
+      Api::V2::ScenarioUserResponses::Statistic,
       stats: [{ "msg_id" => 1, "appear_count" => 0, "error_count" => 0, "complete_count" => 0, "retry_count" => 0 }],
       overall: { "entry_count" => 0, "form_completed_count" => 0, "pgs_cv_count" => 0, "impression_count" => 0 }
     )

@@ -13,27 +13,27 @@ module Api
 
         def call
           if @credentials.blank? || !@credentials.complete?
-            return Api::V2::Result.unprocessable(
+            return ::Api::V2::Result.unprocessable(
               message: I18n.t("api.v2.messages.subsc_store_credentials_required")
             )
           end
 
-          token = ::SubscStore::Auth.new(@credentials).access_token
+          token = ::Api::V2::SubscStore::Auth.new(@credentials).access_token
           if token.present?
-            Api::V2::Result.ok(message: I18n.t("api.v2.messages.connection_succeeded"))
+            ::Api::V2::Result.ok(message: I18n.t("api.v2.messages.connection_succeeded"))
           else
-            Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.connection_failed"))
+            ::Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.connection_failed"))
           end
-        rescue ::SubscStore::Error => error
+        rescue ::Api::V2::SubscStore::Error => error
           Rails.logger.error(
-            "[Api::V2::SubscStore::TestConnection] client_id=#{@client_id} error=#{error.class}: #{error.message}"
+            "[::Api::V2::SubscStore::TestConnection] client_id=#{@client_id} error=#{error.class}: #{error.message}"
           )
-          Api::V2::Result.unprocessable(message: error.message.presence || I18n.t("api.v2.messages.connection_failed"))
+          ::Api::V2::Result.unprocessable(message: error.message.presence || I18n.t("api.v2.messages.connection_failed"))
         rescue StandardError => error
           Rails.logger.error(
-            "[Api::V2::SubscStore::TestConnection] client_id=#{@client_id} error=#{error.class}: #{error.message}"
+            "[::Api::V2::SubscStore::TestConnection] client_id=#{@client_id} error=#{error.class}: #{error.message}"
           )
-          Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.connection_failed"))
+          ::Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.connection_failed"))
         end
       end
     end

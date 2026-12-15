@@ -1,5 +1,5 @@
 class Api::V2::PaymentManagements::PaymentManagementsController < ApplicationController
-  include Api::V2::RendersResult
+  include ::Api::V2::RendersResult
 
   def show
     @chatbot = find_chatbot
@@ -11,10 +11,10 @@ class Api::V2::PaymentManagements::PaymentManagementsController < ApplicationCon
     return if @chatbot.blank?
 
     if @chatbot.update(consumption_tax_params)
-      return render_result(Api::V2::Result.ok(message: I18n.t("api.v2.messages.success")))
+      return render_result(::Api::V2::Result.ok(message: I18n.t("api.v2.messages.success")))
     end
 
-    render_result(Api::V2::Result.unprocessable(errors: @chatbot.errors.full_messages, message: @chatbot.errors.full_messages.join(", ")))
+    render_result(::Api::V2::Result.unprocessable(errors: @chatbot.errors.full_messages, message: @chatbot.errors.full_messages.join(", ")))
   end
 
   def update_specify_payment_gateway
@@ -22,7 +22,7 @@ class Api::V2::PaymentManagements::PaymentManagementsController < ApplicationCon
     return if @chatbot.blank?
 
     render_result(
-      Api::V2::PaymentSettings::Update.specify_gateway(
+      ::Api::V2::PaymentSettings::Update.specify_gateway(
         chatbot: @chatbot,
         gateway_attributes: specify_payment_gateway_params,
         variables: params[:specify_payment_gateway][:variables]
@@ -35,7 +35,7 @@ class Api::V2::PaymentManagements::PaymentManagementsController < ApplicationCon
     return if @chatbot.blank?
 
     render_result(
-      Api::V2::PaymentSettings::Update.settlement_fee(
+      ::Api::V2::PaymentSettings::Update.settlement_fee(
         chatbot: @chatbot,
         fee_attributes: settlement_fee_params,
         variables: params[:settlement_fee][:variables]
@@ -48,7 +48,7 @@ class Api::V2::PaymentManagements::PaymentManagementsController < ApplicationCon
     return if @chatbot.blank?
 
     render_result(
-      Api::V2::PaymentSettings::Update.shipping_fee(
+      ::Api::V2::PaymentSettings::Update.shipping_fee(
         chatbot: @chatbot,
         fee_attributes: shipping_fee_params,
         variables: params[:shipping_fee][:variables]
@@ -61,7 +61,7 @@ class Api::V2::PaymentManagements::PaymentManagementsController < ApplicationCon
     return if @chatbot.blank?
 
     render_result(
-      Api::V2::PaymentSettings::Update.np_deferred(
+      ::Api::V2::PaymentSettings::Update.np_deferred(
         chatbot: @chatbot,
         payment_attributes: np_deferred_payment_params
       )
@@ -95,20 +95,20 @@ class Api::V2::PaymentManagements::PaymentManagementsController < ApplicationCon
 
   def find_chatbot(editor_permission = false)
     unless current_user.admin_deel? || current_user.admin_client?
-      render_result(Api::V2::Result.forbidden)
+      render_result(::Api::V2::Result.forbidden)
       return
     end
 
     chatbot = Chatbot.find_by(id: params[:id])
     if chatbot.blank?
-      render_result(Api::V2::Result.not_found(message: I18n.t("api.v2.messages.cannot_find_chatbot")))
+      render_result(::Api::V2::Result.not_found(message: I18n.t("api.v2.messages.cannot_find_chatbot")))
       return
     end
 
     chatbot_roles = [:bot_admin, :editor]
     chatbot_roles.push(:reader) if editor_permission.blank?
     if current_user.admin_client? && chatbot.user_chatbots.where(role: chatbot_roles).pluck(:user_id).exclude?(current_user.id)
-      render_result(Api::V2::Result.forbidden)
+      render_result(::Api::V2::Result.forbidden)
       return
     end
 

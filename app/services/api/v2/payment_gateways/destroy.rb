@@ -16,12 +16,12 @@ module Api
             @payment.destroy!
             @current_user.payment_gateways.charge_gateways.first&.update(is_default: :yes)
           end
-          Api::V2::Result.ok(data: @payment)
+          ::Api::V2::Result.ok(data: @payment)
         rescue StandardError => error
           Rails.logger.error(
-            "[Api::V2::PaymentGateways::Destroy] payment_id=#{@payment.id} error=#{error.class}: #{error.message}"
+            "[::Api::V2::PaymentGateways::Destroy] payment_id=#{@payment.id} error=#{error.class}: #{error.message}"
           )
-          Api::V2::Result.unprocessable(message: error.message)
+          ::Api::V2::Result.unprocessable(message: error.message)
         end
       end
     end

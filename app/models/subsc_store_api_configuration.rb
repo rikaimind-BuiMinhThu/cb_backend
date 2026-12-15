@@ -72,7 +72,7 @@ class SubscStoreApiConfiguration < ApplicationRecord
   end
 
   def as_credentials
-    SubscStore::Credentials.from(self)
+    Api::V2::SubscStore::Credentials.from(self)
   end
 
   def as_admin_json
@@ -102,9 +102,9 @@ class SubscStoreApiConfiguration < ApplicationRecord
 
   def refresh_catalog!
     credentials = as_credentials
-    raise SubscStore::Error, I18n.t("api.v2.messages.subsc_store_credentials_required") unless credentials.complete?
+    raise Api::V2::SubscStore::Error, I18n.t("api.v2.messages.subsc_store_credentials_required") unless credentials.complete?
 
-    snapshot = SubscStore::Catalog.new(SubscStore::HttpClient.new(credentials)).as_json
+    snapshot = Api::V2::SubscStore::Catalog.new(Api::V2::SubscStore::HttpClient.new(credentials)).as_json
     update!(
       catalog_snapshot: JSON.generate(snapshot),
       catalog_fetched_at: Time.current

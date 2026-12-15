@@ -22,7 +22,7 @@ class CaptchaTwoCaptchaTest < ActiveSupport::TestCase
     end
   end
 
-  class TestClient < Captcha::TwoCaptcha
+  class TestClient < Api::V2::Captcha::TwoCaptcha
     attr_accessor :http_queue
 
     def initialize
@@ -77,7 +77,7 @@ class CaptchaTwoCaptchaTest < ActiveSupport::TestCase
     assert_equal "0.3", captured_in_query["min_score"]
 
     create_request = result[:create_request]
-    assert_equal Captcha::TwoCaptcha::IN_URL, create_request["url"]
+    assert_equal Api::V2::Captcha::TwoCaptcha::IN_URL, create_request["url"]
     assert_equal "userrecaptcha", create_request["parameters"]["method"]
     assert_nil create_request["parameters"]["key"]
     refute_includes JSON.generate(create_request), "test-api-key"
@@ -85,11 +85,11 @@ class CaptchaTwoCaptchaTest < ActiveSupport::TestCase
     assert_equal "2122988149", result[:create_response]["request"]
 
     get_request = result[:get_request]
-    assert_equal Captcha::TwoCaptcha::RES_URL, get_request["url"]
+    assert_equal Api::V2::Captcha::TwoCaptcha::RES_URL, get_request["url"]
     assert_equal "get", get_request["parameters"]["action"]
     assert_equal "2122988149", get_request["parameters"]["id"]
     assert_nil get_request["parameters"]["key"]
-    assert_equal Captcha::TwoCaptcha::TOKEN_PLACEHOLDER, result[:get_response]["request"]
+    assert_equal Api::V2::Captcha::TwoCaptcha::TOKEN_PLACEHOLDER, result[:get_response]["request"]
   end
 
   def test_report_good_returns_request_response_without_key
@@ -106,7 +106,7 @@ class CaptchaTwoCaptchaTest < ActiveSupport::TestCase
     assert_equal "reportgood", captured["action"]
     assert_equal "2122988149", captured["id"]
     assert_equal "test-api-key", captured["key"]
-    assert_equal Captcha::TwoCaptcha::RES_URL, result[:request]["url"]
+    assert_equal Api::V2::Captcha::TwoCaptcha::RES_URL, result[:request]["url"]
     assert_equal "reportgood", result[:request]["parameters"]["action"]
     assert_nil result[:request]["parameters"]["key"]
     refute_includes JSON.generate(result[:request]), "test-api-key"

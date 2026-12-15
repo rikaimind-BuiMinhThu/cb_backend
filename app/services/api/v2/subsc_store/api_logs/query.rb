@@ -33,7 +33,7 @@ module Api
           total = logs.count
           page_logs = logs.page(@filters[:page]).per(25)
           scenario_names = Scenario.where(id: page_logs.map(&:scenario_id).uniq).pluck(:id, :name).to_h
-          Api::V2::Result.ok(
+          ::Api::V2::Result.ok(
             data: page_logs.map { |row| list_json(row, scenario_names) },
             total: total
           )
@@ -41,10 +41,10 @@ module Api
 
         def show(id)
           row = SubscStoreApiLog.for_chatbot(@chatbot.id).find_by(id: id)
-          return Api::V2::Result.not_found(message: I18n.t("api.v2.messages.not_found_2")) if row.blank?
+          return ::Api::V2::Result.not_found(message: I18n.t("api.v2.messages.not_found_2")) if row.blank?
 
           scenario_name = Scenario.where(id: row.scenario_id).pick(:name)
-          Api::V2::Result.ok(data: detail_json(row, scenario_name))
+          ::Api::V2::Result.ok(data: detail_json(row, scenario_name))
         end
 
         private

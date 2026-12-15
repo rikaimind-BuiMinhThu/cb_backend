@@ -3,7 +3,7 @@ Sidekiq.configure_server do |config|
     Sidekiq.set_schedule(
       "lexica_chrome_slot_orphan_reaper",
       {
-        class: "LexicaChromeSlotOrphanReaperJob",
+        class: "Api::V2::LexicaChromeSlotOrphanReaperJob",
         cron: "* * * * *",
         queue: "lexica"
       }

@@ -28,7 +28,7 @@ module Api
               payment.price = bot_cv.size * client.price
             end
           end
-          Api::V2::Result.ok(data: payments, total: total)
+          ::Api::V2::Result.ok(data: payments, total: total)
         end
       end
     end

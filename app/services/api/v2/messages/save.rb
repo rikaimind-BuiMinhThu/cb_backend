@@ -19,33 +19,33 @@ module Api
             message.save!
             attach_children(message)
           end
-          Api::V2::Result.ok(message: I18n.t("api.v2.messages.success"))
+          ::Api::V2::Result.ok(message: I18n.t("api.v2.messages.success"))
         rescue StandardError => error
           log_error("create", error)
-          Api::V2::Result.unprocessable(message: error.to_s)
+          ::Api::V2::Result.unprocessable(message: error.to_s)
         end
 
         def update
           message = Message.find_by(id: @params[:id])
-          return Api::V2::Result.not_found(message: I18n.t("api.v2.messages.cannot_find_message_bag")) if message.blank?
+          return ::Api::V2::Result.not_found(message: I18n.t("api.v2.messages.cannot_find_message_bag")) if message.blank?
 
           ActiveRecord::Base.transaction do
             clear_children(message)
             message.update(@message_params)
             attach_children(message)
           end
-          Api::V2::Result.ok(data: message)
+          ::Api::V2::Result.ok(data: message)
         rescue StandardError => error
           log_error("update", error)
-          Api::V2::Result.unprocessable(message: error.to_s)
+          ::Api::V2::Result.unprocessable(message: error.to_s)
         end
 
         def show
           message = Message.find_by(id: @params[:id])
-          return Api::V2::Result.not_found(message: I18n.t("api.v2.messages.cannot_find_message_bag")) if message.blank?
+          return ::Api::V2::Result.not_found(message: I18n.t("api.v2.messages.cannot_find_message_bag")) if message.blank?
 
           message_buttons = MessageButton.where(message: message)
-          Api::V2::Result.ok(data: message, message_buttons: message_buttons)
+          ::Api::V2::Result.ok(data: message, message_buttons: message_buttons)
         end
 
         private
@@ -99,7 +99,7 @@ module Api
         end
 
         def log_error(action_name, error)
-          Rails.logger.error("[Api::V2::Messages::Save##{action_name}] #{error.class}: #{error.message}")
+          Rails.logger.error("[::Api::V2::Messages::Save##{action_name}] #{error.class}: #{error.message}")
         end
       end
     end

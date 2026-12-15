@@ -9,7 +9,7 @@ class SubscStoreCredentialsTest < ActiveSupport::TestCase
       api_client_secret: "secret"
     )
 
-    credentials = SubscStore::Credentials.from(source)
+    credentials = Api::V2::SubscStore::Credentials.from(source)
 
     assert_equal "shop.example.com", credentials.shop_url
     assert_equal "cid", credentials.client_id
@@ -24,14 +24,14 @@ class SubscStoreCredentialsTest < ActiveSupport::TestCase
       client_secret: "legacy-secret"
     )
 
-    credentials = SubscStore::Credentials.from(source)
+    credentials = Api::V2::SubscStore::Credentials.from(source)
 
     assert_equal "legacy-cid", credentials.client_id
     assert_equal "legacy-secret", credentials.client_secret
   end
 
   test "incomplete when blank fields" do
-    credentials = SubscStore::Credentials.new(
+    credentials = Api::V2::SubscStore::Credentials.new(
       shop_url: "",
       client_id: "cid",
       client_secret: "secret"

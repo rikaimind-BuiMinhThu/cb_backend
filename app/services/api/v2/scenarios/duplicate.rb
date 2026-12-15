@@ -12,7 +12,7 @@ module Api
 
         def call(scenario_id:)
           scenario = Scenario.find_by(id: scenario_id)
-          return Api::V2::Result.not_found(message: I18n.t("api.v2.messages.scenario_not_found")) if scenario.blank?
+          return ::Api::V2::Result.not_found(message: I18n.t("api.v2.messages.scenario_not_found")) if scenario.blank?
 
           scenario_dup = scenario.dup
           if Scenario.find_by(name: scenario.name + " (1)", chatbot_id: @params[:chatbot_id]).present?
@@ -33,10 +33,10 @@ module Api
           ActiveRecord::Base.transaction do
             scenario_dup.save!
           end
-          Api::V2::Result.ok(data: scenario)
+          ::Api::V2::Result.ok(data: scenario)
         rescue StandardError => error
           Rails.logger.debug(error)
-          Api::V2::Result.new(body: { message: error.to_s }, status: :internal_server_error)
+          ::Api::V2::Result.new(body: { message: error.to_s }, status: :internal_server_error)
         end
       end
     end

@@ -10,7 +10,7 @@ module Api
           when :cart_create then svc.cart_create
           when :cart_lines_add then svc.cart_lines_add
           else
-            Api::V2::Result.bad_request(message: I18n.t("api.v2.messages.unknown_action"))
+            ::Api::V2::Result.bad_request(message: I18n.t("api.v2.messages.unknown_action"))
           end
         end
 
@@ -24,7 +24,7 @@ module Api
 
         def product_variants
           setup = set_admin_client
-          return setup if setup.is_a?(Api::V2::Result)
+          return setup if setup.is_a?(::Api::V2::Result)
 
           cursor = @params[:cursor]
           num_products = 10
@@ -84,20 +84,20 @@ module Api
             QUERY
 
             setup = set_admin_client
-            return setup if setup.is_a?(Api::V2::Result)
+            return setup if setup.is_a?(::Api::V2::Result)
 
             with_shopify_retry do
               response = @client.query(query:)
               handle_response(response)
             end
           else
-            Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.missing_parameter_id"))
+            ::Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.missing_parameter_id"))
           end
         end
 
         def cart_create
           setup = set_storefront_client
-          return setup if setup.is_a?(Api::V2::Result)
+          return setup if setup.is_a?(::Api::V2::Result)
 
           uuid = @params["uuid"] || ""
           email = @params["email"] || ""
@@ -219,15 +219,15 @@ module Api
           end
         rescue ShopifyAPI::Errors::HttpResponseError => e
           shopify_logger.error "[CartCreate] FATAL. Status: #{e.code}, Msg: #{e.message}"
-          Api::V2::Result.new(body: { message: e.message }, status: e.code || 500)
+          ::Api::V2::Result.new(body: { message: e.message }, status: e.code || 500)
         rescue StandardError => e
           shopify_logger.error "[CartCreate] ERROR. Msg: #{e.message}"
-          Api::V2::Result.new(body: { message: e.message }, status: :internal_server_error)
+          ::Api::V2::Result.new(body: { message: e.message }, status: :internal_server_error)
         end
 
         def cart_lines_add
           setup = set_storefront_client
-          return setup if setup.is_a?(Api::V2::Result)
+          return setup if setup.is_a?(::Api::V2::Result)
 
           cart_id = @params["cart_id"] || ""
           lines = @params["lines"] || []
@@ -319,7 +319,7 @@ module Api
             access_token = Shopify::AuthService.fetch_access_token(client, force_refresh: force_refresh)
           rescue StandardError => e
             shopify_logger.error "[AdminClient] FATAL. Msg: #{e.message}"
-            return Api::V2::Result.new(body: { message: e.message }, status: :unauthorized)
+            return ::Api::V2::Result.new(body: { message: e.message }, status: :unauthorized)
           end
 
           session = ShopifyAPI::Auth::Session.new(
@@ -340,7 +340,7 @@ module Api
             storefront_access_token = Shopify::AuthService.fetch_storefront_token(client, force_refresh: force_refresh)
           rescue StandardError => e
             shopify_logger.error "[StorefrontClient] FATAL. Msg: #{e.message}"
-            return Api::V2::Result.new(body: { message: e.message }, status: :unauthorized)
+            return ::Api::V2::Result.new(body: { message: e.message }, status: :unauthorized)
           end
 
           @client = ShopifyAPI::Clients::Graphql::Storefront.new(
@@ -353,12 +353,12 @@ module Api
         def handle_response(response)
           if response.code == 200
             if response.body["data"]
-              return Api::V2::Result.ok(message: I18n.t("api.v2.messages.successfully"), data: response.body["data"])
+              return ::Api::V2::Result.ok(message: I18n.t("api.v2.messages.successfully"), data: response.body["data"])
             end
 
-            Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.error"), errors: response.body["errors"])
+            ::Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.error"), errors: response.body["errors"])
           else
-            Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.failed"))
+            ::Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.failed"))
           end
         end
 

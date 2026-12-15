@@ -5,7 +5,7 @@ RSpec.describe "Api::V2 scenario conversation runtime dependencies", type: :requ
   let(:headers) { v2_auth_headers(world.admin) }
 
   it "loads production conversation dependencies and saves without a 500" do
-    expect(Lexica::ScenarioAssigner.method(:call).source_location.first)
+    expect(Api::V2::Lexica::ScenarioAssigner.method(:call).source_location.first)
       .to end_with("app/services/lexica/scenario_assigner.rb")
     expect(Client.reflect_on_association(:subsc_store_api_configurations)&.macro).to eq(:has_many)
     expect(Scenario.instance_method(:subsc_store_product_config_complete?).source_location.first)

@@ -2,7 +2,7 @@ require "test_helper"
 require "ostruct"
 require "minitest/mock"
 
-class LexicaScenarioJobTest < ActiveSupport::TestCase
+class Api::V2::LexicaScenarioJobTest < ActiveSupport::TestCase
   class FakeResult
     attr_reader :attrs
 
@@ -74,15 +74,15 @@ class LexicaScenarioJobTest < ActiveSupport::TestCase
   end
 
   def test_timeout_on_attempt_0_requeues_with_attempt_1
-    LexicaScenarioJob.stub(:find_result, @result) do
+    Api::V2::LexicaScenarioJob.stub(:find_result, @result) do
       scheduled = nil
-      LexicaScenarioJob.stub(
+      Api::V2::LexicaScenarioJob.stub(
         :perform_in,
         ->(delay, scenario_id, user_id, attempt, *_) {
           scheduled = [delay, scenario_id, user_id, attempt]
         }
       ) do
-        LexicaScenarioJob.schedule_chrome_slot_retry_or_fail(
+        Api::V2::LexicaScenarioJob.schedule_chrome_slot_retry_or_fail(
           @scenario_id,
           @user_id,
           "chrome_slot_timeout",
@@ -91,7 +91,7 @@ class LexicaScenarioJobTest < ActiveSupport::TestCase
         )
       end
 
-      assert_equal LexicaScenarioJob::CHROME_SLOT_RETRY_DELAY, scheduled[0]
+      assert_equal Api::V2::LexicaScenarioJob::CHROME_SLOT_RETRY_DELAY, scheduled[0]
       assert_equal [@scenario_id, @user_id, 1], scheduled[1..]
       assert_equal "running", @result.result
       assert_equal "queued", @result.last_step_description
@@ -100,15 +100,15 @@ class LexicaScenarioJobTest < ActiveSupport::TestCase
   end
 
   def test_timeout_on_attempt_3_marks_final_error_without_requeue
-    LexicaScenarioJob.stub(:find_result, @result) do
+    Api::V2::LexicaScenarioJob.stub(:find_result, @result) do
       called = false
-      LexicaScenarioJob.stub(:perform_in, ->(*) { called = true }) do
-        LexicaScenarioJob.schedule_chrome_slot_retry_or_fail(
+      Api::V2::LexicaScenarioJob.stub(:perform_in, ->(*) { called = true }) do
+        Api::V2::LexicaScenarioJob.schedule_chrome_slot_retry_or_fail(
           @scenario_id,
           @user_id,
           "chrome_slot_timeout",
           "lexica chrome slot wait timed out",
-          LexicaScenarioJob::CHROME_SLOT_MAX_RETRIES
+          Api::V2::LexicaScenarioJob::CHROME_SLOT_MAX_RETRIES
         )
       end
 
@@ -150,13 +150,13 @@ class LexicaScenarioJobTest < ActiveSupport::TestCase
   def stub_offer_resolver
     resolver = Object.new
     resolver.define_singleton_method(:resolve!) { true }
-    SeleniumServices::Lexica::OfferResolver.stub(:new, ->(*) { resolver }) do
+    Api::V2::SeleniumServices::Lexica::OfferResolver.stub(:new, ->(*) { resolver }) do
       yield
     end
   end
 
   def test_perform_defers_when_acquire_fails
-    job = LexicaScenarioJob.new
+    job = Api::V2::LexicaScenarioJob.new
     scenario = build_scenario_stub
     slot = Object.new
     started_at = Time.now.to_i - 10
@@ -165,9 +165,9 @@ class LexicaScenarioJobTest < ActiveSupport::TestCase
     Scenario.stub(:find, scenario) do
       job.stub(:find_result, @result) do
         stub_offer_resolver do
-          SeleniumServices::ChromeSlot.stub(:new, slot) do
+          Api::V2::SeleniumServices::ChromeSlot.stub(:new, slot) do
             slot.define_singleton_method(:acquire) { false }
-            LexicaScenarioJob.stub(
+            Api::V2::LexicaScenarioJob.stub(
               :perform_in,
               ->(delay, scenario_id, user_id, attempt, wait_started) {
                 scheduled = [delay, scenario_id, user_id, attempt, wait_started]
@@ -180,21 +180,21 @@ class LexicaScenarioJobTest < ActiveSupport::TestCase
       end
     end
 
-    assert_equal LexicaScenarioJob::SLOT_DEFER_DELAY, scheduled[0]
+    assert_equal Api::V2::LexicaScenarioJob::SLOT_DEFER_DELAY, scheduled[0]
     assert_equal [@scenario_id, @user_id, 0, started_at], scheduled[1..]
     assert_equal "queued", @result.last_step_description
   end
 
   def test_perform_lambda_enqueues_result_id_only
-    job = LexicaScenarioJob.new
+    job = Api::V2::LexicaScenarioJob.new
     scenario = build_scenario_stub
     enqueued = nil
     with_lambda_env do
       Scenario.stub(:find, scenario) do
         job.stub(:find_result, @result) do
           stub_offer_resolver do
-            SeleniumServices::ChromeSlot.stub(:new, ->(*) { flunk "chrome started" }) do
-              Lexica::RpaQueue.stub(:enqueue, ->(id, delay_seconds: 0) { enqueued = [id, delay_seconds] }) do
+            Api::V2::SeleniumServices::ChromeSlot.stub(:new, ->(*) { flunk "chrome started" }) do
+              Api::V2::Lexica::RpaQueue.stub(:enqueue, ->(id, delay_seconds: 0) { enqueued = [id, delay_seconds] }) do
                 job.perform(@scenario_id, @user_id, 0, Time.now.to_i)
               end
             end
@@ -204,7 +204,7 @@ class LexicaScenarioJobTest < ActiveSupport::TestCase
     end
 
     assert_equal [55, 0], enqueued
-    body = Lexica::RpaQueue.message_body(55)
+    body = Api::V2::Lexica::RpaQueue.message_body(55)
     assert_equal({ "selenium_result_id" => 55 }, JSON.parse(body))
     refute_includes body, "token"
     refute_includes body, "password"
@@ -212,15 +212,15 @@ class LexicaScenarioJobTest < ActiveSupport::TestCase
   end
 
   def test_perform_wall_timeout_schedules_chrome_slot_retry
-    job = LexicaScenarioJob.new
+    job = Api::V2::LexicaScenarioJob.new
     scenario = build_scenario_stub
-    started_at = Time.now.to_i - SeleniumServices::ChromeSlot::WAIT_SECONDS - 1
+    started_at = Time.now.to_i - Api::V2::SeleniumServices::ChromeSlot::WAIT_SECONDS - 1
     called = nil
 
     Scenario.stub(:find, scenario) do
       job.stub(:find_result, @result) do
         stub_offer_resolver do
-          LexicaScenarioJob.stub(
+          Api::V2::LexicaScenarioJob.stub(
             :schedule_chrome_slot_retry_or_fail,
             ->(scenario_id, user_id, kind, _msg, attempt) {
               called = [scenario_id, user_id, kind, attempt]
@@ -237,30 +237,30 @@ class LexicaScenarioJobTest < ActiveSupport::TestCase
 
   def test_recover_chrome_slot_orphan_schedules_retry
     scheduled = nil
-    LexicaScenarioJob.stub(:find_result, @result) do
-      LexicaScenarioJob.stub(
+    Api::V2::LexicaScenarioJob.stub(:find_result, @result) do
+      Api::V2::LexicaScenarioJob.stub(
         :perform_in,
         ->(delay, scenario_id, user_id, attempt, *_) {
           scheduled = [delay, scenario_id, user_id, attempt]
         }
       ) do
-        LexicaScenarioJob.recover_chrome_slot_orphan!(@result)
+        Api::V2::LexicaScenarioJob.recover_chrome_slot_orphan!(@result)
       end
     end
 
-    assert_equal LexicaScenarioJob::CHROME_SLOT_RETRY_DELAY, scheduled[0]
+    assert_equal Api::V2::LexicaScenarioJob::CHROME_SLOT_RETRY_DELAY, scheduled[0]
     assert_equal [@scenario_id, @user_id, 1], scheduled[1..]
   end
 end
 
-class LexicaChromeSlotOrphanReaperJobTest < ActiveSupport::TestCase
+class Api::V2::LexicaChromeSlotOrphanReaperJobTest < ActiveSupport::TestCase
   def test_reaper_skips_when_lambda_runtime
     previous_runtime = ENV["LEXICA_RPA_RUNTIME"]
     previous_queue = ENV["LEXICA_RPA_QUEUE_URL"]
     ENV["LEXICA_RPA_RUNTIME"] = "lambda"
     ENV["LEXICA_RPA_QUEUE_URL"] = "https://sqs.example/staging-lexica-rpa"
     ScenarioUserResponseSeleniumResult.stub(:stale_queued, ->(*) { flunk "reaper queried rows" }) do
-      LexicaChromeSlotOrphanReaperJob.new.perform
+      Api::V2::LexicaChromeSlotOrphanReaperJob.new.perform
     end
   ensure
     if previous_runtime.nil?
@@ -287,8 +287,8 @@ class LexicaChromeSlotOrphanReaperJobTest < ActiveSupport::TestCase
 
     recovered = nil
     ScenarioUserResponseSeleniumResult.stub(:stale_queued, ->(*) { relation }) do
-      LexicaScenarioJob.stub(:recover_chrome_slot_orphan!, ->(row) { recovered = row }) do
-        LexicaChromeSlotOrphanReaperJob.new.perform
+      Api::V2::LexicaScenarioJob.stub(:recover_chrome_slot_orphan!, ->(row) { recovered = row }) do
+        Api::V2::LexicaChromeSlotOrphanReaperJob.new.perform
       end
     end
 

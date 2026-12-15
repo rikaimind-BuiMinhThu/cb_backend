@@ -1,5 +1,5 @@
 class Api::V2::ScenarioUsers::ScenarioUsersController < ApplicationController
-  include Api::V2::RendersResult
+  include ::Api::V2::RendersResult
 
   skip_before_action :permision
   skip_before_action :verify_authenticity_token
@@ -13,7 +13,7 @@ class Api::V2::ScenarioUsers::ScenarioUsersController < ApplicationController
       user_input_id: response_params[:user_id]
     )
     scenario_user.increment!(:entry_count)
-    render_result(Api::V2::Result.ok(data: scenario_user))
+    render_result(::Api::V2::Result.ok(data: scenario_user))
   end
 
   def tracking
@@ -22,7 +22,7 @@ class Api::V2::ScenarioUsers::ScenarioUsersController < ApplicationController
       user_input_id: tracking_params[:user_id]
     )
     scenario_user.update!(tracking_attributes)
-    render_result(Api::V2::Result.ok(data: scenario_user))
+    render_result(::Api::V2::Result.ok(data: scenario_user))
   end
 
   private
@@ -54,10 +54,10 @@ class Api::V2::ScenarioUsers::ScenarioUsersController < ApplicationController
 
   def handle_missing_param(exception)
     Rails.logger.error(
-      "Api::V2::ScenarioUsers::ScenarioUsersController failed scenario_id=#{params[:scenario_id]} " \
+      "::Api::V2::ScenarioUsers::ScenarioUsersController failed scenario_id=#{params[:scenario_id]} " \
       "error=#{exception.class}: #{exception.message}"
     )
-    render_result(Api::V2::Result.bad_request(message: I18n.t("api.v2.messages.missing_parameter", param: exception.param)))
+    render_result(::Api::V2::Result.bad_request(message: I18n.t("api.v2.messages.missing_parameter", param: exception.param)))
   end
 
   def set_scenario

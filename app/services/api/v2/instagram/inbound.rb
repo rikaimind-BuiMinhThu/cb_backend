@@ -16,7 +16,7 @@ module Api
           when :webhook_callback
             svc.webhook_callback
           else
-            Api::V2::Result.bad_request(message: I18n.t("api.v2.messages.unknown_action"))
+            ::Api::V2::Result.bad_request(message: I18n.t("api.v2.messages.unknown_action"))
           end
         end
 
@@ -25,15 +25,15 @@ module Api
         end
 
         def verify_webhook(hub_mode:, hub_verify_token:, hub_challenge:)
-          return Api::V2::Result.forbidden unless hub_mode && hub_verify_token
+          return ::Api::V2::Result.forbidden unless hub_mode && hub_verify_token
 
-          return Api::V2::Result.forbidden unless hub_mode === 'subscribe' && hub_verify_token === VERIFY_TOKEN
+          return ::Api::V2::Result.forbidden unless hub_mode === 'subscribe' && hub_verify_token === VERIFY_TOKEN
 
-          Api::V2::Result.ok(hub_challenge)
+          ::Api::V2::Result.ok(hub_challenge)
         end
 
         def webhook_callback
-          return Api::V2::Result.new(body: nil, status: :not_found) unless ['page', 'instagram'].include? @params[:object]
+          return ::Api::V2::Result.new(body: nil, status: :not_found) unless ['page', 'instagram'].include? @params[:object]
 
           Rails.logger.info(
             "[webhook] object=#{@params[:object]} entries=#{@params[:entry]&.size} " \
@@ -44,7 +44,7 @@ module Api
             if entry[:messaging].present?
               webhook_event = entry[:messaging][0]
               sender_psid = webhook_event[:sender][:id]
-              return Api::V2::Result.new(body: nil, status: :not_found) if InstagramAccount.find_by(ig_id: sender_psid).present?
+              return ::Api::V2::Result.new(body: nil, status: :not_found) if InstagramAccount.find_by(ig_id: sender_psid).present?
 
               if webhook_event[:message].present?
                 message_bag_type = "dm_bag"
@@ -68,7 +68,7 @@ module Api
               handleMessage(comment_id, entry[:id], webhook_event, message_bag_type, media_id)
             end
           end
-          Api::V2::Result.ok("EVENT_RECEIVED")
+          ::Api::V2::Result.ok("EVENT_RECEIVED")
         end
 
         private

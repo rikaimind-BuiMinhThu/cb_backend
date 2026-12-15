@@ -1,12 +1,12 @@
 class Api::V2::Managements::SeleniumResultsController < ApplicationController
-  include Api::V2::RendersResult
+  include ::Api::V2::RendersResult
 
   skip_before_action :verify_authenticity_token
   before_action :require_lexica_staff
 
   def index
     render_result(
-      Api::V2::SeleniumResults::List.call(
+      ::Api::V2::SeleniumResults::List.call(
         chatbot_id: requested_chatbot_id,
         client_id: listing_client_id,
         filters: list_params
@@ -16,7 +16,7 @@ class Api::V2::Managements::SeleniumResultsController < ApplicationController
 
   def show
     render_result(
-      Api::V2::SeleniumResults::Show.call(
+      ::Api::V2::SeleniumResults::Show.call(
         chatbot_id: requested_chatbot_id,
         client_id: listing_client_id,
         id: list_params[:id]
@@ -25,7 +25,7 @@ class Api::V2::Managements::SeleniumResultsController < ApplicationController
   end
 
   def screenshot
-    result = Api::V2::SeleniumResults::Screenshot.call(
+    result = ::Api::V2::SeleniumResults::Screenshot.call(
       chatbot_id: requested_chatbot_id,
       client_id: listing_client_id,
       id: list_params[:id],
@@ -37,7 +37,7 @@ class Api::V2::Managements::SeleniumResultsController < ApplicationController
   end
 
   def step_screenshot
-    result = Api::V2::SeleniumResults::Screenshot.call(
+    result = ::Api::V2::SeleniumResults::Screenshot.call(
       chatbot_id: requested_chatbot_id,
       client_id: listing_client_id,
       id: list_params[:id],
@@ -53,12 +53,12 @@ class Api::V2::Managements::SeleniumResultsController < ApplicationController
 
   def require_lexica_staff
     unless current_user&.admin_deel? || current_user&.admin_client?
-      render_result(Api::V2::Result.forbidden)
+      render_result(::Api::V2::Result.forbidden)
       return
     end
     return if lexica_client?
 
-    render_result(Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.not_lexica")))
+    render_result(::Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.not_lexica")))
   end
 
   def list_params

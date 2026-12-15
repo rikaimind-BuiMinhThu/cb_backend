@@ -66,7 +66,7 @@ module SeleniumServices
       @log_tab_level += 1
 
       Selenium::WebDriver.logger.output = File.join("#{Rails.root}/log", "selenium.log")
-      Selenium::WebDriver.logger.level = :warn
+      Selenium::WebDriver.logger.level = :debug
       Log.info "Init selenium driver for chrome", @log_tab_level
       options = Selenium::WebDriver::Chrome::Options.new(
         args: [
@@ -236,7 +236,7 @@ module SeleniumServices
       page_url = @driver.current_url
 
       token = Captcha::RecaptchaV2.new(google_key, page_url, @log_tab_level).process
-      Log.info "token: [REDACTED]", @log_tab_level
+      Log.info "token: #{token}", @log_tab_level
 
       js_script = "textarea = document.createElement('textarea');"
       js_script += "textarea.name = 'g-recaptcha-response';"
@@ -455,7 +455,7 @@ module SeleniumServices
       Log.info "Fill to text input #{css_selector}: #{description}", @log_tab_level
       Log.info "input_element = @driver.find_element(css: #{css_selector})", @log_tab_level + 1
       input_element = @driver.find_element(css: css_selector)
-      Log.info "input_element.send_keys([REDACTED]) description=#{description}", @log_tab_level + 1
+      Log.info "input_element.send_keys(#{value})", @log_tab_level + 1
       input_element.send_keys(value)
       capture
       @log_tab_level -= 1
@@ -547,19 +547,6 @@ module SeleniumServices
       conversations.detect { |c| c.data_input_name == data_input_name }&.value
     end
 
-    def reveal_secured_value(stored_value)
-      ParamSecurity.reveal(stored_value, secret_key: SECRET_KEY)
-    end
-
-    def reveal_secured_json(stored_value)
-      revealed = reveal_secured_value(stored_value)
-      return nil if revealed.blank?
-
-      revealed.is_a?(String) ? JSON.parse(revealed) : revealed
-    rescue JSON::ParserError
-      revealed
-    end
-
     def extract_conversions_data
       @quantity_value = find_response_by_data_input_name("quantity")
       @user_name = JSON.parse find_response_by_data_input_name("user_name")
@@ -579,14 +566,14 @@ module SeleniumServices
       @birth_date = JSON.parse find_response_by_data_input_name("birth_date")
       @user_email = find_response_by_data_input_name("user_email")
       encrypted_password_value = find_response_by_data_input_name("user_password")
-      @password_value = reveal_secured_value(encrypted_password_value)
+      @password_value = JWT.decode(encrypted_password_value, SECRET_KEY)[0]["data"]
       @delivery_frequency = find_response_by_data_input_name("delivery_frequency")
       @is_regular_order = @scenario.is_use_only_regular_order || find_response_by_data_input_name("is_regular_order")
       @delivery_method = find_response_by_data_input_name("delivery_method")
       @delivery_date = find_response_by_data_input_name("delivery_date")
       @delivery_time = find_response_by_data_input_name("delivery_time")
       @credit_card_payment = find_response_by_data_input_name("credit_card_payment")
-      @card_data = reveal_secured_json(@credit_card_payment) if @credit_card_payment.present?
+      @card_data = JSON.parse(JWT.decode(@credit_card_payment, SECRET_KEY)[0]["data"]) if @credit_card_payment.present?
       @np_delivery_payment = find_response_by_data_input_name("np_delivery_payment")
     end
 

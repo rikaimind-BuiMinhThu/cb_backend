@@ -6,23 +6,23 @@ module Api
           payload =
             case action.to_sym
             when :selenium_results
-              Lexica::ScenarioOrder.status(scenario, client, params)
+              ::Api::V2::Lexica::ScenarioOrder.status(scenario, client, params)
             when :token_failures
-              Lexica::ScenarioOrder.token_failure(scenario, client, params)
+              ::Api::V2::Lexica::ScenarioOrder.token_failure(scenario, client, params)
             when :zeus_config
-              Lexica::ScenarioOrder.zeus_config(scenario, client)
+              ::Api::V2::Lexica::ScenarioOrder.zeus_config(scenario, client)
             else
-              return Api::V2::Result.bad_request(message: I18n.t("api.v2.messages.unknown_action"))
+              return ::Api::V2::Result.bad_request(message: I18n.t("api.v2.messages.unknown_action"))
             end
 
           # Lexica helpers historically return a renderable hash with :json / :status keys
           if payload.is_a?(Hash) && (payload.key?(:json) || payload.key?("json"))
             body = payload[:json] || payload["json"]
             status = payload[:status] || payload["status"] || :ok
-            return Api::V2::Result.new(body: body, status: status)
+            return ::Api::V2::Result.new(body: body, status: status)
           end
 
-          Api::V2::Result.ok(payload)
+          ::Api::V2::Result.ok(payload)
         end
       end
     end

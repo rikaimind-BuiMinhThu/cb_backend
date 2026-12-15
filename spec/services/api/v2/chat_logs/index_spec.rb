@@ -14,8 +14,8 @@ RSpec.describe Api::V2::ChatLogs::Index do
       allow(response_relation).to receive(:group).and_return(response_relation)
       allow(response_relation).to receive(:order).and_return(response_relation)
 
-      chat_log = instance_double(ChatLog, get_grouped_response: [])
-      allow(ChatLog).to receive(:new).and_return(chat_log)
+      chat_log = instance_double(Api::V2::ChatLog, get_grouped_response: [])
+      allow(Api::V2::ChatLog).to receive(:new).and_return(chat_log)
 
       expect(Scenario).not_to receive(:new)
       expect_any_instance_of(Scenario).not_to receive(:save) if defined?(Scenario)

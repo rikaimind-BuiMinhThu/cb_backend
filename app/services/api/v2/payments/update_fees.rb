@@ -16,7 +16,7 @@ module Api
           chatbot, error = find_chatbot(false)
           return error if error
 
-          Api::V2::Result.ok(data: show_payload(chatbot))
+          ::Api::V2::Result.ok(data: show_payload(chatbot))
         end
 
         def update_consumption_tax
@@ -24,9 +24,9 @@ module Api
           return error if error
 
           if chatbot.update(@attributes)
-            Api::V2::Result.ok(message: I18n.t("api.v2.messages.success"))
+            ::Api::V2::Result.ok(message: I18n.t("api.v2.messages.success"))
           else
-            Api::V2::Result.unprocessable(
+            ::Api::V2::Result.unprocessable(
               message: chatbot.errors.full_messages.join(", "),
               errors: chatbot.errors.full_messages
             )
@@ -72,10 +72,10 @@ module Api
             chatbot.np_value_settlements.each(&:destroy!)
             chatbot.update!(@attributes)
           end
-          Api::V2::Result.ok(message: I18n.t("api.v2.messages.success"))
+          ::Api::V2::Result.ok(message: I18n.t("api.v2.messages.success"))
         rescue StandardError => error
           log_error("update_np_deferred_payment", error)
-          Api::V2::Result.unprocessable(message: error.to_s)
+          ::Api::V2::Result.unprocessable(message: error.to_s)
         end
 
         private
@@ -93,15 +93,15 @@ module Api
               row.save!
             end
           end
-          Api::V2::Result.ok(message: I18n.t("api.v2.messages.success_3"))
+          ::Api::V2::Result.ok(message: I18n.t("api.v2.messages.success_3"))
         rescue StandardError => error
           log_error(association.to_s, error)
-          Api::V2::Result.unprocessable(message: error.to_s)
+          ::Api::V2::Result.unprocessable(message: error.to_s)
         end
 
         def find_chatbot(editor_permission)
           unless @current_user.admin_deel? || @current_user.admin_client?
-            return [nil, Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.no_permission"))]
+            return [nil, ::Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.no_permission"))]
           end
 
           chatbot = Chatbot.includes(
@@ -113,12 +113,12 @@ module Api
             :shipping_fee_variables,
             :np_value_settlements
           ).find_by(id: @params[:id])
-          return [nil, Api::V2::Result.not_found(message: I18n.t("api.v2.messages.cannot_find_chatbot"))] if chatbot.blank?
+          return [nil, ::Api::V2::Result.not_found(message: I18n.t("api.v2.messages.cannot_find_chatbot"))] if chatbot.blank?
 
           chatbot_roles = [:bot_admin, :editor]
           chatbot_roles.push(:reader) if editor_permission.blank?
           if @current_user.admin_client? && chatbot.user_chatbots.where(role: chatbot_roles).pluck(:user_id).exclude?(@current_user.id)
-            return [nil, Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.no_permission"))]
+            return [nil, ::Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.no_permission"))]
           end
 
           [chatbot, nil]
@@ -182,7 +182,7 @@ module Api
         end
 
         def log_error(action_name, error)
-          Rails.logger.error("[Api::V2::Payments::UpdateFees##{action_name}] #{error.class}: #{error.message}")
+          Rails.logger.error("[::Api::V2::Payments::UpdateFees##{action_name}] #{error.class}: #{error.message}")
           Array(error.backtrace).each { |line| Rails.logger.error(line) }
         end
       end

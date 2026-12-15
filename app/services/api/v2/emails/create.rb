@@ -23,10 +23,10 @@ module Api
               EmailBcc.create!(email: email, to: bcc)
             end if @bcc.present?
           end
-          Api::V2::Result.ok(message: I18n.t("api.v2.messages.success"))
+          ::Api::V2::Result.ok(message: I18n.t("api.v2.messages.success"))
         rescue StandardError => error
           log_error(error)
-          Api::V2::Result.unprocessable(message: error.to_s)
+          ::Api::V2::Result.unprocessable(message: error.to_s)
         end
 
         private

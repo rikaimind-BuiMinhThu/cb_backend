@@ -1,5 +1,5 @@
 class Api::V2::SessionsController < ApplicationController
-  include Api::V2::RendersResult
+  include ::Api::V2::RendersResult
 
   skip_before_action :permision, only: [:create, :new]
   before_action :authenticate_credentials!, only: [:create]
@@ -15,7 +15,7 @@ class Api::V2::SessionsController < ApplicationController
     refresh_token = JsonWebToken.encode_refresh(user_id: @user.id)
     client = @user.client
     render_result(
-      Api::V2::Result.ok(
+      ::Api::V2::Result.ok(
         message: I18n.t("api.v2.messages.success"),
         user: @user,
         token: auth_token,
@@ -32,7 +32,7 @@ class Api::V2::SessionsController < ApplicationController
     return if @user&.valid_password?(user_params[:password])
 
     render_result(
-      Api::V2::Result.unauthorized(
+      ::Api::V2::Result.unauthorized(
         message: I18n.t(
           "devise.failure.not_found_in_database",
           authentication_keys: User.authentication_keys.join("/")

@@ -32,7 +32,7 @@ module Api
           page = [@filters[:page].to_i, 1].max
           page_orders = filtered.slice((page - 1) * 25, 25) || []
           scenario_names = Scenario.where(id: page_orders.map(&:scenario_id).uniq).pluck(:id, :name).to_h
-          Api::V2::Result.ok(
+          ::Api::V2::Result.ok(
             data: page_orders.map { |order| list_json(order, scenario_names, logs_by_key[order_key(order)]) },
             total: total
           )
@@ -41,13 +41,13 @@ module Api
         def show(order_id)
           scenario_ids = Scenario.where(chatbot_id: @chatbot.id).pluck(:id)
           order = Order.where(scenario_id: scenario_ids).find_by(id: order_id)
-          return Api::V2::Result.not_found(message: I18n.t("api.v2.messages.not_found_2")) if order.blank?
+          return ::Api::V2::Result.not_found(message: I18n.t("api.v2.messages.not_found_2")) if order.blank?
 
           logs = SubscStoreApiLog.for_chatbot(@chatbot.id)
                                   .where(scenario_id: order.scenario_id, user_input_id: order.user_input_id)
                                   .order(created_at: :asc)
           scenario_name = Scenario.where(id: order.scenario_id).pick(:name)
-          Api::V2::Result.ok(data: detail_json(order, scenario_name, logs))
+          ::Api::V2::Result.ok(data: detail_json(order, scenario_name, logs))
         end
 
         private

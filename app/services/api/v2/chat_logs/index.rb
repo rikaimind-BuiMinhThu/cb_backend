@@ -46,17 +46,17 @@ module Api
             )
           end
 
-          grouped_responses = ChatLog.new(scenario_user_responses).get_grouped_response
+          grouped_responses = ::Api::V2::ChatLog.new(scenario_user_responses).get_grouped_response
 
-          Api::V2::Result.ok(
+          ::Api::V2::Result.ok(
             scenarios: scenarios.to_a,
             chats: grouped_responses
           )
         rescue StandardError => e
           Rails.logger.error(
-            "Api::V2::ChatLogs::Index failed bot_id=#{@bot_id} error=#{e.class}: #{e.message}"
+            "::Api::V2::ChatLogs::Index failed bot_id=#{@bot_id} error=#{e.class}: #{e.message}"
           )
-          Api::V2::Result.unprocessable(message: e.message)
+          ::Api::V2::Result.unprocessable(message: e.message)
         end
       end
     end

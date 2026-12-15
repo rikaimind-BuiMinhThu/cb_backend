@@ -19,7 +19,7 @@ module Api
             return bot_scenarios_statistic
           end
 
-          Api::V2::Result.new(
+          ::Api::V2::Result.new(
             body: {
               message: I18n.t("api.v2.messages.missing_scenario_id_or_bot_id"),
               statistic: [],
@@ -28,8 +28,8 @@ module Api
             status: :unprocessable_entity
           )
         rescue StandardError => e
-          Rails.logger.error("[Api::V2::ChatLogs::Statistic#call] #{e.class}: #{e.message}")
-          Api::V2::Result.new(
+          Rails.logger.error("[::Api::V2::ChatLogs::Statistic#call] #{e.class}: #{e.message}")
+          ::Api::V2::Result.new(
             body: {
               message: e.message,
               statistic: [],
@@ -42,7 +42,7 @@ module Api
         private
 
         def single_scenario_statistic
-          statistic_instance = ::ScenarioUserResponses::Statistic.new(
+          statistic_instance = ::Api::V2::ScenarioUserResponses::Statistic.new(
             scenario_id: @params[:sc_id],
             start_date: @params[:start_date],
             end_date: @params[:end_date]
@@ -51,14 +51,14 @@ module Api
           statistics = statistic_instance.stats
           overall = statistic_instance.overall
 
-          Api::V2::Result.ok(statistic: statistics, overall: overall)
+          ::Api::V2::Result.ok(statistic: statistics, overall: overall)
         end
 
         def bot_scenarios_statistic
           scenarios = Scenario.where(chatbot_id: @params[:bot_id])
 
           if scenarios.blank?
-            return Api::V2::Result.ok({
+            return ::Api::V2::Result.ok({
               statistic: [],
               overall: {
                 entry_count: 0,
@@ -78,7 +78,7 @@ module Api
           total_impression_count = 0
 
           scenarios.each do |scenario|
-            statistic_instance = ::ScenarioUserResponses::Statistic.new(
+            statistic_instance = ::Api::V2::ScenarioUserResponses::Statistic.new(
               scenario_id: scenario.id,
               start_date: @params[:start_date],
               end_date: @params[:end_date]
@@ -140,7 +140,7 @@ module Api
             impression_count: total_impression_count
           }
 
-          Api::V2::Result.ok(statistic: statistics, overall: overall)
+          ::Api::V2::Result.ok(statistic: statistics, overall: overall)
         end
       end
     end

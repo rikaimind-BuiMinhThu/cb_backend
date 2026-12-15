@@ -15,25 +15,25 @@ module Api
         def index
           menus = PersistentMenu.where(instagram_account_id: @current_user.instagram_account.id)
                                 .includes(message_bag: :message_group)
-          Api::V2::Result.ok(data: menus.map { |menu| menu_json(menu) })
+          ::Api::V2::Result.ok(data: menus.map { |menu| menu_json(menu) })
         end
 
         def create
           persistent_menu = PersistentMenu.new(normalized_params)
           persistent_menu.instagram_account_id = @current_user.instagram_account.id
           unless PersistentMenu.validate_size!(persistent_menu.instagram_account_id)
-            return Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.cannot_create_more"))
+            return ::Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.cannot_create_more"))
           end
-          return Api::V2::Result.ok(data: persistent_menu) if persistent_menu.save
+          return ::Api::V2::Result.ok(data: persistent_menu) if persistent_menu.save
 
-          Api::V2::Result.unprocessable(message: persistent_menu.errors.full_messages)
+          ::Api::V2::Result.unprocessable(message: persistent_menu.errors.full_messages)
         end
 
         def show
           persistent_menu, error = owned_menu
           return error if error
 
-          Api::V2::Result.ok(data: persistent_menu)
+          ::Api::V2::Result.ok(data: persistent_menu)
         end
 
         def update
@@ -41,9 +41,9 @@ module Api
           return error if error
 
           if persistent_menu.update(normalized_params)
-            Api::V2::Result.ok(data: persistent_menu)
+            ::Api::V2::Result.ok(data: persistent_menu)
           else
-            Api::V2::Result.unprocessable(message: persistent_menu.errors.full_messages)
+            ::Api::V2::Result.unprocessable(message: persistent_menu.errors.full_messages)
           end
         end
 
@@ -52,27 +52,27 @@ module Api
           return error if error
 
           if persistent_menu.destroy
-            Api::V2::Result.ok(message: I18n.t("api.v2.messages.success_2"))
+            ::Api::V2::Result.ok(message: I18n.t("api.v2.messages.success_2"))
           else
-            Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.something_went_wrong_2"))
+            ::Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.something_went_wrong_2"))
           end
         end
 
         def status
-          return Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.user_cant_permission")) unless authorized_for_ig?(@params[:ig_id])
+          return ::Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.user_cant_permission")) unless authorized_for_ig?(@params[:ig_id])
 
           result = messenger_profile_service(@params[:ig_id]).persistent_menu_status
           return meta_error(result) unless result[:success]
 
-          Api::V2::Result.ok(instagram_persistent_menus: result[:data])
+          ::Api::V2::Result.ok(instagram_persistent_menus: result[:data])
         end
 
         def turn_on
-          return Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.user_cant_permission")) unless authorized_for_ig?(@params[:ig_id])
+          return ::Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.user_cant_permission")) unless authorized_for_ig?(@params[:ig_id])
 
           call_to_actions = build_persistent_menu_actions
           if call_to_actions.blank?
-            return Api::V2::Result.new(
+            return ::Api::V2::Result.new(
               body: { instagram_persistent_menu: "persistent_menu is blank" },
               status: :unprocessable_entity
             )
@@ -81,16 +81,16 @@ module Api
           result = messenger_profile_service(@params[:ig_id]).publish_persistent_menu(call_to_actions)
           return meta_error(result) unless result[:success]
 
-          Api::V2::Result.ok(instagram_persistent_menu: result[:data])
+          ::Api::V2::Result.ok(instagram_persistent_menu: result[:data])
         end
 
         def turn_off
-          return Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.user_cant_permission")) unless authorized_for_ig?(@params[:ig_id])
+          return ::Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.user_cant_permission")) unless authorized_for_ig?(@params[:ig_id])
 
           result = messenger_profile_service(@params[:ig_id]).remove_persistent_menu
           return meta_error(result) unless result[:success]
 
-          Api::V2::Result.ok(instagram_persistent_menu: result[:data])
+          ::Api::V2::Result.ok(instagram_persistent_menu: result[:data])
         end
 
         private
@@ -103,9 +103,9 @@ module Api
 
         def owned_menu
           persistent_menu = PersistentMenu.find_by(id: @params[:id])
-          return [nil, Api::V2::Result.not_found(message: I18n.t("api.v2.messages.cannot_find_persistent_menu"))] if persistent_menu.blank?
+          return [nil, ::Api::V2::Result.not_found(message: I18n.t("api.v2.messages.cannot_find_persistent_menu"))] if persistent_menu.blank?
           if persistent_menu.instagram_account_id != @current_user.instagram_account.id
-            return [nil, Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.user_cant_permission"))]
+            return [nil, ::Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.user_cant_permission"))]
           end
 
           [persistent_menu, nil]
@@ -147,7 +147,7 @@ module Api
         end
 
         def meta_error(result)
-          Api::V2::Result.new(
+          ::Api::V2::Result.new(
             body: {
               message: result.dig(:error, :message) || I18n.t("api.v2.messages.meta_api_request_failed"),
               meta_error: result[:error]

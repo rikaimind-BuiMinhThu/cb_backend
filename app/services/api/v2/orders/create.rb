@@ -16,7 +16,7 @@ module Api
 
         def call
           if @client&.lexica?
-            payload = Lexica::ScenarioOrder.start!(@scenario, @client, @params)
+            payload = ::Api::V2::Lexica::ScenarioOrder.start!(@scenario, @client, @params)
             return nil if payload.nil?
 
             record_report_conversion if payload.dig(:json, :message) == "queued"
@@ -24,18 +24,18 @@ module Api
           end
 
           unless @params[:user_id].present?
-            return Api::V2::Result.bad_request(message: I18n.t("api.v2.messages.user_id_is_required"))
+            return ::Api::V2::Result.bad_request(message: I18n.t("api.v2.messages.user_id_is_required"))
           end
 
           if @client&.subsc_store? && @scenario.execution_policy_fukushashiki?
             record_report_conversion
-            return Api::V2::Result.ok(
+            return ::Api::V2::Result.ok(
               execution_policy: @scenario.execution_policy,
               message: I18n.t("api.v2.messages.skip_automation")
             )
           end
           if @client&.subsc_store? && @scenario.execution_policy_api? && !@scenario.subsc_store_api_ready?
-            return Api::V2::Result.unprocessable(
+            return ::Api::V2::Result.unprocessable(
               message: I18n.t("api.v2.messages.subsc_store_api_setting_required")
             )
           end
@@ -46,7 +46,7 @@ module Api
               selenium_result.destroy
               Order.where(scenario_id: @scenario.id, user_input_id: @params[:user_id]).delete_all
             else
-              return Api::V2::Result.ok(message: I18n.t("api.v2.messages.already_started"))
+              return ::Api::V2::Result.ok(message: I18n.t("api.v2.messages.already_started"))
             end
           end
 
@@ -86,20 +86,20 @@ module Api
             end
             record_report_conversion unless @client.shopify?
             order = Order.find_by(scenario_id: @scenario.id, user_input_id: @params[:user_id])
-            Api::V2::Result.ok(
+            ::Api::V2::Result.ok(
               execution_policy: @scenario.execution_policy,
               upsell_available: @client.subsc_store? && @scenario.execution_policy_api? && @scenario.upsell_available?,
               external_order_id: order&.external_order_id
             )
           else
-            Api::V2::Result.ok(message: I18n.t("api.v2.messages.not_create_order"))
+            ::Api::V2::Result.ok(message: I18n.t("api.v2.messages.not_create_order"))
           end
-        rescue ::SubscStore::Error => e
-          Rails.logger.error("[Api::V2::Orders::Create] #{e.class}: #{e.message}")
-          Api::V2::Result.unprocessable(message: e.message)
+        rescue ::Api::V2::SubscStore::Error => e
+          Rails.logger.error("[::Api::V2::Orders::Create] #{e.class}: #{e.message}")
+          ::Api::V2::Result.unprocessable(message: e.message)
         rescue StandardError => e
-          Rails.logger.error("[Api::V2::Orders::Create] #{e.class}: #{e.message}")
-          Api::V2::Result.unprocessable(message: e.message)
+          Rails.logger.error("[::Api::V2::Orders::Create] #{e.class}: #{e.message}")
+          ::Api::V2::Result.unprocessable(message: e.message)
         end
 
         private
@@ -108,7 +108,7 @@ module Api
           json = payload[:json]
           status = payload[:status] || :ok
           body = json.is_a?(Hash) ? json.except(:code, "code") : json
-          Api::V2::Result.new(body: body, status: status)
+          ::Api::V2::Result.new(body: body, status: status)
         end
 
         def record_report_conversion
@@ -126,7 +126,7 @@ module Api
 
         def dispatch_subsc_store_order
           if @scenario.execution_policy_api?
-            SubscStoreApiJob.new.perform(@params[:scenario_id], @params[:user_id], credit_card_params)
+            ::Api::V2::SubscStoreApiJob.new.perform(@params[:scenario_id], @params[:user_id], credit_card_params)
             return
           end
 

@@ -1,5 +1,5 @@
 class Api::V2::ScenarioUsers::ScenarioUserResponsesMessageController < ApplicationController
-  include Api::V2::RendersResult
+  include ::Api::V2::RendersResult
 
   skip_before_action :permision
   skip_before_action :verify_authenticity_token
@@ -9,7 +9,7 @@ class Api::V2::ScenarioUsers::ScenarioUserResponsesMessageController < Applicati
 
   def create
     render_result(
-      Api::V2::ScenarioUserResponses::CreateMessages.call(
+      ::Api::V2::ScenarioUserResponses::CreateMessages.call(
         scenario_id: params[:scenario_id],
         user_id: params[:user_id],
         msgs: params[:msgs]
@@ -27,10 +27,10 @@ class Api::V2::ScenarioUsers::ScenarioUserResponsesMessageController < Applicati
 
   def handle_missing_param(exception)
     Rails.logger.error(
-      "Api::V2::ScenarioUsers::ScenarioUserResponsesMessageController failed " \
+      "::Api::V2::ScenarioUsers::ScenarioUserResponsesMessageController failed " \
       "scenario_id=#{params[:scenario_id]} error=#{exception.class}: #{exception.message}"
     )
-    render_result(Api::V2::Result.bad_request(message: I18n.t("api.v2.messages.missing_parameter", param: exception.param)))
+    render_result(::Api::V2::Result.bad_request(message: I18n.t("api.v2.messages.missing_parameter", param: exception.param)))
   end
 
   def set_scenario

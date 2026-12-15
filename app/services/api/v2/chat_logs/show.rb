@@ -15,7 +15,7 @@ module Api
 
         def call
           if @sc_id.blank? || @user_id.blank?
-            return Api::V2::Result.bad_request(message: I18n.t("api.v2.messages.missing_scenario_id_or_user_id"))
+            return ::Api::V2::Result.bad_request(message: I18n.t("api.v2.messages.missing_scenario_id_or_user_id"))
           end
 
           scenario_user_responses = ScenarioUserResponse
@@ -33,15 +33,15 @@ module Api
             )
           end
 
-          Api::V2::Result.ok(
+          ::Api::V2::Result.ok(
             conversations: scenario_user_responses,
             tracking: tracking_payload
           )
         rescue StandardError => e
           Rails.logger.error(
-            "Api::V2::ChatLogs::Show failed sc_id=#{@sc_id} user_id=#{@user_id} error=#{e.class}: #{e.message}"
+            "::Api::V2::ChatLogs::Show failed sc_id=#{@sc_id} user_id=#{@user_id} error=#{e.class}: #{e.message}"
           )
-          Api::V2::Result.unprocessable(message: e.message)
+          ::Api::V2::Result.unprocessable(message: e.message)
         end
 
         private

@@ -14,7 +14,7 @@ module Api
 
         def call
           if @user_id.blank?
-            return Api::V2::Result.bad_request(
+            return ::Api::V2::Result.bad_request(
               message: I18n.t("api.v2.messages.missing_parameter", param: "user_id")
             )
           end
@@ -30,11 +30,11 @@ module Api
 
           unless records.all?(&:valid?)
             errors = records.flat_map { |record| record.errors.full_messages }
-            return Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.save_failed"), errors: errors)
+            return ::Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.save_failed"), errors: errors)
           end
 
           records.each(&:save)
-          Api::V2::Result.created(data: records)
+          ::Api::V2::Result.created(data: records)
         end
       end
     end

@@ -14,7 +14,7 @@ module Api
 
         def call
           scenario = Scenario.find_by(id: @scenario_id)
-          return Api::V2::Result.not_found(message: I18n.t("api.v2.messages.cannot_find_scenario")) if scenario.blank?
+          return ::Api::V2::Result.not_found(message: I18n.t("api.v2.messages.cannot_find_scenario")) if scenario.blank?
 
           begin_date = @begin_date.to_date
           end_date = @end_date.to_date
@@ -31,7 +31,7 @@ module Api
               end
             end
           end
-          Api::V2::Result.ok(data: date_arr)
+          ::Api::V2::Result.ok(data: date_arr)
         end
 
         private

@@ -15,25 +15,25 @@ module Api
         def index
           ice_breakers = IceBreaker.where(instagram_account_id: @current_user.instagram_account.id)
                                    .includes(message_bag: :message_group)
-          Api::V2::Result.ok(data: ice_breakers.map { |ice_breaker| ice_breaker_json(ice_breaker) })
+          ::Api::V2::Result.ok(data: ice_breakers.map { |ice_breaker| ice_breaker_json(ice_breaker) })
         end
 
         def create
           ice_breaker = IceBreaker.new(normalized_params)
           ice_breaker.instagram_account_id = @current_user.instagram_account.id
           unless IceBreaker.validate_size!(ice_breaker.instagram_account_id)
-            return Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.cannot_create_more"))
+            return ::Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.cannot_create_more"))
           end
-          return Api::V2::Result.ok(data: ice_breaker) if ice_breaker.save
+          return ::Api::V2::Result.ok(data: ice_breaker) if ice_breaker.save
 
-          Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.something_went_wrong_2"))
+          ::Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.something_went_wrong_2"))
         end
 
         def show
           ice_breaker, error = owned_ice_breaker
           return error if error
 
-          Api::V2::Result.ok(data: ice_breaker)
+          ::Api::V2::Result.ok(data: ice_breaker)
         end
 
         def update
@@ -41,9 +41,9 @@ module Api
           return error if error
 
           if ice_breaker.update(normalized_params)
-            Api::V2::Result.ok(data: ice_breaker)
+            ::Api::V2::Result.ok(data: ice_breaker)
           else
-            Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.something_went_wrong_2"))
+            ::Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.something_went_wrong_2"))
           end
         end
 
@@ -52,27 +52,27 @@ module Api
           return error if error
 
           if ice_breaker.destroy
-            Api::V2::Result.ok(message: I18n.t("api.v2.messages.success_2"))
+            ::Api::V2::Result.ok(message: I18n.t("api.v2.messages.success_2"))
           else
-            Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.something_went_wrong_2"))
+            ::Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.something_went_wrong_2"))
           end
         end
 
         def status
-          return Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.user_cant_permission")) unless authorized_for_ig?(@params[:ig_id])
+          return ::Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.user_cant_permission")) unless authorized_for_ig?(@params[:ig_id])
 
           result = messenger_profile_service(@params[:ig_id]).ice_breakers_status
           return meta_error(result) unless result[:success]
 
-          Api::V2::Result.ok(instagram_ice_breakers: result[:data])
+          ::Api::V2::Result.ok(instagram_ice_breakers: result[:data])
         end
 
         def turn_on
-          return Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.user_cant_permission")) unless authorized_for_ig?(@params[:ig_id])
+          return ::Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.user_cant_permission")) unless authorized_for_ig?(@params[:ig_id])
 
           call_to_actions = build_ice_breaker_actions
           if call_to_actions.blank?
-            return Api::V2::Result.new(
+            return ::Api::V2::Result.new(
               body: { instagram_persistent_menu: "ice_breaker is blank" },
               status: :unprocessable_entity
             )
@@ -81,16 +81,16 @@ module Api
           result = messenger_profile_service(@params[:ig_id]).publish_ice_breakers(call_to_actions)
           return meta_error(result) unless result[:success]
 
-          Api::V2::Result.ok(instagram_ice_breaker: result[:data])
+          ::Api::V2::Result.ok(instagram_ice_breaker: result[:data])
         end
 
         def turn_off
-          return Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.user_cant_permission")) unless authorized_for_ig?(@params[:ig_id])
+          return ::Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.user_cant_permission")) unless authorized_for_ig?(@params[:ig_id])
 
           result = messenger_profile_service(@params[:ig_id]).remove_ice_breakers
           return meta_error(result) unless result[:success]
 
-          Api::V2::Result.ok(instagram_ice_breaker: result[:data])
+          ::Api::V2::Result.ok(instagram_ice_breaker: result[:data])
         end
 
         private
@@ -103,9 +103,9 @@ module Api
 
         def owned_ice_breaker
           ice_breaker = IceBreaker.find_by(id: @params[:id])
-          return [nil, Api::V2::Result.not_found(message: I18n.t("api.v2.messages.cannot_find_ice_breaker"))] if ice_breaker.blank?
+          return [nil, ::Api::V2::Result.not_found(message: I18n.t("api.v2.messages.cannot_find_ice_breaker"))] if ice_breaker.blank?
           if ice_breaker.instagram_account_id != @current_user.instagram_account.id
-            return [nil, Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.user_cant_permission"))]
+            return [nil, ::Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.user_cant_permission"))]
           end
 
           [ice_breaker, nil]
@@ -141,7 +141,7 @@ module Api
         end
 
         def meta_error(result)
-          Api::V2::Result.new(
+          ::Api::V2::Result.new(
             body: {
               message: result.dig(:error, :message) || I18n.t("api.v2.messages.meta_api_request_failed"),
               meta_error: result[:error]

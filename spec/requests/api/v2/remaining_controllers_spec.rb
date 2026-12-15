@@ -144,9 +144,9 @@ RSpec.describe "Api::V2 remaining controller branches", type: :request do
 
     allow(world.scenario).to receive(:subsc_store_api_credentials).and_return(nil)
     Api::V2::Orders::PaymentConfig.call(scenario: world.scenario)
-    allow(world.scenario).to receive(:subsc_store_api_credentials).and_return(SubscStore::Credentials.new(shop_url: "s", client_id: "i", client_secret: "c"))
+    allow(world.scenario).to receive(:subsc_store_api_credentials).and_return(Api::V2::SubscStore::Credentials.new(shop_url: "s", client_id: "i", client_secret: "c"))
     Api::V2::Orders::PaymentConfig.call(scenario: world.scenario)
-    allow(::SubscStore::PaymentConfig).to receive(:new).and_raise(SubscStore::Error, "cfg")
+    allow(::Api::V2::SubscStore::PaymentConfig).to receive(:new).and_raise(Api::V2::SubscStore::Error, "cfg")
     Api::V2::Orders::PaymentConfig.call(scenario: world.scenario)
 
     world.client.update!(plan: 4, price: 100)
@@ -154,10 +154,10 @@ RSpec.describe "Api::V2 remaining controller branches", type: :request do
     Api::V2::PaymentHistories::Show.call(client_id: world.client.id, page: 1)
 
     user_file = UserFile.create!(user_id: world.admin.id, file_url: "https://example.com/a.png", file_type: "image")
-    if defined?(AmazonWebServices::DeleteFileS3)
-      allow_any_instance_of(AmazonWebServices::DeleteFileS3).to receive(:call)
+    if defined?(Api::V2::AmazonWebServices::DeleteFileS3)
+      allow_any_instance_of(Api::V2::AmazonWebServices::DeleteFileS3).to receive(:call)
     else
-      stub_const("AmazonWebServices::DeleteFileS3", Class.new { def initialize(*); end; def call; true; end })
+      stub_const("Api::V2::AmazonWebServices::DeleteFileS3", Class.new { def initialize(*); end; def call; true; end })
     end
     Api::V2::UserFiles::Remove.call(user_file: user_file)
     bad = UserFile.create!(user_id: world.admin.id, file_url: "https://example.com/b.png", file_type: "image")

@@ -27,9 +27,9 @@ module Api
             history_click_url.num_of_click = 0
           end
           history_click_url.num_of_click += 1
-          return Api::V2::Result.ok(message: history_click_url) if history_click_url.save
+          return ::Api::V2::Result.ok(message: history_click_url) if history_click_url.save
 
-          Api::V2::Result.unprocessable(message: history_click_url.errors.full_messages)
+          ::Api::V2::Result.unprocessable(message: history_click_url.errors.full_messages)
         end
       end
     end

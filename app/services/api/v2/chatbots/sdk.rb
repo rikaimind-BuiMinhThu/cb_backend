@@ -12,16 +12,16 @@ module Api
           when :webchat_sdk
             svc.webchat_sdk(chatbot_id: chatbot_id)
           else
-            Api::V2::Result.bad_request(message: I18n.t("api.v2.messages.unknown_action"))
+            ::Api::V2::Result.bad_request(message: I18n.t("api.v2.messages.unknown_action"))
           end
         end
 
         def get_design_settings(chatbot_id:)
           chatbot = Chatbot.find_by(id: chatbot_id)
-          return Api::V2::Result.not_found(message: I18n.t("api.v2.messages.chatbot_not_found")) if chatbot.blank?
+          return ::Api::V2::Result.not_found(message: I18n.t("api.v2.messages.chatbot_not_found")) if chatbot.blank?
 
           design_settings = chatbot.design_settings ? JSON.parse(chatbot.design_settings) : ""
-          Api::V2::Result.ok({
+          ::Api::V2::Result.ok({
             data: {
               design_settings: design_settings,
               title: chatbot.title,
@@ -34,23 +34,23 @@ module Api
 
         def update_design_settings(chatbot_id:, design_settings:)
           chatbot = Chatbot.find_by(id: chatbot_id)
-          return Api::V2::Result.not_found(message: I18n.t("api.v2.messages.chatbot_not_found")) if chatbot.blank?
+          return ::Api::V2::Result.not_found(message: I18n.t("api.v2.messages.chatbot_not_found")) if chatbot.blank?
 
           ActiveRecord::Base.transaction do
             chatbot.update!(design_settings: JSON.generate(design_settings.as_json)) if design_settings.present?
           end
-          Api::V2::Result.ok(message: I18n.t("api.v2.messages.success"))
+          ::Api::V2::Result.ok(message: I18n.t("api.v2.messages.success"))
         rescue StandardError => error
-          Rails.logger.error("[Api::V2::Chatbots::Sdk#update_design_settings] #{error.class}: #{error.message}")
-          Api::V2::Result.unprocessable(message: error.message)
+          Rails.logger.error("[::Api::V2::Chatbots::Sdk#update_design_settings] #{error.class}: #{error.message}")
+          ::Api::V2::Result.unprocessable(message: error.message)
         end
 
         def webchat_sdk(chatbot_id:)
           chatbot = Chatbot.find_by(id: chatbot_id)
-          return Api::V2::Result.not_found(message: I18n.t("api.v2.messages.chatbot_not_found")) if chatbot.blank?
+          return ::Api::V2::Result.not_found(message: I18n.t("api.v2.messages.chatbot_not_found")) if chatbot.blank?
 
           scenario = Scenario.find_by(id: chatbot.scenario_selected)
-          return Api::V2::Result.not_found(message: I18n.t("api.v2.messages.scenario_not_found")) if scenario.blank?
+          return ::Api::V2::Result.not_found(message: I18n.t("api.v2.messages.scenario_not_found")) if scenario.blank?
 
           scenario_conversation = scenario.conversation
 
@@ -66,7 +66,7 @@ module Api
                                    :chat_body_version)
                            .find_by(id: scenario.chatbot_id)
 
-          Api::V2::Result.ok({
+          ::Api::V2::Result.ok({
             data: {
               id: scenario.id,
               name: scenario.name,

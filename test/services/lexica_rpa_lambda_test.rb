@@ -2,8 +2,8 @@ require "test_helper"
 
 class LexicaChromePackTest < ActiveSupport::TestCase
   def test_pack_d_uses_720p_and_blocks_images
-    assert_equal "1280,720", SeleniumServices::Lexica::Base::WINDOW_SIZE
-    blocked = SeleniumServices::Lexica::Base::BLOCKED_URLS
+    assert_equal "1280,720", Api::V2::SeleniumServices::Lexica::Base::WINDOW_SIZE
+    blocked = Api::V2::SeleniumServices::Lexica::Base::BLOCKED_URLS
     assert_includes blocked, "*google-analytics*"
     assert blocked.any? { |pattern| pattern.include?("png") }
     assert blocked.any? { |pattern| pattern.include?("jpg") }
@@ -82,8 +82,8 @@ class LexicaRpaClaimTest < ActiveSupport::TestCase
 
   def test_skip_when_done_does_not_build_a_job
     result = FakeResult.new(result: "done")
-    Lexica::JobPayload.stub(:build, ->(*) { flunk "payload built" }) do
-      decision = Lexica::RpaClaim.call(result, client_cap: nil, in_flight_count: 0)
+    Api::V2::Lexica::JobPayload.stub(:build, ->(*) { flunk "payload built" }) do
+      decision = Api::V2::Lexica::RpaClaim.call(result, client_cap: nil, in_flight_count: 0)
       assert_equal "skip", decision[:action]
       assert_equal "done", decision[:reason]
     end
@@ -91,8 +91,8 @@ class LexicaRpaClaimTest < ActiveSupport::TestCase
 
   def test_skip_when_order_already_submitted
     result = FakeResult.new(order_submitted_at: Time.current, rpa_attempt: 1)
-    Lexica::JobPayload.stub(:build, ->(*) { flunk "payload built" }) do
-      decision = Lexica::RpaClaim.call(result, client_cap: nil, in_flight_count: 0)
+    Api::V2::Lexica::JobPayload.stub(:build, ->(*) { flunk "payload built" }) do
+      decision = Api::V2::Lexica::RpaClaim.call(result, client_cap: nil, in_flight_count: 0)
       assert_equal "skip", decision[:action]
       assert_equal "submitted", decision[:reason]
     end
@@ -101,7 +101,7 @@ class LexicaRpaClaimTest < ActiveSupport::TestCase
 
   def test_defer_does_not_increment_attempt
     result = FakeResult.new(rpa_attempt: 1)
-    decision = Lexica::RpaClaim.call(result, client_cap: 1, in_flight_count: 1)
+    decision = Api::V2::Lexica::RpaClaim.call(result, client_cap: 1, in_flight_count: 1)
     assert_equal "defer", decision[:action]
     assert_equal 30, decision[:retry_after]
     assert_equal 1, result.rpa_attempt
@@ -110,8 +110,8 @@ class LexicaRpaClaimTest < ActiveSupport::TestCase
 
   def test_second_claim_while_in_flight_does_not_start_checkout
     result = FakeResult.new(claimed_at: Time.current, rpa_attempt: 1)
-    Lexica::JobPayload.stub(:build, ->(*) { flunk "payload built" }) do
-      decision = Lexica::RpaClaim.call(result, client_cap: nil, in_flight_count: 0, now: Time.current)
+    Api::V2::Lexica::JobPayload.stub(:build, ->(*) { flunk "payload built" }) do
+      decision = Api::V2::Lexica::RpaClaim.call(result, client_cap: nil, in_flight_count: 0, now: Time.current)
       assert_equal "skip", decision[:action]
       assert_equal "in_flight", decision[:reason]
     end
@@ -121,8 +121,8 @@ class LexicaRpaClaimTest < ActiveSupport::TestCase
   def test_run_increments_attempt_once
     result = FakeResult.new
     payload = { "result_id" => 9 }
-    Lexica::JobPayload.stub(:build, payload) do
-      decision = Lexica::RpaClaim.call(result, client_cap: nil, in_flight_count: 0)
+    Api::V2::Lexica::JobPayload.stub(:build, payload) do
+      decision = Api::V2::Lexica::RpaClaim.call(result, client_cap: nil, in_flight_count: 0)
       assert_equal "run", decision[:action]
       assert_equal payload, decision[:job]
     end
@@ -133,9 +133,9 @@ end
 
 class LexicaRpaDispatchTest < ActiveSupport::TestCase
   def test_defer_requeues_and_skip_finishes
-    assert_equal :requeue, Lexica::RpaDispatch.action_for("action" => "defer")
-    assert_equal :run, Lexica::RpaDispatch.action_for("action" => "run")
-    assert_equal :finish, Lexica::RpaDispatch.action_for("action" => "skip")
+    assert_equal :requeue, Api::V2::Lexica::RpaDispatch.action_for("action" => "defer")
+    assert_equal :run, Api::V2::Lexica::RpaDispatch.action_for("action" => "run")
+    assert_equal :finish, Api::V2::Lexica::RpaDispatch.action_for("action" => "skip")
   end
 end
 
@@ -146,7 +146,7 @@ class LexicaJobPayloadCardTest < ActiveSupport::TestCase
       "card_number" => "4111111111111111",
       "cvc" => "123"
     )
-    cleaned = JSON.parse(Lexica::JobPayload.card_for_lambda(raw))
+    cleaned = JSON.parse(Api::V2::Lexica::JobPayload.card_for_lambda(raw))
     assert_equal "tok-1", cleaned["token_key"]
     refute cleaned.key?("card_number")
     refute cleaned.key?("cvc")
@@ -159,7 +159,7 @@ class LexicaJobPayloadCardTest < ActiveSupport::TestCase
       Rails.application.secrets.secret_refresh_token
     )
     row = Struct.new(:id, :data_input_name, :value, :user_input_id).new(9, "password", token, "u-1")
-    hash = Lexica::JobPayload.new(nil).send(:conversation_hash, row)
+    hash = Api::V2::Lexica::JobPayload.new(nil).send(:conversation_hash, row)
     assert_equal token, hash["value"]
     refute_equal plaintext, hash["value"]
     refute_includes hash["value"].to_s, plaintext
@@ -248,7 +248,7 @@ class LexicaActiveRecordResultSinkTest < ActiveSupport::TestCase
 
   def test_mark_done_creates_one_order
     record = FakeRecord.new
-    sink = SeleniumServices::Lexica::ActiveRecordResultSink.new(record)
+    sink = Api::V2::SeleniumServices::Lexica::ActiveRecordResultSink.new(record)
     created = []
     stub_order_create_with(created) do
       sink.mark_done!(lexica_order_id: "L-1", last_step_no: 4, last_step_description: "完了を確認")
@@ -266,7 +266,7 @@ class LexicaActiveRecordResultSinkTest < ActiveSupport::TestCase
 
   def test_mark_submitted_sets_timestamp_once
     record = FakeRecord.new
-    sink = SeleniumServices::Lexica::ActiveRecordResultSink.new(record)
+    sink = Api::V2::SeleniumServices::Lexica::ActiveRecordResultSink.new(record)
     sink.mark_submitted!
     first = record.order_submitted_at
     sink.mark_submitted!
@@ -278,7 +278,7 @@ class LexicaActiveRecordResultSinkTest < ActiveSupport::TestCase
     record.attrs[:rpa_steps] = [
       { "name" => "submit_order", "url" => "https://cart.mirai-japan.co.jp/order/complete/00900685", "ok" => false }
     ]
-    sink = SeleniumServices::Lexica::ActiveRecordResultSink.new(record)
+    sink = Api::V2::SeleniumServices::Lexica::ActiveRecordResultSink.new(record)
     created = []
     stub_order_create_with(created) do
       sink.mark_failed!(
@@ -302,10 +302,10 @@ class LexicaCompleteOrderSalvageTest < ActiveSupport::TestCase
 
   def test_code_from_url_and_steps
     url = "https://cart.mirai-japan.co.jp/order/complete/00900685"
-    assert_equal "00900685", SeleniumServices::Lexica::CompleteOrderSalvage.code_from_url(url)
+    assert_equal "00900685", Api::V2::SeleniumServices::Lexica::CompleteOrderSalvage.code_from_url(url)
     assert_equal(
       "00900685",
-      SeleniumServices::Lexica::CompleteOrderSalvage.code_from_steps(
+      Api::V2::SeleniumServices::Lexica::CompleteOrderSalvage.code_from_steps(
         [{ "url" => "https://cart.mirai-japan.co.jp/order/signin" }, { "url" => url }]
       )
     )
@@ -326,7 +326,7 @@ class LexicaCompleteOrderSalvageTest < ActiveSupport::TestCase
 
     created = []
     stub_order_create_with(created) do
-      assert SeleniumServices::Lexica::CompleteOrderSalvage.promote_record!(
+      assert Api::V2::SeleniumServices::Lexica::CompleteOrderSalvage.promote_record!(
         record,
         lexica_order_id: "abc-99",
         last_step_no: 3
@@ -388,7 +388,7 @@ class LexicaRpaEventsPatchLastStepTest < ActiveSupport::TestCase
 
   def test_patch_last_step_sets_screenshot_on_last_step
     result = FakeResult.new([{ "name" => "detect_result", "url" => "https://cart.example/order/complete/1" }])
-    response = Lexica::RpaEvents.apply(
+    response = Api::V2::Lexica::RpaEvents.apply(
       result,
       event: "patch_last_step",
       screenshot_path: "rpa-screenshots/1/2/3_step9.png",

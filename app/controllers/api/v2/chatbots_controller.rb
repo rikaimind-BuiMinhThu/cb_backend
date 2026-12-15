@@ -21,7 +21,7 @@ class Api::V2::ChatbotsController < ApplicationController
   private
 
   def inbound
-    @inbound ||= Api::V2::Instagram::Inbound.new(params: params)
+    @inbound ||= ::Api::V2::Instagram::Inbound.new(params: params)
   end
 
   def render_inbound_result(result)

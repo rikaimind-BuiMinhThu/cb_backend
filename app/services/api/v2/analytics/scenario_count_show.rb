@@ -14,7 +14,7 @@ module Api
 
         def call
           scenario = Scenario.includes(:analytic_scenarios).find_by(id: @scenario_id)
-          return Api::V2::Result.not_found(message: I18n.t("api.v2.messages.cannot_find_scenario")) if scenario.blank?
+          return ::Api::V2::Result.not_found(message: I18n.t("api.v2.messages.cannot_find_scenario")) if scenario.blank?
 
           begin_date = @begin_date.to_date
           end_date = @end_date.to_date
@@ -27,7 +27,7 @@ module Api
             num_of_start = list_scenario_pages.select("count(*) as num_of_start_count").num_of_start.where(url: url)
             { url: url, num_of_cv: num_of_cv[0].num_of_cv_count, num_of_start: num_of_start[0].num_of_start_count }
           end
-          Api::V2::Result.ok(
+          ::Api::V2::Result.ok(
             scenario: scenario,
             analytic_scenarios: analytic_scenarios,
             scenario_pages: scenario_pages

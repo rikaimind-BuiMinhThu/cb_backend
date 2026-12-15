@@ -32,10 +32,10 @@ module Api
               specify_payment.save!
             end
           end
-          Api::V2::Result.ok(message: I18n.t("api.v2.messages.success_3"))
+          ::Api::V2::Result.ok(message: I18n.t("api.v2.messages.success_3"))
         rescue StandardError => error
           log_error("specify_gateway", error)
-          Api::V2::Result.unprocessable(message: error.to_s)
+          ::Api::V2::Result.unprocessable(message: error.to_s)
         end
 
         def settlement_fee(fee_attributes:, variables:)
@@ -48,10 +48,10 @@ module Api
               settlement_fee.save!
             end
           end
-          Api::V2::Result.ok(message: I18n.t("api.v2.messages.success_3"))
+          ::Api::V2::Result.ok(message: I18n.t("api.v2.messages.success_3"))
         rescue StandardError => error
           log_error("settlement_fee", error)
-          Api::V2::Result.unprocessable(message: error.to_s)
+          ::Api::V2::Result.unprocessable(message: error.to_s)
         end
 
         def shipping_fee(fee_attributes:, variables:)
@@ -64,10 +64,10 @@ module Api
               shipping_fee.save!
             end
           end
-          Api::V2::Result.ok(message: I18n.t("api.v2.messages.success_3"))
+          ::Api::V2::Result.ok(message: I18n.t("api.v2.messages.success_3"))
         rescue StandardError => error
           log_error("shipping_fee", error)
-          Api::V2::Result.unprocessable(message: error.to_s)
+          ::Api::V2::Result.unprocessable(message: error.to_s)
         end
 
         def np_deferred(payment_attributes:)
@@ -75,10 +75,10 @@ module Api
             @chatbot.np_value_settlements.each(&:destroy!)
             @chatbot.update!(payment_attributes)
           end
-          Api::V2::Result.ok(message: I18n.t("api.v2.messages.success"))
+          ::Api::V2::Result.ok(message: I18n.t("api.v2.messages.success"))
         rescue StandardError => error
           log_error("np_deferred", error)
-          Api::V2::Result.unprocessable(message: error.to_s)
+          ::Api::V2::Result.unprocessable(message: error.to_s)
         end
 
         private
@@ -89,7 +89,7 @@ module Api
 
         def log_error(action, error)
           Rails.logger.error(
-            "[Api::V2::PaymentSettings::Update##{action}] chatbot_id=#{@chatbot.id} error=#{error.class}: #{error.message}"
+            "[::Api::V2::PaymentSettings::Update##{action}] chatbot_id=#{@chatbot.id} error=#{error.class}: #{error.message}"
           )
           Array(error.backtrace).each { |line| Rails.logger.error(line) }
         end

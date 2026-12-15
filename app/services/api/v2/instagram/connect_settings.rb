@@ -19,16 +19,16 @@ module Api
             live_comment_bag: :message_group,
             default_reply_bag: :message_group
           )
-          Api::V2::Result.ok(data: accounts.map { |account| index_row(account) })
+          ::Api::V2::Result.ok(data: accounts.map { |account| index_row(account) })
         end
 
         def profile
           instagram_account = @current_user.instagram_account
           if instagram_account.blank?
-            return Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.you_need_connect_instagram_account_first"))
+            return ::Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.you_need_connect_instagram_account_first"))
           end
           if instagram_account.page_access_token.blank?
-            return Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.missing_page_access_token"))
+            return ::Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.missing_page_access_token"))
           end
 
           result = FacebookManager::GraphApiClient.new(instagram_account.page_access_token).get(
@@ -39,14 +39,14 @@ module Api
             return meta_error(result)
           end
 
-          Api::V2::Result.ok(data: result[:data])
+          ::Api::V2::Result.ok(data: result[:data])
         end
 
         def show
           instagram_account, error = owned_account
           return error if error
 
-          Api::V2::Result.ok(data: instagram_account)
+          ::Api::V2::Result.ok(data: instagram_account)
         end
 
         def update
@@ -59,10 +59,10 @@ module Api
             live_comment_bag_id: @setting_params[:live_comment_bag_id].presence,
             default_reply_bag_id: @setting_params[:default_reply_bag_id].presence
           )
-            return Api::V2::Result.unprocessable(message: instagram_account.errors.full_messages)
+            return ::Api::V2::Result.unprocessable(message: instagram_account.errors.full_messages)
           end
 
-          Api::V2::Result.ok(data: instagram_account.reload)
+          ::Api::V2::Result.ok(data: instagram_account.reload)
         end
 
         def change_status
@@ -71,27 +71,27 @@ module Api
 
           instagram_setting = @params[:instagram_setting]
           if invalid_status?(instagram_setting)
-            return Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.invalid_data"))
+            return ::Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.invalid_data"))
           end
 
           assign_status(instagram_account, :post_comment_bag_status, instagram_setting[:post_comment_bag_status])
           assign_status(instagram_account, :story_comment_bag_status, instagram_setting[:story_comment_bag_status])
           assign_status(instagram_account, :live_comment_bag_status, instagram_setting[:live_comment_bag_status])
-          return Api::V2::Result.ok(data: instagram_account) if instagram_account.save
+          return ::Api::V2::Result.ok(data: instagram_account) if instagram_account.save
 
-          Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.error_3"))
+          ::Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.error_3"))
         end
 
         def logout_fb
           ig_account = InstagramAccount.find_by(ig_id: @params[:ig_id], user_id: @current_user.id)
           ig_account.update(page_access_token: nil) if ig_account
-          return Api::V2::Result.not_found(message: I18n.t("api.v2.messages.cannot_find_instagram_account")) if ig_account.blank?
+          return ::Api::V2::Result.not_found(message: I18n.t("api.v2.messages.cannot_find_instagram_account")) if ig_account.blank?
 
-          Api::V2::Result.ok(message: I18n.t("api.v2.messages.logout_success"))
+          ::Api::V2::Result.ok(message: I18n.t("api.v2.messages.logout_success"))
         end
 
         def connect
-          return Api::V2::Result.unauthorized(message: I18n.t("api.v2.messages.unauthorized")) if @current_user.blank?
+          return ::Api::V2::Result.unauthorized(message: I18n.t("api.v2.messages.unauthorized")) if @current_user.blank?
 
           granted_scopes = extract_granted_scopes(@params[:fb_AuthResponse])
           Rails.logger.info(
@@ -109,19 +109,19 @@ module Api
 
           if result != 1
             Rails.logger.warn("[instagram_connect] failed: #{result} grantedScopes=#{granted_scopes}")
-            return Api::V2::Result.new(
+            return ::Api::V2::Result.new(
               body: { message: result.to_s, granted_scopes: granted_scopes },
               status: :unprocessable_entity
             )
           end
 
-          Api::V2::Result.ok(message: I18n.t("api.v2.messages.success_2"), granted_scopes: granted_scopes)
+          ::Api::V2::Result.ok(message: I18n.t("api.v2.messages.success_2"), granted_scopes: granted_scopes)
         rescue ActiveRecord::ActiveRecordError => e
           Rails.logger.error("[instagram_connect] #{e.class}: #{e.message}")
-          Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.database_error", error: e.message))
+          ::Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.database_error", error: e.message))
         rescue StandardError => e
           Rails.logger.error("[instagram_connect] #{e.class}: #{e.message}")
-          Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.connect_failed", error: e.message))
+          ::Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.connect_failed", error: e.message))
         end
 
         def destroy
@@ -129,9 +129,9 @@ module Api
           return error if error
 
           if instagram_account.destroy
-            Api::V2::Result.ok(message: I18n.t("api.v2.messages.success_2"))
+            ::Api::V2::Result.ok(message: I18n.t("api.v2.messages.success_2"))
           else
-            Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.fail_2"))
+            ::Api::V2::Result.unprocessable(message: I18n.t("api.v2.messages.fail_2"))
           end
         end
 
@@ -140,9 +140,9 @@ module Api
         def owned_account(missing = nil)
           missing ||= I18n.t("api.v2.messages.cannot_find_instagram_setting")
           instagram_account = InstagramAccount.find_by(id: @params[:id])
-          return [nil, Api::V2::Result.not_found(message: missing)] if instagram_account.blank?
+          return [nil, ::Api::V2::Result.not_found(message: missing)] if instagram_account.blank?
           if instagram_account.user_id != @current_user.id
-            return [nil, Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.user_cant_permission"))]
+            return [nil, ::Api::V2::Result.forbidden(message: I18n.t("api.v2.messages.user_cant_permission"))]
           end
 
           [instagram_account, nil]
@@ -190,7 +190,7 @@ module Api
         end
 
         def meta_error(result)
-          Api::V2::Result.new(
+          ::Api::V2::Result.new(
             body: {
               message: result.dig(:error, :message),
               meta_error: result[:error]

@@ -12,7 +12,7 @@ RSpec.describe Api::V2::SubscStore::ResolveCredentials do
         end
         def complete?; false; end
       end
-      stub_const("SubscStore::Credentials", credentials_class)
+      stub_const("Api::V2::SubscStore::Credentials", credentials_class)
 
       result = described_class.call(params: { shop_url: "https://x.example" }, client: nil)
 

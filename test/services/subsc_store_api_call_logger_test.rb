@@ -9,11 +9,11 @@ class SubscStoreApiCallLoggerTest < ActiveSupport::TestCase
       "list" => [{ "cvc" => "123" }]
     }
 
-    redacted = SubscStore::ApiCallLogger.redact(payload)
+    redacted = Api::V2::SubscStore::ApiCallLogger.redact(payload)
 
-    assert_equal SubscStore::ApiCallLogger::REDACTED, redacted["token_key"]
-    assert_equal SubscStore::ApiCallLogger::REDACTED, redacted["nested"]["client_secret"]
+    assert_equal Api::V2::SubscStore::ApiCallLogger::REDACTED, redacted["token_key"]
+    assert_equal Api::V2::SubscStore::ApiCallLogger::REDACTED, redacted["nested"]["client_secret"]
     assert_equal 1, redacted["nested"]["ok"]
-    assert_equal SubscStore::ApiCallLogger::REDACTED, redacted["list"].first["cvc"]
+    assert_equal Api::V2::SubscStore::ApiCallLogger::REDACTED, redacted["list"].first["cvc"]
   end
 end
