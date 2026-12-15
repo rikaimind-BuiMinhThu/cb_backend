@@ -29,7 +29,8 @@ class Client < ApplicationRecord
     shopify: 3,
     ec_force: 4,
     repeat_plus: 5,
-    lexica: 6
+    lexica: 6,
+    w2_repeat: 7
   }
 
   validate :subsc_store_api_credentials_present, if: :requires_subsc_store_api_credentials?

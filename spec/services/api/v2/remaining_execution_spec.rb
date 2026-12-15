@@ -133,7 +133,7 @@ RSpec.describe "Api::V2 remaining service execution" do
 
   it "covers order create/confirm branches across cart systems" do
     [
-      :tamago_repeat, :subsc_store, :shopify, :ec_force, :repeat_plus, :cart_system_none
+      :tamago_repeat, :w2_repeat, :subsc_store, :shopify, :ec_force, :repeat_plus, :cart_system_none
     ].each do |cart|
       world.client.update!(cart_system: cart)
       world.scenario.reload
