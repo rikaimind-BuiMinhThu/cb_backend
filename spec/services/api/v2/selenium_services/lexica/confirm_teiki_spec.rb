@@ -1,10 +1,12 @@
-require "test_helper"
+# frozen_string_literal: true
+
+require "rails_helper"
 require "ostruct"
 require "json"
 
-class LexicaConfirmTeikiTest < ActiveSupport::TestCase
+RSpec.describe "Api::V2::SeleniumServices::Lexica confirm teiki" do
   # LexicaStop lives in checkout.rb; touch Checkout so Zeitwerk loads it.
-  Api::V2::SeleniumServices::Lexica::Checkout
+  before { Api::V2::SeleniumServices::Lexica::Checkout }
 
   class Harness
     include Api::V2::SeleniumServices::Lexica::CompleteOrder
@@ -81,7 +83,7 @@ class LexicaConfirmTeikiTest < ActiveSupport::TestCase
     end
   end
 
-  def test_entry_then_confirm_applies_teiki_before_final_submit
+  it "entry then confirm applies teiki before final submit" do
     harness = Harness.new(
       urls: [
         "https://cart.example.test/order/entry",
@@ -92,19 +94,18 @@ class LexicaConfirmTeikiTest < ActiveSupport::TestCase
     harness.click_confirm_teiki = true
     harness.confirm_review_page
 
-    assert_equal 1, harness.upsell_calls
-    assert_equal true, harness.confirm_teiki_applied
-    assert_includes harness.offer_surfaces, "confirm_upsell"
-    assert_equal(
+    expect(harness.upsell_calls).to eq(1)
+    expect(harness.confirm_teiki_applied).to be(true)
+    expect(harness.offer_surfaces).to include("confirm_upsell")
+    expect(harness.clicks).to eq(
       [
         ["button.btn-submit-checkout", "confirm order"],
         ["button.btn-submit-checkout", "confirm order"]
-      ],
-      harness.clicks
+      ]
     )
   end
 
-  def test_confirm_with_blocked_banner_still_runs_teiki_first
+  it "confirm with blocked banner still runs teiki first" do
     harness = Harness.new(
       urls: [
         "https://cart.example.test/order/confirm",
@@ -114,16 +115,17 @@ class LexicaConfirmTeikiTest < ActiveSupport::TestCase
     )
     harness.click_confirm_teiki = true
 
-    error = assert_raises(Api::V2::SeleniumServices::Lexica::LexicaStop) do
+    expect {
       harness.confirm_review_page
-    end
-    assert_equal "purchase_blocked", error.error_kind
-    assert_equal 1, harness.upsell_calls
-    assert_equal true, harness.confirm_teiki_applied
-    assert_empty harness.clicks
+    }.to raise_error(Api::V2::SeleniumServices::Lexica::LexicaStop) { |error|
+      expect(error.error_kind).to eq("purchase_blocked")
+    }
+    expect(harness.upsell_calls).to eq(1)
+    expect(harness.confirm_teiki_applied).to be(true)
+    expect(harness.clicks).to be_empty
   end
 
-  def test_confirm_already_on_confirm_applies_teiki_once
+  it "confirm already on confirm applies teiki once" do
     harness = Harness.new(
       urls: [
         "https://cart.example.test/order/confirm",
@@ -133,27 +135,28 @@ class LexicaConfirmTeikiTest < ActiveSupport::TestCase
     harness.click_confirm_teiki = true
     harness.confirm_review_page
 
-    assert_equal 1, harness.upsell_calls
-    assert_equal [["button.btn-submit-checkout", "confirm order"]], harness.clicks
-    assert_equal "_P046", harness.selenium_result.resolved_sku
-    assert_includes JSON.parse(harness.selenium_result.offer_surfaces), "confirm_upsell"
+    expect(harness.upsell_calls).to eq(1)
+    expect(harness.clicks).to eq([["button.btn-submit-checkout", "confirm order"]])
+    expect(harness.selenium_result.resolved_sku).to eq("_P046")
+    expect(JSON.parse(harness.selenium_result.offer_surfaces)).to include("confirm_upsell")
   end
 
-  def test_teiki_with_flag_off_raises_disabled
+  it "raises disabled when teiki flag is off" do
     harness = Harness.new(
       urls: ["https://cart.example.test/order/confirm"],
       offer_flag: false
     )
     harness.click_confirm_teiki = true
 
-    error = assert_raises(Api::V2::SeleniumServices::Lexica::LexicaStop) do
+    expect {
       harness.confirm_review_page
-    end
-    assert_equal "confirm_upsell_disabled", error.error_kind
-    assert_empty harness.clicks
+    }.to raise_error(Api::V2::SeleniumServices::Lexica::LexicaStop) { |error|
+      expect(error.error_kind).to eq("confirm_upsell_disabled")
+    }
+    expect(harness.clicks).to be_empty
   end
 
-  def test_no_teiki_when_upsell_not_selected
+  it "skips teiki when upsell not selected" do
     harness = Harness.new(
       urls: [
         "https://cart.example.test/order/confirm",
@@ -163,8 +166,8 @@ class LexicaConfirmTeikiTest < ActiveSupport::TestCase
     harness.click_confirm_teiki = false
     harness.confirm_review_page
 
-    assert_equal 1, harness.upsell_calls
-    assert_equal false, harness.confirm_teiki_applied
-    assert_equal [["button.btn-submit-checkout", "confirm order"]], harness.clicks
+    expect(harness.upsell_calls).to eq(1)
+    expect(harness.confirm_teiki_applied).to be(false)
+    expect(harness.clicks).to eq([["button.btn-submit-checkout", "confirm order"]])
   end
 end
